@@ -1,0 +1,13 @@
+title = "Gitleaks configuration for dicionario-angolano-app"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Ignore CocoaPods lockfile checksums and local MMKV storage key names"
+paths = [
+  '''^ios/Podfile\.lock$''',
+]
+regexes = [
+  '''angolino_legal_consent_v\d+''',
+]

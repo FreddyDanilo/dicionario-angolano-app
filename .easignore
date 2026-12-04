@@ -1,0 +1,29 @@
+# Local release artifacts, logs, and temporary files
+artifacts/
+.release/
+dist/
+coverage/
+*.log
+*.aab
+*.ipa
+*.apk
+
+# Tests, documentation, and editor metadata
+**/__tests__/
+**/*.test.ts
+**/*.test.tsx
+**/*.test.js
+**/*.test.mjs
+**/*.spec.ts
+**/*.spec.tsx
+docs/
+.vscode/
+.idea/
+.DS_Store
+
+# Xcode & Android local build caches
+ios/build/
+ios/DerivedData/
+android/.gradle/
+android/app/build/
+android/build/

@@ -1,0 +1,42 @@
+{
+    "java.compile.nullAnalysis.mode": "automatic",
+
+    // Pin the JDK 21 installed via Homebrew so VS Code's Gradle/Java extensions
+    // always sync the Android project cleanly without runtime mismatch warnings.
+    "java.import.gradle.java.home": "/opt/homebrew/opt/openjdk@21/libexec/openjdk.jdk/Contents/Home",
+    "java.configuration.runtimes": [
+        {
+            "name": "JavaSE-21",
+            "path": "/opt/homebrew/opt/openjdk@21/libexec/openjdk.jdk/Contents/Home",
+            "default": true
+        }
+    ],
+
+    // This workspace root has no settings.gradle (the Gradle project is `android/`), so the
+    // Gradle extension treats *every* build.gradle in the tree - node_modules/*/android and
+    // modules/*/android - as a root project and evaluates each one standalone. Pinning the
+    // only real root keeps the Android project (and its tasks) and leaves library build files alone.
+    // Disable VS Code's Java/Gradle auto-import for Android Gradle Plugin DSL
+    // (AGP is not supported by redhat.java / vscode-gradle and causes false warnings;
+    // `./android/gradlew` and `npm run release` continue working normally).
+    "java.import.gradle.enabled": false,
+    "gradle.autoDetect": "off",
+    "gradle.nestedProjects": ["android"],
+    "java.import.exclusions": [
+        "**/node_modules/**",
+        "**/.release/**",
+        "**/artifacts/**",
+        "**/dist/**",
+        "**/ios/Pods/**",
+        "**/modules/**/android/**"
+    ],
+    "files.watcherExclude": {
+        "**/node_modules/**": true,
+        "**/.release/**": true,
+        "**/artifacts/**": true,
+        "**/dist/**": true,
+        "**/ios/Pods/**": true,
+        "**/android/.gradle/**": true,
+        "**/android/app/build/**": true
+    }
+}
