@@ -1,0 +1,142 @@
+/**
+ * Typed catalog of every analytics event the app sends.
+ *
+ * Keeping the names and their parameters in one place means a typo is a compile
+ * error instead of a new event that silently never matches anything in GA4.
+ * Names follow the GA4 convention (snake_case, 40 characters at most).
+ */
+export interface AnalyticsEventMap {
+  /** App finished its startup sequence. Sent only after consent. */
+  app_open: Record<string, never>;
+
+  /**
+   * One entry per route change.
+   *
+   * Emitted by the SDK's `logScreenView`, not through {@link AnalyticsService.logEvent},
+   * but typed here so the catalog stays the single source of truth.
+   */
+  screen_view: {
+    /** Logical screen name (`home`, `word`, `favorites`, ...). */
+    screen_name: string;
+    /** Route path used to derive the logical name. */
+    screen_class: string;
+  };
+
+  /** A dictionary entry was opened for the first time in this mount. */
+  word_viewed: {
+    word: string;
+    /** Where the navigation started. */
+    source: WordViewSource;
+    has_audio: boolean;
+    has_examples: boolean;
+    is_sensitive: boolean;
+  };
+
+  /** The user searched the dictionary (debounced, one per settled query). */
+  search: {
+    search_term: string;
+  };
+
+  /** A word was added to favourites. */
+  add_to_favorites: {
+    word: string;
+  };
+
+  /** A word was removed from favourites. */
+  remove_from_favorites: {
+    word: string;
+  };
+
+  /** The native share sheet completed for a word. */
+  share: {
+    content_type: "word";
+    item_id: string;
+  };
+
+  /** The pronunciation clip played. */
+  audio_played: {
+    word: string;
+  };
+
+  /** The app was opened from a notification. */
+  notification_opened: {
+    notification_type?: string;
+    word?: string;
+  };
+
+  /** Notification preferences were saved. */
+  notifications_updated: {
+    morning_enabled: boolean;
+    afternoon_enabled: boolean;
+    weekend_enabled: boolean;
+    streak_enabled: boolean;
+  };
+
+  /** An interstitial was presented. */
+  interstitial_shown: {
+    ad_unit: string;
+  };
+
+  /** A load failed for good (error or no-fill). */
+  interstitial_failed: {
+    reason: string;
+    retry_count: number;
+  };
+
+  /** Impression-level revenue reported by AdMob. */
+  ad_impression: {
+    value: number;
+    currency: string;
+    ad_format: "interstitial";
+    ad_platform: string;
+  };
+
+  /** The interface language changed. */
+  language_changed: {
+    locale: "pt" | "en";
+  };
+
+  /** The in-app review sheet was requested. */
+  store_review_requested: {
+    trigger: "word_views";
+  };
+
+  /** The UMP privacy options form was opened. */
+  privacy_options_opened: Record<string, never>;
+
+  /** The blocking legal gate was accepted. */
+  legal_consent_accepted: {
+    is_update: boolean;
+    terms_date: string;
+    privacy_date: string;
+  };
+
+  /** A caught error from a critical flow, reported as a non-fatal exception. */
+  app_exception: {
+    description: string;
+    fatal: boolean;
+    context: string;
+  };
+
+  /** A newer store version was detected. */
+  version_update_available: {
+    current_version: string;
+    latest_version: string;
+  };
+}
+
+/** Every event name the app is allowed to send. */
+export type AnalyticsEventName = keyof AnalyticsEventMap;
+
+/** Where a word navigation started. */
+export type WordViewSource =
+  | "search"
+  | "list"
+  | "favorites"
+  | "history"
+  | "random"
+  | "related"
+  | "rhyme"
+  | "synonym"
+  | "notification"
+  | "direct";

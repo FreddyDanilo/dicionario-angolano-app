@@ -1,0 +1,251 @@
+import { act, render, renderHook } from "@testing-library/react-native";
+import { Text } from "react-native";
+
+import { AdsProvider, useAds } from "./ads-context";
+
+jest.mock("@/services/analytics", () => ({
+  AnalyticsService: {
+    logEvent: jest.fn(),
+    recordError: jest.fn(),
+    setUserProperties: jest.fn(),
+    setEnabled: jest.fn(),
+    isEnabled: jest.fn(() => false),
+    logScreen: jest.fn(),
+  },
+}));
+
+jest.mock("@/services/network-status", () => ({
+  markAdDeliveryHealthy: jest.fn(),
+}));
+
+jest.mock("@/hooks/use-network-status", () => ({
+  useNetworkStatus: jest.fn(),
+}));
+
+jest.mock("react-native-google-mobile-ads", () => ({
+  TestIds: { INTERSTITIAL: "test-interstitial" },
+  useInterstitialAd: jest.fn(),
+}));
+
+jest.mock("@/context/monetization-context", () => ({
+  useMonetization: jest.fn(),
+}));
+
+const analytics = jest.requireMock("@/services/analytics");
+const networkService = jest.requireMock("@/services/network-status");
+const networkHook = jest.requireMock("@/hooks/use-network-status");
+const adsModule = jest.requireMock("react-native-google-mobile-ads");
+const monetization = jest.requireMock("@/context/monetization-context");
+
+const mockConsent = {
+  canRequestAds: true,
+  analyticsAllowed: true,
+  personalizedAdsAllowed: true,
+  privacyOptionsRequired: false,
+};
+
+/** Mutable stand-in for the interstitial hook result. */
+interface MockAd {
+  status: string;
+  error: unknown;
+  revenue: unknown;
+  load: jest.Mock;
+  show: jest.Mock;
+  destroy: jest.Mock;
+}
+
+let ad: MockAd;
+
+/**
+ * Publishes the connectivity verdict returned by the mocked hook.
+ *
+ * @param isOnline Current connectivity state.
+ */
+const setNetwork = (isOnline: boolean | null) => {
+  networkHook.useNetworkStatus.mockReturnValue({
+    isOnline,
+    isOffline: isOnline === false,
+    refresh: jest.fn().mockResolvedValue(isOnline === true),
+  });
+};
+
+const DummyComponent = () => <Text>Ads Ready</Text>;
+
+describe("Context/AdsContext", () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+    setNetwork(true);
+
+    monetization.useMonetization.mockReturnValue({
+      isAdSdkReady: true,
+      consent: mockConsent,
+    });
+
+    ad = {
+      status: "idle",
+      error: null,
+      revenue: null,
+      load: jest.fn(),
+      show: jest.fn(),
+      destroy: jest.fn(),
+    };
+    adsModule.useInterstitialAd.mockImplementation(() => ad);
+  });
+
+  it("renders its children", async () => {
+    const { getByText } = await render(
+      <AdsProvider>
+        <DummyComponent />
+      </AdsProvider>
+    );
+
+    expect(getByText("Ads Ready")).toBeTruthy();
+  });
+
+  it("exposes a 60 second cooldown between interstitials", async () => {
+    const { result } = await renderHook(() => useAds(), { wrapper: AdsProvider });
+
+    expect(result.current.minInterstitialInterval).toBe(60_000);
+  });
+
+  it("refuses to play an interstitial before consent allows ads", async () => {
+    monetization.useMonetization.mockReturnValue({
+      isAdSdkReady: true,
+      consent: { ...mockConsent, canRequestAds: false },
+    });
+
+    const { result } = await renderHook(() => useAds(), { wrapper: AdsProvider });
+
+    expect(result.current.playInterstitial()).toBe(false);
+  });
+
+  it("keeps auto-load disabled while connectivity is unknown", async () => {
+    setNetwork(null);
+    ad.status = "loaded";
+
+    await renderHook(() => useAds(), { wrapper: AdsProvider });
+
+    expect(adsModule.useInterstitialAd).toHaveBeenLastCalledWith(
+      expect.objectContaining({ autoLoad: false })
+    );
+  });
+
+  it("keeps auto-load disabled while offline", async () => {
+    setNetwork(false);
+    ad.status = "loaded";
+
+    const { result } = await renderHook(() => useAds(), { wrapper: AdsProvider });
+
+    expect(adsModule.useInterstitialAd).toHaveBeenLastCalledWith(
+      expect.objectContaining({ autoLoad: false })
+    );
+    expect(result.current.isOffline).toBe(true);
+  });
+
+  it("enables auto-load once connectivity is confirmed", async () => {
+    setNetwork(true);
+    ad.status = "loaded";
+
+    await renderHook(() => useAds(), { wrapper: AdsProvider });
+
+    expect(adsModule.useInterstitialAd).toHaveBeenLastCalledWith(
+      expect.objectContaining({ autoLoad: true })
+    );
+  });
+
+  it("shows an already-loaded ad while offline without requesting a new one", async () => {
+    setNetwork(false);
+    ad.status = "loaded";
+
+    const { result } = await renderHook(() => useAds(), { wrapper: AdsProvider });
+
+    let shown: boolean | undefined;
+    await act(() => {
+      shown = result.current.playInterstitial();
+    });
+
+    expect(shown).toBe(true);
+    expect(ad.show).toHaveBeenCalledTimes(1);
+    expect(ad.load).not.toHaveBeenCalled();
+    expect(analytics.AnalyticsService.logEvent).toHaveBeenCalledWith(
+      "interstitial_shown",
+      { ad_unit: "test-interstitial" }
+    );
+  });
+
+  it("does not request a fill when playing offline with nothing loaded", async () => {
+    setNetwork(false);
+    ad.status = "idle";
+
+    const { result } = await renderHook(() => useAds(), { wrapper: AdsProvider });
+
+    let shown: boolean | undefined;
+    await act(() => {
+      shown = result.current.playInterstitial();
+    });
+
+    expect(shown).toBe(false);
+    expect(ad.load).not.toHaveBeenCalled();
+    expect(ad.show).not.toHaveBeenCalled();
+  });
+
+  it("does not schedule retries while offline", async () => {
+    jest.useFakeTimers();
+    try {
+      setNetwork(false);
+      ad.status = "error";
+
+      await renderHook(() => useAds(), { wrapper: AdsProvider });
+
+      await act(async () => {
+        await jest.advanceTimersByTimeAsync(200_000);
+      });
+
+      expect(ad.load).not.toHaveBeenCalled();
+    } finally {
+      jest.useRealTimers();
+    }
+  });
+
+  it("retries with an explicit load after the backoff while online", async () => {
+    jest.useFakeTimers();
+    try {
+      setNetwork(true);
+      ad.status = "error";
+
+      await renderHook(() => useAds(), { wrapper: AdsProvider });
+
+      await act(async () => {
+        await jest.advanceTimersByTimeAsync(10_000);
+      });
+
+      expect(ad.load).toHaveBeenCalledTimes(1);
+    } finally {
+      jest.useRealTimers();
+    }
+  });
+
+  it("retries immediately when connectivity returns", async () => {
+    setNetwork(false);
+    ad.status = "error";
+
+    const { rerender } = await renderHook(() => useAds(), { wrapper: AdsProvider });
+    expect(ad.load).not.toHaveBeenCalled();
+
+    setNetwork(true);
+    await act(async () => {
+      await rerender({});
+    });
+
+    expect(ad.load).toHaveBeenCalled();
+  });
+
+  it("marks a fresh fill as healthy delivery", async () => {
+    setNetwork(true);
+    ad.status = "loaded";
+
+    await renderHook(() => useAds(), { wrapper: AdsProvider });
+
+    expect(networkService.markAdDeliveryHealthy).toHaveBeenCalled();
+  });
+});
