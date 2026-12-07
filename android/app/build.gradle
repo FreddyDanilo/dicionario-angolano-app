@@ -92,8 +92,8 @@ android {
         applicationId 'com.freddudo.dicionariodeportuguesangola'
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 111
-        versionName "11.2.1"
+        versionCode 112
+        versionName "11.2.2"
 
         manifestPlaceholders = [
             admobAppId: System.getenv("EXPO_PUBLIC_ADMOB_ANDROID_APP_ID") ?: "ca-app-pub-3940256099942544~3347511713",

@@ -3,16 +3,16 @@
 <plist version="1.0">
   <dict>
     <key>EXUpdatesCheckOnLaunch</key>
-    <string>ALWAYS</string>
+    <string>NEVER</string>
     <key>EXUpdatesEnableBsdiffPatchSupport</key>
     <true/>
     <key>EXUpdatesEnabled</key>
-    <false/>
+    <true/>
     <key>EXUpdatesLaunchWaitMs</key>
     <integer>0</integer>
     <key>EXUpdatesRuntimeVersion</key>
-    <string>11.2.1</string>
+    <string>11.2.2</string>
     <key>EXUpdatesURL</key>
-    <string></string>
+    <string>https://u.expo.dev/45eea772-45b1-4146-bca5-23ef4fce372e</string>
   </dict>
 </plist>
