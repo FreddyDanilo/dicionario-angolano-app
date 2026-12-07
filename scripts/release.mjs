@@ -84,6 +84,7 @@ import {
   planVersions,
   readJson,
   readLocalVersions,
+  resolveAppConfig,
 } from "./release/versions.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -219,8 +220,48 @@ async function runPreflight({ options, platforms, config, easConfig, files, ui, 
 
   record(existsSync(files.appJson), "app.json", rel(files.appJson));
   record(existsSync(files.easJson), "eas.json", rel(files.easJson));
-  record(Boolean(config.expo?.extra?.eas?.projectId), "EAS projectId", config.expo?.extra?.eas?.projectId ?? "em falta");
-  record(Boolean(config.expo?.updates?.url), "Expo Updates", config.expo?.updates?.url ?? "em falta");
+  record(
+    Boolean(config.expo?.extra?.eas?.projectId),
+    "EAS projectId",
+    config.expo?.extra?.eas?.projectId ?? "em falta",
+    {
+      hint: "Define EXPO_PROJECT_ID em .env.local (ou no ambiente) ou expo.extra.eas.projectId em app.json.",
+    }
+  );
+  record(
+    Boolean(config.expo?.updates?.url),
+    "Expo Updates",
+    config.expo?.updates?.url ?? "em falta",
+    {
+      hint: "Define EXPO_PROJECT_ID em .env.local (app.config.js gera updates.url automaticamente) ou expo.updates.url em app.json.",
+    }
+  );
+
+  if (options.profile === "production" && !options.skipBuild) {
+    const googleTestAdMobPrefix = "ca-app-pub-3940256099942544";
+    const requiredAdMobKeys = [
+      ...(platforms.includes("android")
+        ? ["EXPO_PUBLIC_ADMOB_ANDROID_APP_ID", "EXPO_PUBLIC_ADMOB_ANDROID_INTERSTITIAL_ID"]
+        : []),
+      ...(platforms.includes("ios")
+        ? ["EXPO_PUBLIC_ADMOB_IOS_APP_ID", "EXPO_PUBLIC_ADMOB_IOS_INTERSTITIAL_ID"]
+        : []),
+    ];
+    const invalidAdMobKeys = requiredAdMobKeys.filter((key) => {
+      const val = process.env[key]?.trim();
+      return !val || val.startsWith(googleTestAdMobPrefix);
+    });
+    record(
+      invalidAdMobKeys.length === 0,
+      "AdMob produção",
+      invalidAdMobKeys.length === 0
+        ? `${requiredAdMobKeys.length} IDs configurados`
+        : `em falta/teste: ${invalidAdMobKeys.join(", ")}`,
+      {
+        hint: "Define os IDs reais do AdMob em .env.local e no EAS Environment (production).",
+      }
+    );
+  }
 
   const needsEas = !options.skipBuild || options.ota || options.submit || options.upload;
   const runCodeChecks = !options.skipChecks && !options.skipBuild && !options.dryRun;
@@ -1473,7 +1514,7 @@ async function main() {
   let profile;
   const easPath = join(ROOT, "eas.json");
   try {
-    config = readJson(join(ROOT, "app.json"), "app.json");
+    config = resolveAppConfig(ROOT);
     files = detectProjectFiles(ROOT);
     easConfig = readEasConfig(easPath);
     profile = getBuildProfile(easConfig, options.profile);

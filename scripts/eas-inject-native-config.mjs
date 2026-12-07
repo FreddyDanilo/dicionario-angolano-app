@@ -32,6 +32,40 @@ copyIfFileSecret("GOOGLE_SERVICES_JSON", "android/app/google-services.json");
 copyIfFileSecret("GOOGLE_SERVICE_INFO_PLIST", "GoogleService-Info.plist");
 copyIfFileSecret("GOOGLE_SERVICE_INFO_PLIST", "ios/Dicionarioangolano/GoogleService-Info.plist");
 
+const GOOGLE_TEST_ADMOB_PREFIX = "ca-app-pub-3940256099942544";
+const isProductionBuild = process.env.EAS_BUILD_PROFILE === "production";
+const buildPlatform = process.env.EAS_BUILD_PLATFORM?.trim();
+
+function isValidProductionAdMobId(value) {
+  return Boolean(value && !value.startsWith(GOOGLE_TEST_ADMOB_PREFIX));
+}
+
+if (isProductionBuild) {
+  const missing = [];
+  if (!buildPlatform || buildPlatform === "android") {
+    if (!isValidProductionAdMobId(process.env.EXPO_PUBLIC_ADMOB_ANDROID_APP_ID?.trim())) {
+      missing.push("EXPO_PUBLIC_ADMOB_ANDROID_APP_ID");
+    }
+    if (!isValidProductionAdMobId(process.env.EXPO_PUBLIC_ADMOB_ANDROID_INTERSTITIAL_ID?.trim())) {
+      missing.push("EXPO_PUBLIC_ADMOB_ANDROID_INTERSTITIAL_ID");
+    }
+  }
+  if (!buildPlatform || buildPlatform === "ios") {
+    if (!isValidProductionAdMobId(process.env.EXPO_PUBLIC_ADMOB_IOS_APP_ID?.trim())) {
+      missing.push("EXPO_PUBLIC_ADMOB_IOS_APP_ID");
+    }
+    if (!isValidProductionAdMobId(process.env.EXPO_PUBLIC_ADMOB_IOS_INTERSTITIAL_ID?.trim())) {
+      missing.push("EXPO_PUBLIC_ADMOB_IOS_INTERSTITIAL_ID");
+    }
+  }
+  if (missing.length > 0) {
+    console.error(
+      `[eas-inject] Production build aborted: missing or test AdMob ID(s): ${missing.join(", ")}`,
+    );
+    process.exit(1);
+  }
+}
+
 const iosAdMobId = process.env.EXPO_PUBLIC_ADMOB_IOS_APP_ID?.trim();
 if (iosAdMobId) {
   const infoPlistPath = join(ROOT, "ios/Dicionarioangolano/Info.plist");
@@ -44,6 +78,11 @@ if (iosAdMobId) {
     if (updated !== content) {
       writeFileSync(infoPlistPath, updated, "utf8");
       console.log("[eas-inject] Injected production GADApplicationIdentifier into Info.plist");
+    } else if (isProductionBuild && !content.includes(`<string>${iosAdMobId}</string>`)) {
+      console.error(
+        "[eas-inject] Production build aborted: failed to inject GADApplicationIdentifier into Info.plist",
+      );
+      process.exit(1);
     }
   }
 }

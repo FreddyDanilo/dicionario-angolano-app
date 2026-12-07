@@ -9,6 +9,7 @@
  */
 
 import { existsSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
+import { createRequire } from "node:module";
 import { join, relative } from "node:path";
 
 /** Error raised when reading, validating, or updating project version files fails. */
@@ -93,6 +94,43 @@ export function readAppConfig(files) {
     throw new VersionError("app.json não tem o bloco `expo`.");
   }
   return config;
+}
+
+/**
+ * Resolves the effective Expo config for a project root, evaluating `app.config.js`
+ * when present (so dynamic overrides such as `.env.local` / `EXPO_PROJECT_ID` are
+ * respected) and falling back to static `app.json`.
+ *
+ * @param {string} root
+ */
+export function resolveAppConfig(root) {
+  const appJsonPath = join(root, "app.json");
+  const appConfigPath = join(root, "app.config.js");
+
+  if (existsSync(appConfigPath)) {
+    const require = createRequire(import.meta.url);
+    const baseConfig = existsSync(appJsonPath) ? readJson(appJsonPath, "app.json") : {};
+    try {
+      delete require.cache[require.resolve(appConfigPath)];
+      if (existsSync(appJsonPath)) {
+        delete require.cache[require.resolve(appJsonPath)];
+      }
+      const loaded = require(appConfigPath);
+      const exported = loaded?.default ?? loaded;
+      const evaluated =
+        typeof exported === "function" ? exported({ config: baseConfig?.expo ?? {} }) : exported;
+      const resolved = evaluated?.expo ? evaluated : { expo: evaluated };
+      if (!resolved?.expo) {
+        throw new VersionError("app.config.js não devolveu um bloco `expo` válido.");
+      }
+      return resolved;
+    } catch (error) {
+      if (error instanceof VersionError) throw error;
+      throw new VersionError(`Não consegui avaliar app.config.js: ${error.message}`);
+    }
+  }
+
+  return readAppConfig({ appJson: appJsonPath });
 }
 
 /** Locates the balanced `defaultConfig { ... }` block range in `android/app/build.gradle`. */

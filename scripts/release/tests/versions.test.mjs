@@ -18,6 +18,7 @@ import {
   replaceGradleVersions,
   replaceInfoPlistVersions,
   replacePbxprojVersions,
+  resolveAppConfig,
   VersionError,
 } from "../versions.mjs";
 
@@ -285,4 +286,35 @@ test("preserva MARKETING_VERSION de targets com versão própria", () => {
   assert.equal((text.match(/MARKETING_VERSION = 15.0.4;/g) ?? []).length, 1);
   assert.equal((text.match(/MARKETING_VERSION = 1.0;/g) ?? []).length, 1);
   assert.equal(changes.filter((c) => c.field === "CURRENT_PROJECT_VERSION").length, 2);
+});
+
+test("resolveAppConfig avalia app.config.js quando presente e faz fallback para app.json", () => {
+  const root = mkdtempSync(join(tmpdir(), "angolino-app-config-"));
+  try {
+    writeFileSync(
+      join(root, "app.json"),
+      JSON.stringify({ expo: { name: "Demo", version: "1.0.0" } })
+    );
+    const fromJson = resolveAppConfig(root);
+    assert.equal(fromJson.expo.name, "Demo");
+    assert.equal(fromJson.expo.extra?.eas?.projectId, undefined);
+
+    writeFileSync(
+      join(root, "app.config.js"),
+      `const base = require("./app.json");
+module.exports = () => ({
+  expo: {
+    ...base.expo,
+    extra: { eas: { projectId: "test-project-id" } },
+    updates: { enabled: true, url: "https://u.expo.dev/test-project-id" },
+  },
+});
+`
+    );
+    const fromDynamic = resolveAppConfig(root);
+    assert.equal(fromDynamic.expo.extra.eas.projectId, "test-project-id");
+    assert.equal(fromDynamic.expo.updates.url, "https://u.expo.dev/test-project-id");
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
 });
