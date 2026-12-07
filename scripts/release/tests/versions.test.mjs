@@ -19,6 +19,7 @@ import {
   replaceInfoPlistVersions,
   replacePbxprojVersions,
   resolveAppConfig,
+  sanitizeNativeUpdatesTemplates,
   VersionError,
 } from "../versions.mjs";
 
@@ -314,6 +315,51 @@ module.exports = () => ({
     const fromDynamic = resolveAppConfig(root);
     assert.equal(fromDynamic.expo.extra.eas.projectId, "test-project-id");
     assert.equal(fromDynamic.expo.updates.url, "https://u.expo.dev/test-project-id");
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test("sanitizeNativeUpdatesTemplates restaura placeholders sem alterar runtimeVersion", () => {
+  const root = mkdtempSync(join(tmpdir(), "angolino-sanitize-"));
+  try {
+    const manifestPath = join(root, "AndroidManifest.xml");
+    const expoPlistPath = join(root, "Expo.plist");
+    writeFileSync(
+      manifestPath,
+      `<manifest><application>
+  <meta-data android:name="expo.modules.updates.ENABLED" android:value="true"/>
+  <meta-data android:name="expo.modules.updates.EXPO_UPDATE_URL" android:value="https://u.expo.dev/secret-id"/>
+</application></manifest>`
+    );
+    writeFileSync(
+      expoPlistPath,
+      `<plist><dict>
+  <key>EXUpdatesEnabled</key>
+  <true/>
+  <key>EXUpdatesRuntimeVersion</key>
+  <string>11.2.2</string>
+  <key>EXUpdatesURL</key>
+  <string>https://u.expo.dev/secret-id</string>
+</dict></plist>`
+    );
+
+    const restored = sanitizeNativeUpdatesTemplates({
+      androidManifest: manifestPath,
+      expoPlist: expoPlistPath,
+    });
+    assert.equal(restored.length, 2);
+
+    const manifest = readFileSync(manifestPath, "utf8");
+    assert.match(manifest, /expo\.modules\.updates\.ENABLED" android:value="\$\{expoUpdatesEnabled\}"/);
+    assert.match(manifest, /expo\.modules\.updates\.EXPO_UPDATE_URL" android:value="\$\{expoUpdateUrl\}"/);
+    assert.doesNotMatch(manifest, /secret-id/);
+
+    const plist = readFileSync(expoPlistPath, "utf8");
+    assert.match(plist, /<key>EXUpdatesEnabled<\/key>\s*<false\/>/);
+    assert.match(plist, /<key>EXUpdatesRuntimeVersion<\/key>\s*<string>11\.2\.2<\/string>/);
+    assert.match(plist, /<key>EXUpdatesURL<\/key>\s*<string><\/string>/);
+    assert.doesNotMatch(plist, /secret-id/);
   } finally {
     rmSync(root, { recursive: true, force: true });
   }

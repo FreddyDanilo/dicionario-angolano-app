@@ -709,6 +709,48 @@ export function applyVersions(root, files, plan, { runtimeVersion } = {}) {
   return changes;
 }
 
+/**
+ * Restores dynamic placeholders in `AndroidManifest.xml` and `Expo.plist` after
+ * `eas build --local`, preventing `eas-cli`'s pre-build updates sync from leaving
+ * the real `EXPO_PROJECT_ID` URL in tracked native files.
+ *
+ * @param {{ androidManifest?: string | null, expoPlist?: string | null }} files
+ * @returns {string[]} Paths of files that were sanitized.
+ */
+export function sanitizeNativeUpdatesTemplates(files) {
+  const restored = [];
+
+  if (files.androidManifest && existsSync(files.androidManifest)) {
+    const original = readFileSync(files.androidManifest, "utf8");
+    const updated = original
+      .replace(
+        /(<meta-data\s+android:name="expo\.modules\.updates\.ENABLED"\s+android:value=")[^"]*(")/,
+        "$1${expoUpdatesEnabled}$2"
+      )
+      .replace(
+        /(<meta-data\s+android:name="expo\.modules\.updates\.EXPO_UPDATE_URL"\s+android:value=")[^"]*(")/,
+        "$1${expoUpdateUrl}$2"
+      );
+    if (updated !== original) {
+      writeFileSync(files.androidManifest, updated, "utf8");
+      restored.push(files.androidManifest);
+    }
+  }
+
+  if (files.expoPlist && existsSync(files.expoPlist)) {
+    const original = readFileSync(files.expoPlist, "utf8");
+    const updated = original
+      .replace(/(<key>EXUpdatesEnabled<\/key>\s*)<(?:true|false)\/>/, "$1<false/>")
+      .replace(/(<key>EXUpdatesURL<\/key>\s*<string>)[^<]*(<\/string>)/, "$1$2");
+    if (updated !== original) {
+      writeFileSync(files.expoPlist, updated, "utf8");
+      restored.push(files.expoPlist);
+    }
+  }
+
+  return restored;
+}
+
 /** Formats a human-readable summary table of Android and iOS version sources and targets. */
 export function versionTable(plan) {
   const rows = [];

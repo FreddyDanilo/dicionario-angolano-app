@@ -85,6 +85,7 @@ import {
   readJson,
   readLocalVersions,
   resolveAppConfig,
+  sanitizeNativeUpdatesTemplates,
 } from "./release/versions.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -1589,6 +1590,7 @@ async function main() {
     stopCaffeinate();
     try {
       exitLocalVersionMode({ easPath, stateDir: STATE_DIR });
+      sanitizeNativeUpdatesTemplates(files);
     } catch {
       /** Ignore synchronous restore errors during emergency exit. */
     }
@@ -2095,6 +2097,10 @@ async function main() {
         stateDir: STATE_DIR,
         log: (line) => primaryLog.write(line),
       });
+      const sanitized = sanitizeNativeUpdatesTemplates(files);
+      for (const filePath of sanitized) {
+        primaryLog.write(`SANITIZED ${rel(filePath)} (placeholders expo-updates restaurados)`);
+      }
     }
     buildsCompleted = true;
 
