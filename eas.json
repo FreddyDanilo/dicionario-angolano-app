@@ -36,7 +36,7 @@
       },
       "android": {
         "serviceAccountKeyPath": "./pc-api-key.json",
-        "track": "internal"
+        "track": "production"
       }
     }
   }
