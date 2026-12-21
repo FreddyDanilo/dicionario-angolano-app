@@ -128,6 +128,7 @@
       "./plugins/android-edge-to-edge-v35.js",
       "./plugins/ios-release-size-optimize.js",
       "./plugins/android-gradle-properties.js",
+      "./plugins/with-admob-meta-mediation.js",
       "@react-native-firebase/app",
       "expo-router",
       [
