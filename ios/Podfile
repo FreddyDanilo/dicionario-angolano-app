@@ -28,6 +28,7 @@ prepare_react_native_project!
 
 target 'Dicionarioangolano' do
   use_expo_modules!
+  pod 'GoogleMobileAdsMediationFacebook', '~> 6.22'
 
   if ENV['EXPO_USE_COMMUNITY_AUTOLINKING'] == '1'
     config_command = ['node', '-e', "process.argv=['', '', 'config'];require('@react-native-community/cli').run()"];
@@ -59,6 +60,16 @@ target 'Dicionarioangolano' do
   )
 
   post_install do |installer|
+# @generated begin ios-release-size-optimize - expo prebuild (DO NOT MODIFY) sync-3536107a211f4201e3b1345ef7e519de4be385fc
+    installer.pods_project.targets.each do |pod_target|
+      pod_target.build_configurations.each do |build_config|
+        if build_config.name == 'Release'
+          build_config.build_settings['DEAD_CODE_STRIPPING'] = 'YES'
+          build_config.build_settings['SWIFT_OPTIMIZATION_LEVEL'] = '-Osize'
+        end
+      end
+    end
+# @generated end ios-release-size-optimize
     react_native_post_install(
       installer,
       config[:reactNativePath],

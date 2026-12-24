@@ -95,12 +95,6 @@ android {
         versionCode 112
         versionName "11.2.2"
 
-        manifestPlaceholders = [
-            admobAppId: System.getenv("EXPO_PUBLIC_ADMOB_ANDROID_APP_ID") ?: "ca-app-pub-3940256099942544~3347511713",
-            expoUpdateUrl: System.getenv("EXPO_PROJECT_ID") ? "https://u.expo.dev/${System.getenv("EXPO_PROJECT_ID")}" : "",
-            expoUpdatesEnabled: System.getenv("EXPO_PROJECT_ID") ? "true" : "false"
-        ]
-
         buildConfigField "String", "REACT_NATIVE_RELEASE_LEVEL", "\"${findProperty('reactNativeReleaseLevel') ?: 'stable'}\""
     }
     signingConfigs {
@@ -176,6 +170,7 @@ android {
 dependencies {
     // The version of react-native is set by the React Native Gradle Plugin
     implementation("com.facebook.react:react-android")
+    implementation("com.google.ads.mediation:facebook:6.22.1.0")
 
     def isGifEnabled = (findProperty('expo.gif.enabled') ?: "") == "true";
     def isWebpEnabled = (findProperty('expo.webp.enabled') ?: "") == "true";
