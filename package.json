@@ -1,7 +1,7 @@
 {
   "name": "dicionario-angolano-app",
   "main": "expo-router/entry",
-  "version": "11.2.2",
+  "version": "11.2.3",
   "scripts": {
     "start": "expo start",
     "android": "expo run:android",
