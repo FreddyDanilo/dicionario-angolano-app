@@ -4,6 +4,11 @@ import { tailwindColors } from "@/constants/tailwind-colors";
 import { URL } from "@/constants/urls";
 import { useApp } from "@/context/app-context";
 import { useLanguage } from "@/context/language-context";
+import {
+  completeAndroidFlexibleUpdate,
+  startAndroidFlexibleUpdate,
+  useAppUpdate,
+} from "@/services/app-update";
 import Constants from "expo-constants";
 import { Download } from "lucide-react-native";
 import { useCallback, useRef } from "react";
@@ -23,6 +28,7 @@ const FALLBACK_ANDROID_PACKAGE = "com.freddudo.dicionariodeportuguesangola";
  */
 export function UpdateButton() {
   const { hasAppUpdate } = useApp();
+  const { inAppUpdateStatus, inAppUpdateProgress, canUseInAppUpdate } = useAppUpdate();
   const { t } = useLanguage();
   const openingRef = useRef(false);
 
@@ -30,27 +36,47 @@ export function UpdateButton() {
     if (openingRef.current) return;
     openingRef.current = true;
 
-    const primaryUrl = Platform.OS === "ios" ? URL.apple_store : URL.play_store;
-
     try {
-      await Linking.openURL(primaryUrl);
-    } catch {
-      if (Platform.OS === "android") {
-        const packageName =
-          Constants.expoConfig?.android?.package ?? FALLBACK_ANDROID_PACKAGE;
+      if (Platform.OS === "android" && canUseInAppUpdate) {
+        if (inAppUpdateStatus === "downloaded") {
+          await completeAndroidFlexibleUpdate();
+          return;
+        }
+        if (inAppUpdateStatus === "downloading" || inAppUpdateStatus === "installing") {
+          return;
+        }
+        const outcome = await startAndroidFlexibleUpdate();
+        if (outcome === "started") {
+          return;
+        }
+      }
 
-        try {
-          await Linking.openURL(`market://details?id=${packageName}`);
-        } catch {
-          /** The device has no store handler; fail silently. */
+      const primaryUrl = Platform.OS === "ios" ? URL.apple_store : URL.play_store;
+      try {
+        await Linking.openURL(primaryUrl);
+      } catch {
+        if (Platform.OS === "android") {
+          const packageName =
+            Constants.expoConfig?.android?.package ?? FALLBACK_ANDROID_PACKAGE;
+
+          try {
+            await Linking.openURL(`market://details?id=${packageName}`);
+          } catch {
+            /** The device has no store handler; fail silently. */
+          }
         }
       }
     } finally {
       openingRef.current = false;
     }
-  }, []);
+  }, [canUseInAppUpdate, inAppUpdateStatus]);
 
   if (!hasAppUpdate) return null;
+
+  const label =
+    Platform.OS === "android" && inAppUpdateStatus === "downloading" && inAppUpdateProgress !== null
+      ? `${inAppUpdateProgress}%`
+      : t.updateNow;
 
   return (
     <HeaderPressable
@@ -62,7 +88,7 @@ export function UpdateButton() {
       accessibilityLabel={t.updateAvailable}
     >
       <Download size={16} color={tailwindColors.gray["900"]} />
-      <Text style={styles.label}>{t.updateNow}</Text>
+      <Text style={styles.label}>{label}</Text>
     </HeaderPressable>
   );
 }

@@ -1,5 +1,6 @@
 import { Brand } from "@/components/ui/brand";
 import { UpdateButton } from "@/components/ui/update-button";
+import { UpdateReadyBar } from "@/components/ui/update-ready-bar";
 import { Menu } from "lucide-react-native";
 import { router, Stack } from "expo-router";
 import { Text, View, StyleSheet } from "react-native";
@@ -65,6 +66,7 @@ export default function App() {
     <>
       <Stack.Screen options={screenOptions} />
       <Words />
+      <UpdateReadyBar />
     </>
   );
 }

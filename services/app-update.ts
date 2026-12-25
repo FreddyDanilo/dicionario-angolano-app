@@ -4,6 +4,7 @@ import * as Updates from "expo-updates";
 import { useSyncExternalStore } from "react";
 import { AppState, Platform, type AppStateStatus } from "react-native";
 
+import { InAppUpdate, type PlayInstallStateEvent } from "@/modules/in-app-update";
 import { URL } from "@/constants/urls";
 import { checkConnectivity } from "@/services/network-status";
 import { storage } from "@/services/storage-kv";
@@ -42,12 +43,24 @@ const FALLBACK_APP_STORE_ID = "6754894580";
 /** Fallback Android package, matching `app.json`. */
 const FALLBACK_ANDROID_PACKAGE = "com.freddudo.dicionariodeportuguesangola";
 
+/** Lifecycle state of Android Google Play Flexible In-App Updates. */
+export type InAppUpdateStatus =
+  | "idle"
+  | "available"
+  | "downloading"
+  | "downloaded"
+  | "installing"
+  | "failed";
+
 /** Immutable snapshot of the current binary update availability state. */
 export interface AppUpdateSnapshot {
   /** Whether the store advertises a version newer than the installed one. */
   hasAppUpdate: boolean;
   /** Latest store version discovered, or `null` when unknown. */
   latestVersion: string | null;
+  inAppUpdateStatus: InAppUpdateStatus;
+  inAppUpdateProgress: number | null;
+  canUseInAppUpdate: boolean;
 }
 
 /** Options accepted by {@link checkAppUpdate}. */
@@ -71,6 +84,9 @@ export interface CheckOtaUpdateOptions {
 const INITIAL_SNAPSHOT: AppUpdateSnapshot = Object.freeze({
   hasAppUpdate: false,
   latestVersion: null,
+  inAppUpdateStatus: "idle",
+  inAppUpdateProgress: null,
+  canUseInAppUpdate: false,
 });
 
 let snapshot: AppUpdateSnapshot = INITIAL_SNAPSHOT;
@@ -79,6 +95,7 @@ let inFlightStoreCheck: Promise<AppUpdateSnapshot> | null = null;
 let inFlightOtaCheck: Promise<void> | null = null;
 let lastOtaCheckAt = 0;
 let activeAbortController: AbortController | null = null;
+let installStateSub: { remove: () => void } | null = null;
 const listeners = new Set<() => void>();
 
 /** Notifies every `useSyncExternalStore` subscriber. */
@@ -97,15 +114,29 @@ function notifyListeners(): void {
  *
  * @param nextHasUpdate Whether an update is available.
  * @param nextLatestVersion Latest known store version.
+ * @param extra Optional Play In-App Update state updates.
  * @returns The current snapshot.
  */
 function setSnapshot(
   nextHasUpdate: boolean,
-  nextLatestVersion: string | null
+  nextLatestVersion: string | null,
+  extra?: Partial<
+    Pick<AppUpdateSnapshot, "inAppUpdateStatus" | "inAppUpdateProgress" | "canUseInAppUpdate">
+  >
 ): AppUpdateSnapshot {
+  const nextStatus = extra?.inAppUpdateStatus ?? snapshot.inAppUpdateStatus;
+  const nextProgress =
+    extra && "inAppUpdateProgress" in extra
+      ? (extra.inAppUpdateProgress ?? null)
+      : snapshot.inAppUpdateProgress;
+  const nextCanUse = extra?.canUseInAppUpdate ?? snapshot.canUseInAppUpdate;
+
   if (
     snapshot.hasAppUpdate === nextHasUpdate &&
-    snapshot.latestVersion === nextLatestVersion
+    snapshot.latestVersion === nextLatestVersion &&
+    snapshot.inAppUpdateStatus === nextStatus &&
+    snapshot.inAppUpdateProgress === nextProgress &&
+    snapshot.canUseInAppUpdate === nextCanUse
   ) {
     return snapshot;
   }
@@ -113,6 +144,9 @@ function setSnapshot(
   snapshot = Object.freeze({
     hasAppUpdate: nextHasUpdate,
     latestVersion: nextLatestVersion,
+    inAppUpdateStatus: nextStatus,
+    inAppUpdateProgress: nextProgress,
+    canUseInAppUpdate: nextCanUse,
   });
   notifyListeners();
   return snapshot;
@@ -598,6 +632,150 @@ export async function checkOtaUpdateInBackground(
   return inFlightOtaCheck;
 }
 
+function detachInstallStateListener(): void {
+  installStateSub?.remove?.();
+  installStateSub = null;
+}
+
+function handleInstallStateEvent(event: PlayInstallStateEvent): void {
+  switch (event.status) {
+    case "pending":
+    case "downloading":
+      setSnapshot(true, snapshot.latestVersion, {
+        inAppUpdateStatus: "downloading",
+        inAppUpdateProgress: event.progress,
+        canUseInAppUpdate: true,
+      });
+      break;
+    case "downloaded":
+      setSnapshot(true, snapshot.latestVersion, {
+        inAppUpdateStatus: "downloaded",
+        inAppUpdateProgress: 100,
+        canUseInAppUpdate: true,
+      });
+      break;
+    case "installing":
+      setSnapshot(true, snapshot.latestVersion, {
+        inAppUpdateStatus: "installing",
+        inAppUpdateProgress: 100,
+        canUseInAppUpdate: true,
+      });
+      break;
+    case "installed":
+      detachInstallStateListener();
+      setSnapshot(false, snapshot.latestVersion, {
+        inAppUpdateStatus: "idle",
+        inAppUpdateProgress: null,
+        canUseInAppUpdate: false,
+      });
+      break;
+    case "canceled":
+      detachInstallStateListener();
+      setSnapshot(snapshot.hasAppUpdate, snapshot.latestVersion, {
+        inAppUpdateStatus: "available",
+        inAppUpdateProgress: null,
+        canUseInAppUpdate: true,
+      });
+      break;
+    case "failed":
+      detachInstallStateListener();
+      setSnapshot(snapshot.hasAppUpdate, snapshot.latestVersion, {
+        inAppUpdateStatus: "failed",
+        inAppUpdateProgress: null,
+        canUseInAppUpdate: false,
+      });
+      break;
+    default:
+      break;
+  }
+}
+
+export async function syncAndroidInAppUpdate(): Promise<void> {
+  if (Platform.OS !== "android" || !InAppUpdate.isAvailable) return;
+  try {
+    const info = await InAppUpdate.checkUpdate();
+    if (!info.supported) return;
+
+    if (info.installStatus === "downloaded") {
+      setSnapshot(true, snapshot.latestVersion, {
+        inAppUpdateStatus: "downloaded",
+        inAppUpdateProgress: 100,
+        canUseInAppUpdate: true,
+      });
+      return;
+    }
+
+    if (info.installStatus === "downloading" || info.installStatus === "pending") {
+      if (!installStateSub) {
+        installStateSub = InAppUpdate.addInstallStateListener(handleInstallStateEvent);
+      }
+      setSnapshot(true, snapshot.latestVersion, {
+        inAppUpdateStatus: "downloading",
+        canUseInAppUpdate: true,
+      });
+      return;
+    }
+
+    if (info.updateAvailable && info.flexibleAllowed) {
+      setSnapshot(true, snapshot.latestVersion, {
+        inAppUpdateStatus: "available",
+        inAppUpdateProgress: null,
+        canUseInAppUpdate: true,
+      });
+    }
+  } catch {
+    /** Non-Play devices fall back to store URL. */
+  }
+}
+
+export async function startAndroidFlexibleUpdate(): Promise<
+  "started" | "fallback_store"
+> {
+  if (Platform.OS !== "android" || !InAppUpdate.isAvailable) {
+    return "fallback_store";
+  }
+
+  if (snapshot.inAppUpdateStatus === "downloaded") {
+    await completeAndroidFlexibleUpdate();
+    return "started";
+  }
+
+  try {
+    if (!installStateSub) {
+      installStateSub = InAppUpdate.addInstallStateListener(handleInstallStateEvent);
+    }
+    const started = await InAppUpdate.startFlexibleUpdate();
+    if (!started) {
+      detachInstallStateListener();
+      return "fallback_store";
+    }
+    return "started";
+  } catch {
+    detachInstallStateListener();
+    return "fallback_store";
+  }
+}
+
+export async function completeAndroidFlexibleUpdate(): Promise<boolean> {
+  if (Platform.OS !== "android" || !InAppUpdate.isAvailable) return false;
+
+  setSnapshot(true, snapshot.latestVersion, {
+    inAppUpdateStatus: "installing",
+    inAppUpdateProgress: 100,
+    canUseInAppUpdate: true,
+  });
+
+  const ok = await InAppUpdate.completeUpdate();
+  if (!ok) {
+    setSnapshot(true, snapshot.latestVersion, {
+      inAppUpdateStatus: "downloaded",
+      inAppUpdateProgress: 100,
+      canUseInAppUpdate: true,
+    });
+  }
+  return ok;
+}
+
 /**
  * Starts the app-wide update monitor.
  *
@@ -613,6 +791,7 @@ export function startAppUpdateMonitoring(): () => void {
   void afterInteractions().then(() => {
     if (cancelled) return;
     void checkAppUpdate();
+    void syncAndroidInAppUpdate();
   });
 
   const subscription = AppState.addEventListener(
@@ -620,6 +799,7 @@ export function startAppUpdateMonitoring(): () => void {
     (nextState: AppStateStatus) => {
       if (cancelled || nextState !== "active") return;
       void checkAppUpdate();
+      void syncAndroidInAppUpdate();
       void checkOtaUpdateInBackground();
     }
   );
@@ -628,6 +808,7 @@ export function startAppUpdateMonitoring(): () => void {
     cancelled = true;
     activeAbortController?.abort();
     activeAbortController = null;
+    detachInstallStateListener();
     subscription?.remove?.();
   };
 }
@@ -636,6 +817,7 @@ export function startAppUpdateMonitoring(): () => void {
 export function resetAppUpdateForTests(): void {
   activeAbortController?.abort();
   activeAbortController = null;
+  detachInstallStateListener();
   inFlightStoreCheck = null;
   inFlightOtaCheck = null;
   lastOtaCheckAt = 0;

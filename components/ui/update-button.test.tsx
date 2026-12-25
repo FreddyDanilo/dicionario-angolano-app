@@ -11,6 +11,18 @@ jest.mock("@/context/app-context", () => ({
   useApp: () => ({ hasAppUpdate: mockHasAppUpdate }),
 }));
 
+jest.mock("@/services/app-update", () => ({
+  useAppUpdate: () => ({
+    hasAppUpdate: mockHasAppUpdate,
+    latestVersion: null,
+    inAppUpdateStatus: "idle",
+    inAppUpdateProgress: null,
+    canUseInAppUpdate: false,
+  }),
+  startAndroidFlexibleUpdate: jest.fn(async () => "fallback_store"),
+  completeAndroidFlexibleUpdate: jest.fn(async () => false),
+}));
+
 jest.mock("@/context/language-context", () => ({
   useLanguage: () => ({
     t: {

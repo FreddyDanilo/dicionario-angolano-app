@@ -258,7 +258,7 @@ describe("Service/AppUpdate", () => {
 
       const result = await checkAppUpdate({ now: 1_000_000 });
 
-      expect(result).toEqual({ hasAppUpdate: true, latestVersion: "11.3.0" });
+      expect(result).toMatchObject({ hasAppUpdate: true, latestVersion: "11.3.0" });
       expect(getAppUpdateSnapshot().hasAppUpdate).toBe(true);
       expect(listener).toHaveBeenCalled();
 
