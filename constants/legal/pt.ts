@@ -30,7 +30,7 @@ export const TERMS_PT: LegalDocumentContent = {
     { type: "heading", text: "1. Identificação e contacto" },
     {
       type: "paragraph",
-      text: "A Aplicação é desenvolvida e operada por Freddy Danilo Campos João, desenvolvedor independente, com residência em Angola (o «Desenvolvedor»). Contacto de suporte e de privacidade: suporte@freddydanilo.com.",
+      text: "A Aplicação é desenvolvida e operada por Freddy Danilo Campos João, desenvolvedor independente, com residência em Angola (o «Desenvolvedor»). Contacto de suporte e de privacidade: support@freddydanilo.com.",
     },
     { type: "link", text: "Website oficial", url: WEBSITE },
     { type: "heading", text: "2. Aceitação, âmbito e capacidade" },
@@ -164,7 +164,7 @@ export const TERMS_PT: LegalDocumentContent = {
     { type: "heading", text: "19. Contacto e suporte" },
     {
       type: "paragraph",
-      text: "O suporte da Aplicação é prestado pelo Desenvolvedor. Para questões sobre estes Termos, escreva para suporte@freddydanilo.com.",
+      text: "O suporte da Aplicação é prestado pelo Desenvolvedor. Para questões sobre estes Termos, escreva para support@freddydanilo.com.",
     },
     { type: "heading", text: "20. Versão e histórico" },
     {
@@ -191,7 +191,7 @@ export const PRIVACY_PT: LegalDocumentContent = {
     { type: "heading", text: "1. Responsável pelo tratamento e contacto" },
     {
       type: "paragraph",
-      text: "O responsável pelo tratamento é Freddy Danilo Campos João, desenvolvedor independente, com residência em Angola. Contacto para questões de privacidade e exercício de direitos: suporte@freddydanilo.com.",
+      text: "O responsável pelo tratamento é Freddy Danilo Campos João, desenvolvedor independente, com residência em Angola. Contacto para questões de privacidade e exercício de direitos: support@freddydanilo.com.",
     },
     { type: "heading", text: "2. Âmbito e definições" },
     {
@@ -309,7 +309,7 @@ export const PRIVACY_PT: LegalDocumentContent = {
     {
       type: "list",
       items: [
-        "Para exercer direitos, escreva para suporte@freddydanilo.com; respondemos no prazo de 30 dias.",
+        "Para exercer direitos, escreva para support@freddydanilo.com; respondemos no prazo de 30 dias.",
         "Para revogar o consentimento de anúncios, use «Privacidade e dados» na Aplicação.",
         "Para apagar os dados locais, elimine os itens no histórico/favoritos ou desinstale a Aplicação.",
         "Pode apresentar reclamação à Agência de Proteção de Dados de Angola (APD) ou à autoridade de controlo do seu país.",
@@ -342,7 +342,7 @@ export const PRIVACY_PT: LegalDocumentContent = {
     },
     {
       type: "paragraph",
-      text: "Versão atual: 13 de novembro de 2026. Para questões sobre esta Política, escreva para suporte@freddydanilo.com.",
+      text: "Versão atual: 13 de novembro de 2026. Para questões sobre esta Política, escreva para support@freddydanilo.com.",
     },
   ],
 };

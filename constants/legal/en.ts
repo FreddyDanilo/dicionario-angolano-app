@@ -30,7 +30,7 @@ export const TERMS_EN: LegalDocumentContent = {
     { type: "heading", text: "1. Identification and contact" },
     {
       type: "paragraph",
-      text: "The App is developed and operated by Freddy Danilo Campos João, an independent developer residing in Angola (the \"Developer\"). Support and privacy contact: suporte@freddydanilo.com.",
+      text: "The App is developed and operated by Freddy Danilo Campos João, an independent developer residing in Angola (the \"Developer\"). Support and privacy contact: support@freddydanilo.com.",
     },
     { type: "link", text: "Official website", url: WEBSITE },
     { type: "heading", text: "2. Acceptance, scope and capacity" },
@@ -164,7 +164,7 @@ export const TERMS_EN: LegalDocumentContent = {
     { type: "heading", text: "19. Contact and support" },
     {
       type: "paragraph",
-      text: "Support for the App is provided by the Developer. For questions about these Terms, write to suporte@freddydanilo.com.",
+      text: "Support for the App is provided by the Developer. For questions about these Terms, write to support@freddydanilo.com.",
     },
     { type: "heading", text: "20. Version and history" },
     {
@@ -191,7 +191,7 @@ export const PRIVACY_EN: LegalDocumentContent = {
     { type: "heading", text: "1. Data controller and contact" },
     {
       type: "paragraph",
-      text: "The controller is Freddy Danilo Campos João, an independent developer residing in Angola. Privacy contact and rights requests: suporte@freddydanilo.com.",
+      text: "The controller is Freddy Danilo Campos João, an independent developer residing in Angola. Privacy contact and rights requests: support@freddydanilo.com.",
     },
     { type: "heading", text: "2. Scope and definitions" },
     {
@@ -309,7 +309,7 @@ export const PRIVACY_EN: LegalDocumentContent = {
     {
       type: "list",
       items: [
-        "To exercise your rights, write to suporte@freddydanilo.com; we reply within 30 days.",
+        "To exercise your rights, write to support@freddydanilo.com; we reply within 30 days.",
         "To withdraw ad consent, use \"Privacy and data\" in the App.",
         "To delete local data, remove items from history/favourites or uninstall the App.",
         "You may lodge a complaint with Angola's Data Protection Agency (APD) or your local supervisory authority.",
@@ -342,7 +342,7 @@ export const PRIVACY_EN: LegalDocumentContent = {
     },
     {
       type: "paragraph",
-      text: "Current version: 13 November 2026. For questions about this Policy, write to suporte@freddydanilo.com.",
+      text: "Current version: 13 November 2026. For questions about this Policy, write to support@freddydanilo.com.",
     },
   ],
 };
