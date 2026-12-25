@@ -16,6 +16,7 @@
 # SDK. Without this rule the consent dialog fails only in release builds.
 -keep class com.google.android.gms.internal.consent_sdk.** { *; }
 
+# Move obfuscated classes into the root package and strip verbose/debug logs.
 -repackageclasses ''
 -assumenosideeffects class android.util.Log {
     public static int v(...);
