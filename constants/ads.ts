@@ -29,6 +29,18 @@ const AD_UNIT_IDS = {
     android: ANDROID_INTERSTITIAL_IDS,
     default: [],
   }),
+  /** Anchored adaptive banner units (AdMob + Meta Bidding). */
+  BANNER: Platform.select({
+    ios: ["ca-app-pub-7375529848779450/6072809397"],
+    android: ["ca-app-pub-7375529848779450/3446646052"],
+    default: [],
+  }),
+  /** Native advanced units (AdMob + Meta Bidding). */
+  NATIVE: Platform.select({
+    ios: ["ca-app-pub-7375529848779450/4759727727"],
+    android: ["ca-app-pub-7375529848779450/2133564387"],
+    default: [],
+  }),
 };
 
 /**
@@ -44,5 +56,19 @@ export const getInterstitialAdUnitId = (index = 0) => {
   if (__DEV__) return TestIds.INTERSTITIAL;
   const ids = AD_UNIT_IDS.INTERSTITIAL;
   if (!ids || ids.length === 0) return TestIds.INTERSTITIAL;
+  return ids[index % ids.length];
+};
+
+export const getBannerAdUnitId = (index = 0) => {
+  if (__DEV__) return TestIds.ADAPTIVE_BANNER;
+  const ids = AD_UNIT_IDS.BANNER;
+  if (!ids || ids.length === 0) return TestIds.ADAPTIVE_BANNER;
+  return ids[index % ids.length];
+};
+
+export const getNativeAdUnitId = (index = 0) => {
+  if (__DEV__) return TestIds.NATIVE;
+  const ids = AD_UNIT_IDS.NATIVE;
+  if (!ids || ids.length === 0) return TestIds.NATIVE;
   return ids[index % ids.length];
 };

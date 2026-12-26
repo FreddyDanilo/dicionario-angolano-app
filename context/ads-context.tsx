@@ -39,6 +39,8 @@ const ERROR_RECHECK_COOLDOWN_MS = 15_000;
  * current screens; the remaining fields exist for UI feedback.
  */
 interface AdsContextType {
+  /** Preloads an interstitial once the user demonstrates engaged browsing intent. */
+  prepareInterstitial: () => boolean;
   /**
    * Shows an interstitial when one is loaded and the cooldown allows it.
    *
@@ -114,7 +116,11 @@ export const AdsProvider = ({ children }: { children: ReactNode }) => {
   const { status, load, show, destroy, revenue } = useInterstitialAd({
     adUnitId,
     requestOptions,
-    autoLoad: isAdSdkReady && canRequestAds && isOnlineNow,
+    /**
+     * Demand-driven preload: avoid cold-launch autoLoad so short 1-word sessions
+     * never burn unused impressions and tank Show Rate.
+     */
+    autoLoad: false,
   });
 
   /**
@@ -201,12 +207,20 @@ export const AdsProvider = ({ children }: { children: ReactNode }) => {
     return () => clearInterval(interval);
   }, [lastInterstitialShowTime]);
 
-  /** Warms the next impression right after the user dismisses one, only while online. */
-  useEffect(() => {
-    if (status === "closed" && isOnlineNow) {
-      load();
+  /**
+   * Preloads a single interstitial on demand when the user actively browses words.
+   * No-op when offline, unconsented, already loading/loaded, or inside cooldown.
+   */
+  const prepareInterstitial = useCallback((): boolean => {
+    if (!isMountedRef.current || !isAdSdkReady || !canRequestAds || !isOnlineNow) {
+      return false;
     }
-  }, [status, isOnlineNow, load]);
+    if (status === "loading" || status === "loaded" || status === "showing") {
+      return false;
+    }
+    load();
+    return true;
+  }, [isAdSdkReady, canRequestAds, isOnlineNow, status, load]);
 
   /**
    * Retries a failed load with backoff, only while online.
@@ -302,8 +316,9 @@ export const AdsProvider = ({ children }: { children: ReactNode }) => {
 
   const contextValue = useMemo(
     () => ({
+      prepareInterstitial,
       playInterstitial,
-      isInterstitialLoading: status === "loading" || status === "idle",
+      isInterstitialLoading: status === "loading",
       isInterstitialReady: status === "loaded" && adCooldownRemaining === 0,
       isInterstitialClosed: status === "closed",
       lastInterstitialShowTime,
@@ -313,6 +328,7 @@ export const AdsProvider = ({ children }: { children: ReactNode }) => {
       isOffline: isOnline === false,
     }),
     [
+      prepareInterstitial,
       playInterstitial,
       status,
       lastInterstitialShowTime,

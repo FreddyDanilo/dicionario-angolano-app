@@ -1,4 +1,5 @@
 import { Brand } from "@/components/ui/brand";
+import { AdaptiveBannerAd } from "@/components/ui/adaptive-banner-ad";
 import { UpdateButton } from "@/components/ui/update-button";
 import { UpdateReadyBar } from "@/components/ui/update-ready-bar";
 import { Menu } from "lucide-react-native";
@@ -66,6 +67,7 @@ export default function App() {
     <>
       <Stack.Screen options={screenOptions} />
       <Words />
+      <AdaptiveBannerAd />
       <UpdateReadyBar />
     </>
   );
