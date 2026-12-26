@@ -78,7 +78,7 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
     }
 
     AnalyticsService.logEvent("language_changed", { locale: newLocale });
-    AnalyticsService.setUserProperties({ locale: newLocale });
+    AnalyticsService.setUserProperties({ locale: newLocale, app_language: newLocale });
   }, []);
   const toggleLocale = useCallback(() => {
     setLocale(locale === "pt" ? "en" : "pt");

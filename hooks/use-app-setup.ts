@@ -66,7 +66,10 @@ export const useAppSetup = (
       setConsent(resolution);
 
       if (resolution.analyticsAllowed) {
-        AnalyticsService.setUserProperties({ locale: localeRef.current });
+        AnalyticsService.setUserProperties({
+          locale: localeRef.current,
+          app_language: localeRef.current,
+        });
       }
 
       if (resolution.canRequestAds) {

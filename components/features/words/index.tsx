@@ -13,6 +13,7 @@ import { WordsHeader } from "./words-list-header";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { FlashList, ListRenderItem, FlashListRef } from "@shopify/flash-list";
 import { useLanguage } from "@/context/language-context";
+import { AnalyticsService } from "@/services/analytics";
 const MemoizedItem = memo(Item);
 const MemoizedItemMean = memo(ItemMean);
 const MemoizedWordsHeader = memo(WordsHeader);
@@ -35,6 +36,16 @@ export const Words = memo(() => {
   const { t } = useLanguage();
   const topPadding = insets.top + 130;
   const bottomPadding = insets.bottom + 20;
+  const lastEmptyQueryRef = useRef("");
+  useEffect(() => {
+    const term = searchValue.trim();
+    if (!isEmpty || term.length < 2 || term === lastEmptyQueryRef.current) return undefined;
+    const timer = setTimeout(() => {
+      lastEmptyQueryRef.current = term;
+      AnalyticsService.logEvent("search_no_results", { search_term: term });
+    }, 600);
+    return () => clearTimeout(timer);
+  }, [isEmpty, searchValue]);
   useEffect(() => {
     if (searchValue && flatListRef.current) {
       flatListRef.current.scrollToOffset({ offset: 0, animated: true });
