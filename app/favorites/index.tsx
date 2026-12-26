@@ -132,7 +132,7 @@ export default function Favorites() {
         }
       />
       {favorites.length > 0 ? (
-        <AdaptiveBannerAd screen="favorites" style={{ paddingBottom: insets.bottom }} />
+        <AdaptiveBannerAd screen="favorites" />
       ) : null}
       </View>
     </>

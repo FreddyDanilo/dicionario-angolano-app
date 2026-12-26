@@ -116,8 +116,10 @@ Words.displayName = "Words";
 
 const styles = StyleSheet.create({
   emptyContainer: {
+    flex: 1,
     alignItems: "center",
     justifyContent: "center",
+    paddingHorizontal: 24,
     gap: 16,
   },
   emptyTitle: {

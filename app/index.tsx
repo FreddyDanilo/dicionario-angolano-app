@@ -64,15 +64,19 @@ export default function App() {
   };
 
   return (
-    <>
+    <View style={styles.screen}>
       <Stack.Screen options={screenOptions} />
       <Words />
-      <AdaptiveBannerAd />
+      <AdaptiveBannerAd screen="home" />
       <UpdateReadyBar />
-    </>
+    </View>
   );
 }
 const styles = StyleSheet.create({
+  screen: {
+    flex: 1,
+    backgroundColor: "#fff",
+  },
   headerRight: {
     flexDirection: "row",
     alignItems: "center",

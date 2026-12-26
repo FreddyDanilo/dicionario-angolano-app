@@ -117,7 +117,7 @@ export default function Word() {
         </View>
         <View style={{ height: 20 + insets.bottom }} />
       </ScrollView>
-      <AdaptiveBannerAd screen="word_detail" style={{ paddingBottom: insets.bottom }} />
+      <AdaptiveBannerAd screen="word_detail" />
     </View>
   );
 }

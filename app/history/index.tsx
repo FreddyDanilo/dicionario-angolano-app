@@ -93,7 +93,7 @@ export default function History() {
         }
       />
       {history.length > 0 ? (
-        <AdaptiveBannerAd screen="history" style={{ paddingBottom: insets.bottom }} />
+        <AdaptiveBannerAd screen="history" />
       ) : null}
       </View>
     </>
