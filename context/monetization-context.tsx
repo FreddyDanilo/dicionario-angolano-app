@@ -10,7 +10,7 @@ import { AdsConsent } from "react-native-google-mobile-ads";
 
 import {
   DENIED_CONSENT,
-  refreshAnalyticsConsent,
+  refreshConsentResolution,
   type ConsentResolution,
 } from "@/helpers/consent";
 import { AnalyticsService } from "@/services/analytics";
@@ -69,7 +69,8 @@ export const MonetizationProvider = ({ children }: { children: ReactNode }) => {
 
     try {
       await AdsConsent.showPrivacyOptionsForm();
-      await refreshAnalyticsConsent();
+      const updated = await refreshConsentResolution();
+      setConsent(updated);
     } catch (error) {
       if (__DEV__) {
         console.warn("[MonetizationContext] privacy options form failed:", error);

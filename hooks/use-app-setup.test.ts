@@ -33,6 +33,10 @@ jest.mock("@/services/legal-consent", () => ({
   legalConsentGateSettled: () => Promise.resolve(),
 }));
 
+jest.mock("@/services/app-update", () => ({
+  checkOtaUpdateInBackground: jest.fn(() => Promise.resolve()),
+}));
+
 jest.mock("@/services/app-initialization", () => ({
   initializeLocalServices: () => mockInitializeLocalServices(),
   logAppOpenEvent: () => mockLogAppOpenEvent(),
@@ -55,6 +59,7 @@ describe("useAppSetup", () => {
     mockInitializeLocalServices.mockResolvedValue(undefined);
     mockLogAppOpenEvent.mockResolvedValue(undefined);
     mockCheckConsent.mockResolvedValue(allowedConsent);
+    mockInitializeAdsSdk.mockResolvedValue(true);
   });
 
   afterEach(() => {

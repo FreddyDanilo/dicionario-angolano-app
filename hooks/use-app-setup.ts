@@ -1,8 +1,8 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 
 import { AnalyticsService } from "@/services/analytics";
+import { checkOtaUpdateInBackground } from "@/services/app-update";
 import {
-  DENIED_CONSENT,
   checkConsent,
   initializeAdsSdk,
   type ConsentResolution,
@@ -16,22 +16,18 @@ import { afterDelay, afterInteractions } from "@/utils/event-loop";
 import { useLanguage } from "@/context/language-context";
 
 /**
- * Guard for the consent flow (ms). A network stall must not hang the startup.
- */
-const CONSENT_TIMEOUT_MS = 2500;
-
-/**
  * Startup and lifecycle initialisation.
  *
  * Order matters and is enforced here:
- * 1. local services (cache, streak, notifications) start immediately - none of
+ * 1. local services (cache, streak, splash) start immediately - none of
  *    them collects personal data;
  * 2. the legal gate finishes first: the UMP/ATT prompts are native dialogs and
  *    cannot share the screen with the React Native consent modal;
- * 3. the UMP/ATT consent flow runs once and answers for the whole process;
+ * 3. the UMP/ATT consent flow runs once and answers for the whole process
+ *    without a short timeout racing the user-paced form;
  * 4. analytics only logs when consent was actually granted;
  * 5. the ads SDK initialises once the JS thread is idle and only when consent
- *    allows ad requests.
+ *    allows ad requests, publishing `isAdSdkReady` only after init resolves.
  *
  * @param loaded Whether the fonts finished loading.
  * @param error Font loading error, if any.
@@ -45,6 +41,10 @@ export const useAppSetup = (
   setConsent: (resolution: ConsentResolution) => void
 ) => {
   const { locale } = useLanguage();
+  const localeRef = useRef(locale);
+  useEffect(() => {
+    localeRef.current = locale;
+  }, [locale]);
 
   useEffect(() => {
     if (!loaded && !error) return;
@@ -57,38 +57,33 @@ export const useAppSetup = (
       await legalConsentGateSettled();
       if (!mounted) return;
 
-      const resolution = await Promise.race([
-        checkConsent(),
-        new Promise<ConsentResolution>((resolve) =>
-          setTimeout(() => resolve(DENIED_CONSENT), CONSENT_TIMEOUT_MS)
-        ),
-      ]);
-
+      const resolution = await checkConsent();
       if (!mounted) return;
 
       setConsent(resolution);
-      setIsAdSdkReady(true);
 
       if (resolution.analyticsAllowed) {
-        AnalyticsService.setUserProperties({ locale });
+        AnalyticsService.setUserProperties({ locale: localeRef.current });
       }
 
-      void afterInteractions().then(() => {
-        if (!mounted || !resolution.canRequestAds) return;
-        void initializeAdsSdk();
-      });
+      if (resolution.canRequestAds) {
+        void afterInteractions().then(async () => {
+          if (!mounted) return;
+          const ready = await initializeAdsSdk();
+          if (mounted) {
+            setIsAdSdkReady(ready);
+          }
+        });
+      } else {
+        setIsAdSdkReady(false);
+      }
 
       if (!__DEV__) {
         void afterInteractions()
           .then(() => afterDelay(5000))
           .then(async () => {
             if (!mounted) return;
-            const Updates = await import("expo-updates");
-            if (!Updates.isEnabled) return;
-            const update = await Updates.checkForUpdateAsync();
-            if (mounted && update.isAvailable) {
-              await Updates.fetchUpdateAsync();
-            }
+            await checkOtaUpdateInBackground();
           })
           .catch(() => {
             /** Network/OTA errors are non-fatal; next session will retry. */
@@ -107,5 +102,5 @@ export const useAppSetup = (
     return () => {
       mounted = false;
     };
-  }, [loaded, error, setIsAdSdkReady, setConsent, locale]);
+  }, [loaded, error, setIsAdSdkReady, setConsent]);
 };

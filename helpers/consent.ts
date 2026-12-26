@@ -138,30 +138,51 @@ export function checkConsent(): Promise<ConsentResolution> {
 }
 
 /**
+ * Re-reads the full UMP consent resolution after the user changes their
+ * choices in the privacy options form, updating analytics collection as well.
+ *
+ * @returns The refreshed {@link ConsentResolution} for the current process.
+ */
+export async function refreshConsentResolution(): Promise<ConsentResolution> {
+  try {
+    const info = await AdsConsent.getConsentInfo();
+    const consentGranted =
+      info.status === AdsConsentStatus.OBTAINED ||
+      info.status === AdsConsentStatus.NOT_REQUIRED;
+    const analyticsAllowed = consentGranted && getAnalyticsPreference() !== false;
+    const personalizedAdsAllowed =
+      consentGranted && getAdsPersonalizationPreference() !== false;
+
+    await setAnalyticsCollectionEnabled(getAnalytics(), analyticsAllowed);
+    AnalyticsService.setEnabled(analyticsAllowed);
+
+    return {
+      canRequestAds: info.canRequestAds,
+      consentGranted,
+      analyticsAllowed,
+      personalizedAdsAllowed,
+      privacyOptionsRequired:
+        info.privacyOptionsRequirementStatus ===
+        AdsConsentPrivacyOptionsRequirementStatus.REQUIRED,
+    };
+  } catch (error) {
+    if (__DEV__) {
+      console.warn("[Helper/Consent] refreshConsentResolution failed:", error);
+    }
+    AnalyticsService.setEnabled(false);
+    return DENIED_CONSENT;
+  }
+}
+
+/**
  * Re-reads the consent status after the user changes their choices in the UMP
  * privacy options form, and updates the analytics gate accordingly.
  *
  * @returns `true` when analytics collection was enabled.
  */
 export async function refreshAnalyticsConsent(): Promise<boolean> {
-  try {
-    const info = await AdsConsent.getConsentInfo();
-    const granted =
-      info.status === AdsConsentStatus.OBTAINED ||
-      info.status === AdsConsentStatus.NOT_REQUIRED;
-    const analyticsAllowed = granted && getAnalyticsPreference() !== false;
-
-    await setAnalyticsCollectionEnabled(getAnalytics(), analyticsAllowed);
-    AnalyticsService.setEnabled(analyticsAllowed);
-
-    return analyticsAllowed;
-  } catch (error) {
-    if (__DEV__) {
-      console.warn("[Helper/Consent] refreshAnalyticsConsent failed:", error);
-    }
-    AnalyticsService.setEnabled(false);
-    return false;
-  }
+  const resolution = await refreshConsentResolution();
+  return resolution.analyticsAllowed;
 }
 
 /** Clears the memoised flow. Only meant for tests and debugging. */
