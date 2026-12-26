@@ -6,6 +6,7 @@ import { AppState, Platform, type AppStateStatus } from "react-native";
 
 import { InAppUpdate, type PlayInstallStateEvent } from "@/modules/in-app-update";
 import { URL } from "@/constants/urls";
+import { AnalyticsService } from "@/services/analytics";
 import { checkConnectivity } from "@/services/network-status";
 import { storage } from "@/services/storage-kv";
 import { appVersionInfo, isVersionOlderThan, normalizeSemver } from "@/utils/app-version";
@@ -648,6 +649,7 @@ function handleInstallStateEvent(event: PlayInstallStateEvent): void {
       });
       break;
     case "downloaded":
+      AnalyticsService.logEvent("in_app_update_downloaded", {});
       setSnapshot(true, snapshot.latestVersion, {
         inAppUpdateStatus: "downloaded",
         inAppUpdateProgress: 100,
@@ -678,6 +680,7 @@ function handleInstallStateEvent(event: PlayInstallStateEvent): void {
       });
       break;
     case "failed":
+      AnalyticsService.logEvent("in_app_update_failed", {});
       detachInstallStateListener();
       setSnapshot(snapshot.hasAppUpdate, snapshot.latestVersion, {
         inAppUpdateStatus: "failed",
@@ -718,6 +721,7 @@ export async function syncAndroidInAppUpdate(): Promise<void> {
     }
 
     if (info.updateAvailable && info.flexibleAllowed) {
+      AnalyticsService.logEvent("in_app_update_available", {});
       setSnapshot(true, snapshot.latestVersion, {
         inAppUpdateStatus: "available",
         inAppUpdateProgress: null,
@@ -755,6 +759,7 @@ export async function startAndroidFlexibleUpdate(): Promise<
       detachInstallStateListener();
       return "fallback_store";
     }
+    AnalyticsService.logEvent("in_app_update_started", {});
     return "started";
   } catch {
     detachInstallStateListener();
@@ -777,7 +782,9 @@ export async function completeAndroidFlexibleUpdate(): Promise<boolean> {
   });
 
   const ok = await InAppUpdate.completeUpdate();
-  if (!ok) {
+  if (ok) {
+    AnalyticsService.logEvent("in_app_update_completed", {});
+  } else {
     setSnapshot(true, snapshot.latestVersion, {
       inAppUpdateStatus: "downloaded",
       inAppUpdateProgress: 100,

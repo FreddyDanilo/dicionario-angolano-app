@@ -1,9 +1,14 @@
 import { getBannerAdUnitId } from "@/constants/ads";
 import { useAds } from "@/context/ads-context";
 import { useMonetization } from "@/context/monetization-context";
+import { AnalyticsService } from "@/services/analytics";
 import { memo, useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { BannerAd, BannerAdSize } from "react-native-google-mobile-ads";
+
+interface AdaptiveBannerAdProps {
+  screen?: string;
+}
 
 /**
  * Anchored adaptive banner ad for Dicionário Angolano.
@@ -11,7 +16,9 @@ import { BannerAd, BannerAdSize } from "react-native-google-mobile-ads";
  * - Never requests ads while offline or before SDK/consent are ready (protects fill rate).
  * - Collapses cleanly to zero height on load failure.
  */
-export const AdaptiveBannerAd = memo(function AdaptiveBannerAd() {
+export const AdaptiveBannerAd = memo(function AdaptiveBannerAd({
+  screen = "home",
+}: AdaptiveBannerAdProps) {
   const { isAdSdkReady, consent } = useMonetization();
   const { isOffline } = useAds();
   const [failed, setFailed] = useState(false);
@@ -31,7 +38,16 @@ export const AdaptiveBannerAd = memo(function AdaptiveBannerAd() {
         requestOptions={{
           requestNonPersonalizedAdsOnly: !consent.personalizedAdsAllowed,
         }}
-        onAdFailedToLoad={() => setFailed(true)}
+        onAdLoaded={() => {
+          AnalyticsService.logEvent("ad_banner_loaded", { screen });
+        }}
+        onAdFailedToLoad={(error) => {
+          setFailed(true);
+          AnalyticsService.logEvent("ad_banner_failed", {
+            screen,
+            code: (error as { code?: string | number } | undefined)?.code,
+          });
+        }}
       />
     </View>
   );

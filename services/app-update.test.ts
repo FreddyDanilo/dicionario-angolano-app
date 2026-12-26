@@ -50,6 +50,12 @@ jest.mock("@/services/network-status", () => ({
   checkConnectivity: jest.fn(),
 }));
 
+jest.mock("@/services/analytics", () => ({
+  AnalyticsService: {
+    logEvent: jest.fn(),
+  },
+}));
+
 jest.mock("@/services/storage-kv", () => {
   const values = new Map<string, string | number>();
 

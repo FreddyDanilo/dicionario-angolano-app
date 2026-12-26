@@ -87,9 +87,42 @@ export interface AnalyticsEventMap {
   ad_impression: {
     value: number;
     currency: string;
-    ad_format: "interstitial";
+    ad_format: "interstitial" | "banner" | "native";
     ad_platform: string;
   };
+
+  /** An interstitial preload was requested on demand during active browsing. */
+  interstitial_prepared: {
+    trigger: string;
+  };
+
+  /** An interstitial opportunity was skipped because of the cooldown window. */
+  interstitial_skipped_cooldown: {
+    remaining_ms: number;
+  };
+
+  /** An adaptive banner ad loaded successfully. */
+  ad_banner_loaded: {
+    screen: string;
+  };
+
+  /** An adaptive banner ad failed to load. */
+  ad_banner_failed: {
+    screen: string;
+    code?: string | number;
+  };
+
+  /** A dictionary search returned zero results. */
+  search_no_results: {
+    search_term: string;
+  };
+
+  /** Android Google Play Flexible In-App Update lifecycle events. */
+  in_app_update_available: Record<string, never>;
+  in_app_update_started: Record<string, never>;
+  in_app_update_downloaded: Record<string, never>;
+  in_app_update_completed: Record<string, never>;
+  in_app_update_failed: Record<string, never>;
 
   /** The interface language changed. */
   language_changed: {

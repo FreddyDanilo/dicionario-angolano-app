@@ -142,15 +142,23 @@ describe("Context/AdsContext", () => {
     expect(result.current.isOffline).toBe(true);
   });
 
-  it("enables auto-load once connectivity is confirmed", async () => {
+  it("keeps auto-load disabled and preloads on demand via prepareInterstitial once online", async () => {
     setNetwork(true);
-    ad.status = "loaded";
+    ad.status = "idle";
 
-    await renderHook(() => useAds(), { wrapper: AdsProvider });
+    const { result } = await renderHook(() => useAds(), { wrapper: AdsProvider });
 
     expect(adsModule.useInterstitialAd).toHaveBeenLastCalledWith(
-      expect.objectContaining({ autoLoad: true })
+      expect.objectContaining({ autoLoad: false })
     );
+
+    let prepared = false;
+    await act(() => {
+      prepared = result.current.prepareInterstitial();
+    });
+
+    expect(prepared).toBe(true);
+    expect(ad.load).toHaveBeenCalledTimes(1);
   });
 
   it("shows an already-loaded ad while offline without requesting a new one", async () => {

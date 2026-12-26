@@ -219,6 +219,7 @@ export const AdsProvider = ({ children }: { children: ReactNode }) => {
       return false;
     }
     load();
+    AnalyticsService.logEvent("interstitial_prepared", { trigger: "word_browse" });
     return true;
   }, [isAdSdkReady, canRequestAds, isOnlineNow, status, load]);
 
@@ -278,7 +279,12 @@ export const AdsProvider = ({ children }: { children: ReactNode }) => {
 
   const playInterstitial = useCallback((): boolean => {
     if (!isMountedRef.current || !canRequestAds) return false;
-    if (adCooldownRemaining > 0) return false;
+    if (adCooldownRemaining > 0) {
+      AnalyticsService.logEvent("interstitial_skipped_cooldown", {
+        remaining_ms: adCooldownRemaining,
+      });
+      return false;
+    }
 
     const isExpired = Date.now() - loadTimeRef.current > AD_EXPIRATION_TIME;
 
