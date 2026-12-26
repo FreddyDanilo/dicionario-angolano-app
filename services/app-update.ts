@@ -690,6 +690,7 @@ function handleInstallStateEvent(event: PlayInstallStateEvent): void {
   }
 }
 
+/** Checks Google Play Core for an available or in-progress Android flexible update. */
 export async function syncAndroidInAppUpdate(): Promise<void> {
   if (Platform.OS !== "android" || !InAppUpdate.isAvailable) return;
   try {
@@ -728,6 +729,11 @@ export async function syncAndroidInAppUpdate(): Promise<void> {
   }
 }
 
+/**
+ * Starts (or completes, if already downloaded) an Android Google Play Flexible In-App Update.
+ *
+ * @returns `"started"` when handled in-app, or `"fallback_store"` to open the Play Store URL.
+ */
 export async function startAndroidFlexibleUpdate(): Promise<
   "started" | "fallback_store"
 > {
@@ -756,6 +762,11 @@ export async function startAndroidFlexibleUpdate(): Promise<
   }
 }
 
+/**
+ * Triggers installation of a downloaded Android Google Play Flexible In-App Update.
+ *
+ * @returns `true` when Play Core accepted the completion request.
+ */
 export async function completeAndroidFlexibleUpdate(): Promise<boolean> {
   if (Platform.OS !== "android" || !InAppUpdate.isAvailable) return false;
 

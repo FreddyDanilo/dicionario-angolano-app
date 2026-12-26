@@ -1,6 +1,7 @@
 import { requireOptionalNativeModule } from "expo-modules-core";
 import { Platform } from "react-native";
 
+/** Install lifecycle states reported by Google Play Core In-App Updates. */
 export type PlayInstallStatus =
   | "unknown"
   | "pending"
@@ -11,6 +12,7 @@ export type PlayInstallStatus =
   | "failed"
   | "canceled";
 
+/** Result of querying Google Play for an available flexible in-app update. */
 export interface PlayUpdateCheckResult {
   supported: boolean;
   updateAvailable: boolean;
@@ -19,6 +21,7 @@ export interface PlayUpdateCheckResult {
   installStatus: PlayInstallStatus;
 }
 
+/** Progress event emitted while a Play Store flexible update downloads or installs. */
 export interface PlayInstallStateEvent {
   status: PlayInstallStatus;
   bytesDownloaded: number;
@@ -49,6 +52,7 @@ const UNSUPPORTED_RESULT: PlayUpdateCheckResult = {
   installStatus: "unknown",
 };
 
+/** Safe JS wrapper around the optional Android Google Play In-App Update native module. */
 export const InAppUpdate = {
   isAvailable: Boolean(nativeModule),
 

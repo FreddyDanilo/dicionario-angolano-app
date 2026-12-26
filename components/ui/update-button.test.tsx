@@ -19,8 +19,8 @@ jest.mock("@/services/app-update", () => ({
     inAppUpdateProgress: null,
     canUseInAppUpdate: false,
   }),
-  startAndroidFlexibleUpdate: jest.fn(async () => "fallback_store"),
-  completeAndroidFlexibleUpdate: jest.fn(async () => false),
+  startAndroidFlexibleUpdate: jest.fn(() => Promise.resolve("fallback_store")),
+  completeAndroidFlexibleUpdate: jest.fn(() => Promise.resolve(false)),
 }));
 
 jest.mock("@/context/language-context", () => ({
