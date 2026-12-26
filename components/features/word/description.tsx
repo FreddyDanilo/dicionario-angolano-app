@@ -5,21 +5,27 @@ import { DetailCard } from "@/components/features/words/cards/detail-card";
 import { useLanguage } from "@/context/language-context";
 interface Props {
   description: string;
+  englishDescription?: string;
 }
 /**
  * Card with the long-form description of a word.
  *
- * @param description - Text describing the word's usage.
+ * @param description - Text describing the word's usage in Portuguese.
+ * @param englishDescription - Optional English translation of the note.
  */
-export function WordDescription({ description }: Props) {
-  const { t } = useLanguage();
+export function WordDescription({ description, englishDescription }: Props) {
+  const { locale, t } = useLanguage();
+  const text =
+    locale === "en" && englishDescription?.trim()
+      ? englishDescription
+      : description;
   return (
     <DetailCard
       title={t.descriptionTitle}
       icon={ScrollText}
       iconColor={tailwindColors.gray["600"]}
     >
-      <Text style={styles.description}>{description}</Text>
+      <Text style={styles.description}>{text}</Text>
     </DetailCard>
   );
 }

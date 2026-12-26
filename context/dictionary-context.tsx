@@ -1,8 +1,7 @@
 import { createContext, useContext, useState, type ReactNode, useCallback, useMemo, useRef } from "react";
 import { type Word } from "@/types/word";
-import { getSearchIndices, WORDS } from "@/assets/database/database";
-import { normalizeString } from "@/helpers/normalize-string";
-import { replaceVariants } from "@/helpers/replace-variants";
+import { getAngolanSearchIndex, WORDS } from "@/assets/database/database";
+import { searchAngolanDictionary } from "@/helpers/pt-ao-search";
 import { AnalyticsService } from "@/services/analytics";
 import { useNotifications } from "@/hooks/use-notifications";
 /**
@@ -80,7 +79,7 @@ export const DictionaryProvider = ({ children }: { children: ReactNode }) => {
    * effect plus four `setState` calls used to trigger on every keystroke.
    */
   const { words, synonyms, means, englishMeanings } = useMemo(() => {
-    if (!searchValue) {
+    if (!searchValue.trim()) {
       return {
         words: WORDS,
         synonyms: [],
@@ -89,44 +88,16 @@ export const DictionaryProvider = ({ children }: { children: ReactNode }) => {
       };
     }
 
-    const normalizedQuery = normalizeString(searchValue);
-    const queryVariants = replaceVariants(normalizedQuery).map(normalizeString);
-
-    const matchingWords = WORDS.filter((word) => {
-      const normalizedWord = word._searchKey || normalizeString(word.word);
-      return queryVariants.some((variant) => normalizedWord.startsWith(variant));
-    });
-
-    const matchingWordsSet = new Set(
-      matchingWords.map((word) => word._searchKey || normalizeString(word.word))
-    );
-
-    const {
-      synonyms: allSynonyms,
-      means: allMeans,
-      englishMeanings: allEnglishMeanings,
-    } = getSearchIndices();
+    const result = searchAngolanDictionary(getAngolanSearchIndex(), searchValue);
 
     return {
-      words: matchingWords,
-      synonyms: allSynonyms.filter((synonym) => {
-        const normalizedSynonym = synonym._searchKey || normalizeString(synonym.mean);
-        return (
-          queryVariants.some((variant) => normalizedSynonym.startsWith(variant)) &&
-          !matchingWordsSet.has(normalizedSynonym)
-        );
-      }),
-      means: allMeans.filter((mean) => {
-        const normalizedMean = mean._searchKey || normalizeString(mean.mean);
-        return (
-          queryVariants.some((variant) => normalizedMean.startsWith(variant)) &&
-          !matchingWordsSet.has(normalizedMean)
-        );
-      }),
-      englishMeanings: allEnglishMeanings.filter((meaning) => {
-        const normalizedMean = meaning._searchKey || normalizeString(meaning.mean);
-        return queryVariants.some((variant) => normalizedMean.startsWith(variant));
-      }),
+      words: result.words,
+      synonyms: result.synonyms.map((s) => ({ word: s.item.word, mean: s.text })),
+      means: result.means.map((m) => ({ word: m.item.word, mean: m.text })),
+      englishMeanings: result.englishMeanings.map((e) => ({
+        word: e.item.word,
+        mean: e.text,
+      })),
     };
   }, [searchValue]);
   const contextValue = useMemo(

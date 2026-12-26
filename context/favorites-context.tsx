@@ -51,15 +51,26 @@ export const FavoritesProvider = ({ children }: { children: ReactNode }) => {
     favoritesRef.current = favorites;
   }, [favorites]);
 
-  const favoritesSet = useMemo(() => new Set(favorites), [favorites]);
+  const favoritesLowerSet = useMemo(
+    () => new Set(favorites.map((item) => item.toLocaleLowerCase())),
+    [favorites]
+  );
 
-  /** Reads the stored favourites, de-duplicated and persisted when needed. */
+  /** Reads the stored favourites, de-duplicated case-insensitively and persisted when needed. */
   const readStoredFavorites = useCallback(async (): Promise<string[]> => {
     const storedFavorites = await KVStore.getItem(FAVORITES_STORAGE_KEY);
     if (!storedFavorites) return [];
 
     const parsedFavorites = JSON.parse(storedFavorites) as string[];
-    const uniqueFavorites = [...new Set(parsedFavorites.filter(Boolean))];
+    const seen = new Set<string>();
+    const uniqueFavorites: string[] = [];
+    for (const item of parsedFavorites) {
+      if (!item) continue;
+      const key = item.toLocaleLowerCase();
+      if (seen.has(key)) continue;
+      seen.add(key);
+      uniqueFavorites.push(item);
+    }
 
     if (uniqueFavorites.length !== parsedFavorites.length) {
       await KVStore.setItem(
@@ -91,13 +102,15 @@ export const FavoritesProvider = ({ children }: { children: ReactNode }) => {
   }, []);
 
   const isFavorite = useCallback(
-    (word: string) => favoritesSet.has(word),
-    [favoritesSet]
+    (word: string) => Boolean(word) && favoritesLowerSet.has(word.toLocaleLowerCase()),
+    [favoritesLowerSet]
   );
 
   const addToFavorites = useCallback(
     async (word: string): Promise<boolean> => {
-      if (!word || favoritesRef.current.includes(word)) {
+      if (!word) return false;
+      const lower = word.toLocaleLowerCase();
+      if (favoritesRef.current.some((fav) => fav.toLocaleLowerCase() === lower)) {
         return false;
       }
       try {
@@ -115,11 +128,15 @@ export const FavoritesProvider = ({ children }: { children: ReactNode }) => {
 
   const removeFromFavorites = useCallback(
     async (word: string): Promise<boolean> => {
-      if (!word || !favoritesRef.current.includes(word)) {
+      if (!word) return false;
+      const lower = word.toLocaleLowerCase();
+      if (!favoritesRef.current.some((fav) => fav.toLocaleLowerCase() === lower)) {
         return false;
       }
       try {
-        const newFavorites = favoritesRef.current.filter((fav) => fav !== word);
+        const newFavorites = favoritesRef.current.filter(
+          (fav) => fav.toLocaleLowerCase() !== lower
+        );
         await saveFavorites(newFavorites);
         favoritesRef.current = newFavorites;
         setFavorites(newFavorites);
@@ -133,7 +150,8 @@ export const FavoritesProvider = ({ children }: { children: ReactNode }) => {
 
   const toggleFavorite = useCallback(
     async (word: string): Promise<boolean> => {
-      if (favoritesRef.current.includes(word)) {
+      const lower = word ? word.toLocaleLowerCase() : "";
+      if (lower && favoritesRef.current.some((fav) => fav.toLocaleLowerCase() === lower)) {
         return await removeFromFavorites(word);
       }
       return await addToFavorites(word);

@@ -12,6 +12,8 @@ export interface Word {
   examples?: Example[];
   /** Extra explanatory note shown on the word screen. */
   description?: string;
+  /** Optional English translation of the explanatory note. */
+  englishDescription?: string;
   /** Flags entries with sensitive or offensive content. */
   isSensitive?: boolean;
   /** Syllable breakdown used in the word details. */

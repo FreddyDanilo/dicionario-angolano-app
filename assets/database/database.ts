@@ -1,6 +1,7 @@
-import { Example } from "@/types/word";
+import { Example, type Word } from "@/types/word";
 import { words } from "./words.json";
 import { normalizeString } from "@/helpers/normalize-string";
+import { buildAngolanSearchIndex, type IndexedWord } from "@/helpers/pt-ao-search";
 
 /** Single indexed search entry derived from a dictionary word. */
 export interface SearchIndexEntry {
@@ -26,6 +27,15 @@ const WORDS = [...words]
   }));
 
 let cachedIndices: DictionarySearchIndices | null = null;
+let cachedAngolanIndex: IndexedWord<Word>[] | null = null;
+
+/** Lazily builds and caches the PT-AO phonetic/morphological search index. */
+export function getAngolanSearchIndex(): IndexedWord<Word>[] {
+  if (!cachedAngolanIndex) {
+    cachedAngolanIndex = buildAngolanSearchIndex(WORDS as Word[]);
+  }
+  return cachedAngolanIndex;
+}
 
 /**
  * Lazily builds and caches the secondary search indices (meanings, synonyms,

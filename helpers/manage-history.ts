@@ -19,8 +19,9 @@ export async function manageHistory(newWord: DictionaryWord) {
     const history: DictionaryWord[] = historyString
       ? JSON.parse(historyString)
       : [];
+    const targetLower = newWord.word.toLocaleLowerCase();
     const filteredHistory = history.filter(
-      (item) => item.word !== newWord.word
+      (item) => item.word.toLocaleLowerCase() !== targetLower
     );
     filteredHistory.unshift(newWord);
     const updatedHistory = filteredHistory.slice(0, MAX_HISTORY_SIZE);

@@ -9,6 +9,7 @@
     "test": "jest",
     "test:ci": "jest --ci --watchman=false",
     "typecheck": "tsc --noEmit",
+    "validate:words": "node scripts/validate-dictionary.mjs",
     "check:privacy": "node scripts/check-privacy-manifest.mjs",
     "check:expo-blur": "node scripts/check-expo-blur-patch.mjs",
     "lint": "eslint . --max-warnings 0",

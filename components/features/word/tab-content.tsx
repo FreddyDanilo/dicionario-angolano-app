@@ -86,7 +86,13 @@ export function WordTabContent({ activeTab, word }: WordTabContentProps) {
       word.antonyms && word.antonyms.length > 0 && (
         <WordSynonymsAntonyms key="antonyms" title={t.antonyms} items={word.antonyms} />
       ),
-      word.description && <WordDescription key="description" description={word.description} />,
+      (word.description || word.englishDescription) && (
+        <WordDescription
+          key="description"
+          description={word.description ?? word.englishDescription ?? ""}
+          englishDescription={word.englishDescription}
+        />
+      ),
       word.partOfSpeech && <WordPartOfSpeech key="pos" poses={word.partOfSpeech} />,
     ].filter(Boolean);
 
