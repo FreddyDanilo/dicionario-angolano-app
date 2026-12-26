@@ -187,12 +187,10 @@
       ],
       "isSensitive": false,
       "synonyms": [
-        "Capuca",
         "Maruvo",
-        "Aguardente",
         "Kimbombo",
-        "Caporroto",
-        "Kapuka"
+        "Capuca",
+        "Aguardente"
       ],
       "antonyms": []
     },
@@ -223,6 +221,7 @@
       ],
       "isSensitive": false,
       "synonyms": [
+        "Eish",
         "Ai",
         "Ui",
         "Coitado",
@@ -250,6 +249,7 @@
         "Traditional Angolan marriage proposal ceremony in which the groom's family presents symbolic gifts and offerings to the bride's family to formalize the union."
       ],
       "description": "Mais do que um dote, o alambamento é um rito de aliança e respeito entre as duas famílias, amplamente celebrado em todo o país antes do casamento civil ou religioso.",
+      "englishDescription": "More than a dowry, the alambamento is a ceremony of alliance and respect between two families, widely celebrated across Angola before a civil or religious wedding.",
       "examples": [
         {
           "angolan": "O alambamento do meu primo reuniu as duas famílias inteiras em Luanda.",
@@ -259,14 +259,16 @@
       ],
       "isSensitive": false,
       "synonyms": [
+        "Pedido",
         "Pedido tradicional",
-        "Noivado tradicional"
+        "Noivado tradicional",
+        "Cerimónia de pedido"
       ],
       "antonyms": [
         "Divórcio",
-        "Separação"
-      ],
-      "englishDescription": "In Angolan Portuguese, Alambamento refers to: Traditional Angolan marriage proposal ceremony in which the groom's family presents symbolic gifts and offerings to the bride's family to formalize the union."
+        "Separação",
+        "Rutura"
+      ]
     },
     {
       "word": "Aldrabar",
@@ -946,12 +948,12 @@
       "isSensitive": false,
       "synonyms": [
         "Xé",
-        "Caramba",
-        "Uau",
-        "Epa",
         "Eish",
         "Epá",
-        "Txi"
+        "Txi",
+        "Caramba",
+        "Uau",
+        "Epa"
       ],
       "antonyms": [
         "Que seca",
@@ -988,8 +990,7 @@
         "Vambazar",
         "Vamos embora",
         "Bora",
-        "Vamos",
-        "Mbora"
+        "Vamos"
       ],
       "antonyms": [
         "Fica",
@@ -2144,9 +2145,9 @@
       "isSensitive": false,
       "synonyms": [
         "Kota",
+        "Mais velho",
         "Queda",
-        "Tombo",
-        "Mais velho"
+        "Tombo"
       ],
       "antonyms": []
     },
@@ -3308,6 +3309,7 @@
       ],
       "isSensitive": false,
       "synonyms": [
+        "Kimbombo",
         "Cerveja",
         "Geladinha",
         "Cuca"
@@ -3369,6 +3371,7 @@
         "Odd job, freelance gig, or informal side work done to earn extra income."
       ],
       "description": "Muito usado no dia a dia em Angola para referir trabalhos por conta própria feitos fora de um emprego fixo.",
+      "englishDescription": "Everyday Angolan expression for freelance gigs, odd jobs, or informal side work done outside a steady contract.",
       "examples": [
         {
           "angolan": "Enquanto não sai o emprego fixo, vou fazendo uns biscates de eletricidade.",
@@ -3378,14 +3381,16 @@
       ],
       "isSensitive": false,
       "synonyms": [
+        "Salo",
+        "Worki",
         "Biscateiro",
-        "Trabalho informal",
-        "Gancho"
+        "Gancho",
+        "Trabalho informal"
       ],
       "antonyms": [
-        "Emprego fixo"
-      ],
-      "englishDescription": "In Angolan Portuguese, Biscate refers to: Odd job, freelance gig, or informal side work done to earn extra income."
+        "Emprego fixo",
+        "Desemprego"
+      ]
     },
     {
       "word": "Biscateiro",
@@ -3418,8 +3423,8 @@
         "Roboteiro",
         "Micheiro",
         "Pambaleiro",
-        "Trabalhador informal",
-        "Biscate"
+        "Biscate",
+        "Trabalhador informal"
       ],
       "antonyms": []
     },
@@ -4265,6 +4270,7 @@
         "Cassava root, a staple of Angolan cuisine eaten boiled, roasted, or dried and milled into flour for funge."
       ],
       "description": "Da mandioca aproveita-se quase tudo na cozinha angolana: a raiz (bombó), a farinha (fuba de bombó) e as folhas (kizaka).",
+      "englishDescription": "Almost every part of the cassava plant is used in Angolan cooking: the root (bombó), the milled flour (fuba de bombó), and the leaves (kizaka).",
       "examples": [
         {
           "angolan": "Cozemos bombó com feijão de óleo de palma para o jantar.",
@@ -4274,12 +4280,12 @@
       ],
       "isSensitive": false,
       "synonyms": [
-        "Mandioca",
         "Fuba",
-        "Chikuanga"
+        "Chikuanga",
+        "Funge",
+        "Mandioca"
       ],
-      "antonyms": [],
-      "englishDescription": "In Angolan Portuguese, Bombó refers to: Cassava root, a staple of Angolan cuisine eaten boiled, roasted, or dried and milled into flour for funge."
+      "antonyms": []
     },
     {
       "word": "Bombó molhou",
@@ -4927,6 +4933,7 @@
         "To study hard or hit the books intensely, especially before tests or exams."
       ],
       "description": "Calão estudantil angolano associado ao inglês 'book' (livro), muito ouvido em escolas e universidades.",
+      "englishDescription": "Angolan student slang linked to the English word 'book', widely heard in schools and universities around exam season.",
       "examples": [
         {
           "angolan": "Esta semana não saio de casa, tenho de buchar para o exame de Matemática.",
@@ -4936,14 +4943,15 @@
       ],
       "isSensitive": false,
       "synonyms": [
+        "Bukar",
         "Estudar",
         "Marrar"
       ],
       "antonyms": [
         "Vadiar",
-        "Descansar"
-      ],
-      "englishDescription": "In Angolan Portuguese, Buchar refers to: To study hard or hit the books intensely, especially before tests or exams."
+        "Descansar",
+        "Relaxar"
+      ]
     },
     {
       "word": "Bufar",
@@ -5083,6 +5091,7 @@
       "isSensitive": false,
       "synonyms": [
         "Ralar",
+        "Buchar",
         "Estudar",
         "Aprender"
       ],
@@ -5956,6 +5965,7 @@
         "Freshwater fish (tilapia) abundant in Angolan rivers and lakes, widely served grilled in mufete or in traditional broths."
       ],
       "description": "Um dos peixes mais consumidos em Angola, apreciado grelhado na brasa, frito, seco ou fumado.",
+      "englishDescription": "One of the most widely eaten fish in Angola, enjoyed charcoal-grilled, fried, sun-dried, or smoked across the country.",
       "examples": [
         {
           "angolan": "O cacusso grelhado na brasa fica ainda melhor com limão e jindungo.",
@@ -5965,11 +5975,11 @@
       ],
       "isSensitive": false,
       "synonyms": [
-        "Tilápia",
-        "Mufete"
+        "Mufete",
+        "Peixe seco",
+        "Tilápia"
       ],
-      "antonyms": [],
-      "englishDescription": "In Angolan Portuguese, Cacusso refers to: Freshwater fish (tilapia) abundant in Angolan rivers and lakes, widely served grilled in mufete or in traditional broths."
+      "antonyms": []
     },
     {
       "word": "Cagar",
@@ -6154,6 +6164,7 @@
         "Traditional Angolan dish of dried and fresh fish (or dried meat) stewed with palm oil, okra, sweet potato leaves, eggplant, and onion."
       ],
       "description": "Clássico da cozinha angolana de origem quimbundu, tradicionalmente acompanhado de funge de bombó ou de milho e feijão de óleo de palma.",
+      "englishDescription": "A cornerstone of Angolan cuisine with Kimbundu roots, traditionally served alongside cassava or corn funge and palm oil beans.",
       "examples": [
         {
           "angolan": "O calulu de peixe seco da minha mãe está no ponto.",
@@ -6165,10 +6176,10 @@
       "synonyms": [
         "Muamba",
         "Mufete",
+        "Muteta",
         "Estufado tradicional"
       ],
-      "antonyms": [],
-      "englishDescription": "In Angolan Portuguese, Calulu refers to: Traditional Angolan dish of dried and fresh fish (or dried meat) stewed with palm oil, okra, sweet potato leaves, eggplant, and onion."
+      "antonyms": []
     },
     {
       "word": "Cambaio",
@@ -6337,6 +6348,7 @@
         "Strong homemade artisanal spirit distilled from fermented sugar or molasses."
       ],
       "description": "Bebida espirituosa de produção informal muito conhecida em bairros urbanos e zonas rurais, também chamada de kapuka ou água do chefe.",
+      "englishDescription": "Informally distilled spirit well known in both urban neighborhoods and rural areas, also called kapuka or água do chefe.",
       "examples": [
         {
           "angolan": "Tem cuidado com esse caporroto, um copo pequeno já sobe logo à cabeça.",
@@ -6350,8 +6362,7 @@
         "Água do chefe",
         "Aguardente caseira"
       ],
-      "antonyms": [],
-      "englishDescription": "In Angolan Portuguese, Caporroto refers to: Strong homemade artisanal spirit distilled from fermented sugar or molasses."
+      "antonyms": []
     },
     {
       "word": "Careca",
@@ -6522,8 +6533,8 @@
       ],
       "antonyms": [
         "Kota",
-        "Primogénito",
-        "Mais velho"
+        "Mais velho",
+        "Primogénito"
       ]
     },
     {
@@ -6619,6 +6630,7 @@
         "Edible caterpillar considered a delicacy in Angolan cuisine, sautéed with garlic, onion, tomato, and chili and served with funge or rice."
       ],
       "description": "Iguaria muito valorizada sobretudo no norte de Angola (como no Uíge), reconhecida pelo alto teor de proteínas e ferro.",
+      "englishDescription": "A prized delicacy especially in northern Angola, such as Uíge province, valued for its rich protein and iron content.",
       "examples": [
         {
           "angolan": "No Uíge provei catato bem temperado com funge de bombó.",
@@ -6628,11 +6640,11 @@
       ],
       "isSensitive": false,
       "synonyms": [
+        "Piteu",
         "Lagarta comestível",
         "Iguaria tradicional"
       ],
-      "antonyms": [],
-      "englishDescription": "In Angolan Portuguese, Catato refers to: Edible caterpillar considered a delicacy in Angolan cuisine, sautéed with garlic, onion, tomato, and chili and served with funge or rice."
+      "antonyms": []
     },
     {
       "word": "Catinga",
@@ -6902,6 +6914,7 @@
         "Vast open plain typical of southern and highland Angola that floods during the rainy season and provides grazing land in the dry season."
       ],
       "description": "Elemento clássico da geografia física angolana, especialmente marcante nas províncias do Cunene, Huíla e Moxico.",
+      "englishDescription": "A classic feature of Angola's physical geography, especially characteristic of Cunene, Huíla, and Moxico provinces.",
       "examples": [
         {
           "angolan": "O gado atravessou a chana toda à procura de pasto verde.",
@@ -6912,13 +6925,14 @@
       "isSensitive": false,
       "synonyms": [
         "Planície",
-        "Savana"
+        "Savana",
+        "Campina"
       ],
       "antonyms": [
         "Montanha",
-        "Serra"
-      ],
-      "englishDescription": "In Angolan Portuguese, Chana refers to: Vast open plain typical of southern and highland Angola that floods during the rainy season and provides grazing land in the dry season."
+        "Serra",
+        "Vale"
+      ]
     },
     {
       "word": "Chandula",
@@ -6970,6 +6984,7 @@
         "Fermented cassava dough wrapped in banana or cassava leaves and steamed, eaten as a staple side dish."
       ],
       "description": "Muito apreciada nas províncias do norte de Angola (como Uíge, Zaire e Cabinda) e nos mercados de Luanda, acompanhando carne ou peixe grelhado.",
+      "englishDescription": "Much loved in northern provinces like Uíge, Zaire, and Cabinda as well as Luanda markets, commonly served with grilled meat or fish.",
       "examples": [
         {
           "angolan": "Trouxe duas chikuangas quentinhas do mercado para comer com peixe grelhado.",
@@ -6980,10 +6995,10 @@
       "isSensitive": false,
       "synonyms": [
         "Bombó",
+        "Funge",
         "Pão de mandioca"
       ],
-      "antonyms": [],
-      "englishDescription": "In Angolan Portuguese, Chikuanga refers to: Fermented cassava dough wrapped in banana or cassava leaves and steamed, eaten as a staple side dish."
+      "antonyms": []
     },
     {
       "word": "Chipala",
@@ -7113,6 +7128,7 @@
         "Bantu national language and ethnic group of eastern Angola (Lunda Norte, Lunda Sul, and Moxico), renowned for its traditional art."
       ],
       "description": "A cultura chokwe deu a Angola o célebre Pensador, estatueta de madeira que é símbolo cultural do país.",
+      "englishDescription": "Chokwe heritage gave Angola the iconic Thinker (O Pensador), a traditional wooden sculpture that serves as a national cultural emblem.",
       "examples": [
         {
           "angolan": "O Pensador é uma escultura tradicional do povo chokwe que simboliza Angola.",
@@ -7126,8 +7142,7 @@
         "Umbundu",
         "Kikongo"
       ],
-      "antonyms": [],
-      "englishDescription": "In Angolan Portuguese, Chokwe refers to: Bantu national language and ethnic group of eastern Angola (Lunda Norte, Lunda Sul, and Moxico), renowned for its traditional art."
+      "antonyms": []
     },
     {
       "word": "Chuinga",
@@ -8010,13 +8025,14 @@
       "isSensitive": false,
       "synonyms": [
         "Kota",
-        "Mamoite",
         "Mais velho",
+        "Mamoite",
         "Idoso"
       ],
       "antonyms": [
         "Puto",
         "Kandengue",
+        "Mona",
         "Criança",
         "Jovem"
       ]
@@ -8224,9 +8240,9 @@
       ],
       "isSensitive": true,
       "synonyms": [
+        "Chana",
         "Rabo",
-        "Ânus",
-        "Chana"
+        "Ânus"
       ],
       "antonyms": []
     },
@@ -8284,28 +8300,35 @@
       ],
       "meanings": [
         "Casa tradicional angolana de construção simples, geralmente feita de adobe ou pau-a-pique com cobertura de capim ou zinco.",
-        "No falar coloquial urbano, casa ou moradia."
+        "Casa ou moradia, no falar coloquial urbano."
       ],
       "englishMeanings": [
         "Traditional simple Angolan house built with mud-brick or wattle-and-daub and a thatch or zinc roof.",
-        "In everyday urban speech, a house or home."
+        "House or home, in everyday urban speech."
       ],
       "description": "Palavra de origem quimbundu (kubata) presente tanto nas zonas rurais como no vocabulário afetivo das cidades angolanas.",
+      "englishDescription": "Derived from Kimbundu 'kubata', this word appears both in rural descriptions and in warm, everyday urban speech across Angola.",
       "examples": [
         {
           "angolan": "Construíram uma cubata fresca à sombra do imbondeiro.",
           "portuguese": "Construíram uma casa tradicional fresca à sombra do imbondeiro.",
           "english": "They built a cool traditional house under the shade of the baobab tree."
+        },
+        {
+          "angolan": "Depois do serviço vou direto para a minha cubata descansar.",
+          "portuguese": "Depois do trabalho vou direto para a minha casa descansar.",
+          "english": "After work I am heading straight home to rest."
         }
       ],
       "isSensitive": false,
       "synonyms": [
-        "Casa",
+        "Kubico",
         "Sanzala",
-        "Ombala"
+        "Ombala",
+        "Kimbo",
+        "Casa"
       ],
-      "antonyms": [],
-      "englishDescription": "In Angolan Portuguese, Cubata refers to: Traditional simple Angolan house built with mud-brick or wattle-and-daub and a thatch or zinc roof."
+      "antonyms": []
     },
     {
       "word": "Cucsi",
@@ -8883,6 +8906,7 @@
         "To draw unwanted attention by mistake, give yourself away, or make an awkward blunder in front of others."
       ],
       "description": "Expressão muito comum no falar quotidiano angolano quando alguém não consegue disfarçar uma reação ou segredo.",
+      "englishDescription": "Common everyday Angolan idiom used when someone fails to hide a reaction, slips up, or accidentally reveals a secret.",
       "examples": [
         {
           "angolan": "Olhaste logo para ela quando entrou, foste dar bandeira à frente de toda a gente.",
@@ -8898,9 +8922,9 @@
       ],
       "antonyms": [
         "Disfarçar",
-        "Passar despercebido"
-      ],
-      "englishDescription": "In Angolan Portuguese, Dar bandeira refers to: To draw unwanted attention by mistake, give yourself away, or make an awkward blunder in front of others."
+        "Passar despercebido",
+        "Esconder"
+      ]
     },
     {
       "word": "Dar cabo",
@@ -8956,6 +8980,7 @@
         "To speed up, hurry along, or put maximum effort into a task."
       ],
       "description": "Expressão usada quando é preciso ganhar velocidade ou energia para concluir algo depressa.",
+      "englishDescription": "Informal expression used in daily speech and work settings whenever extra speed, energy, or focus is needed to finish something fast.",
       "examples": [
         {
           "angolan": "Vamos dar gás neste trabalho para terminar ainda hoje.",
@@ -8965,15 +8990,16 @@
       ],
       "isSensitive": false,
       "synonyms": [
+        "Sabalar",
         "Acelerar",
         "Despachar-se",
         "Esforçar-se"
       ],
       "antonyms": [
+        "Malembe",
         "Abrandar",
         "Enrolar"
-      ],
-      "englishDescription": "In Angolan Portuguese, Dar gás refers to: To speed up, hurry along, or put maximum effort into a task."
+      ]
     },
     {
       "word": "Dar o caldo",
@@ -9201,6 +9227,7 @@
         "Oil palm fruit from which palm oil is extracted, a cornerstone ingredient of Angolan cooking."
       ],
       "description": "Do quimbundu ndende; a polpa cozida e pisada do dendém dá origem à muamba e ao azeite de palma usado no calulu e no mufete.",
+      "englishDescription": "From Kimbundu 'ndende'; the boiled and pounded fruit pulp yields both muamba sauce and the red palm oil essential to calulu and mufete.",
       "examples": [
         {
           "angolan": "Sem óleo de dendém a muamba não tem o mesmo sabor.",
@@ -9210,11 +9237,11 @@
       ],
       "isSensitive": false,
       "synonyms": [
+        "Muamba",
         "Óleo de palma",
         "Fruto da palmeira"
       ],
-      "antonyms": [],
-      "englishDescription": "In Angolan Portuguese, Dendém refers to: Oil palm fruit from which palm oil is extracted, a cornerstone ingredient of Angolan cooking."
+      "antonyms": []
     },
     {
       "word": "Desbuenenar",
@@ -9751,6 +9778,7 @@
         "Traditional notched bamboo or wooden percussion scraper played with a stick, essential to the semba rhythm."
       ],
       "description": "Reconhecida como património cultural angolano, a dikanza (também grafada dicanza) dá a cadência rasgada típica do semba e da kazukuta.",
+      "englishDescription": "Recognized as part of Angola's cultural heritage, the dikanza (also spelled dicanza) provides the crisp scraped cadence behind semba and kazukuta.",
       "examples": [
         {
           "angolan": "O som da dikanza é o que dá o balanço verdadeiro ao semba.",
@@ -9760,12 +9788,12 @@
       ],
       "isSensitive": false,
       "synonyms": [
-        "Reco-reco",
         "Ngoma",
-        "Kissange"
+        "Kissange",
+        "Marimba",
+        "Reco-reco"
       ],
-      "antonyms": [],
-      "englishDescription": "In Angolan Portuguese, Dikanza refers to: Traditional notched bamboo or wooden percussion scraper played with a stick, essential to the semba rhythm."
+      "antonyms": []
     },
     {
       "word": "Dikulo",
@@ -10621,6 +10649,7 @@
         "Exclamation used to express surprise, shock, disbelief, disappointment, or exhaustion."
       ],
       "description": "Interjeição muito comum em Angola e na África Austral, adaptando-se facilmente ao tom de cada situação.",
+      "englishDescription": "Widely used interjection across Angola and southern Africa whose tone shifts easily between amazement, frustration, and fatigue.",
       "examples": [
         {
           "angolan": "Eish, o preço do arroz subiu outra vez no mercado!",
@@ -10632,10 +10661,11 @@
       "synonyms": [
         "Epá",
         "Txi",
-        "Auá"
+        "Auá",
+        "Xé",
+        "Aiué"
       ],
-      "antonyms": [],
-      "englishDescription": "In Angolan Portuguese, Eish refers to: Exclamation used to express surprise, shock, disbelief, disappointment, or exhaustion."
+      "antonyms": []
     },
     {
       "word": "Embarrar",
@@ -10797,6 +10827,7 @@
         "Exclamation used to get someone's attention or express astonishment, indignation, or impatience."
       ],
       "description": "Muito presente nas conversas espontâneas do dia a dia em Angola para reagir de imediato a algo inesperado.",
+      "englishDescription": "Spontaneous everyday exclamation heard throughout Angola to call someone's attention or react immediately to something unexpected.",
       "examples": [
         {
           "angolan": "Epá, espera aí, não podes sair sem avisar!",
@@ -10808,10 +10839,10 @@
       "synonyms": [
         "Eish",
         "Txi",
-        "Auá"
+        "Auá",
+        "Xé"
       ],
-      "antonyms": [],
-      "englishDescription": "In Angolan Portuguese, Epá refers to: Exclamation used to get someone's attention or express astonishment, indignation, or impatience."
+      "antonyms": []
     },
     {
       "word": "Esculachar",
@@ -10978,24 +11009,31 @@
         "Shady deal, scam, or under-the-table arrangement."
       ],
       "description": "No falar angolano o sentido depende do contexto: pode ser uma solução criativa ou uma tentativa de enganar alguém.",
+      "englishDescription": "In Angolan Portuguese, context decides the tone: it can praise a resourceful workaround or warn against a shady deal.",
       "examples": [
         {
           "angolan": "Esse negócio parece esquema, tem cuidado para não perderes dinheiro.",
           "portuguese": "Esse negócio parece aldrabice, tem cuidado para não perderes dinheiro.",
           "english": "That deal looks like a scam, be careful not to lose your money."
+        },
+        {
+          "angolan": "Já montámos um esquema fixe para levar toda a malta à praia.",
+          "portuguese": "Já organizámos um plano bom para levar todo o grupo à praia.",
+          "english": "We already put together a solid plan to take the whole crew to the beach."
         }
       ],
       "isSensitive": false,
       "synonyms": [
+        "Maka",
         "Arranjo",
         "Aldrabice",
-        "Maka"
+        "Plano"
       ],
       "antonyms": [
         "Transparência",
-        "Honestidade"
-      ],
-      "englishDescription": "In Angolan Portuguese, Esquema refers to: Clever plan, workaround, or arrangement to sort something out."
+        "Honestidade",
+        "Seriedade"
+      ]
     },
     {
       "word": "Estala",
@@ -11129,6 +11167,7 @@
         "To tease, mock, poke fun at, or provoke someone."
       ],
       "description": "Verbo muito frequente em conversas informais em Angola quando alguém brinca à custa de outra pessoa.",
+      "englishDescription": "Frequently heard in casual Angolan conversations when friends joke around, roast one another, or provoke someone playfully.",
       "examples": [
         {
           "angolan": "Não liga ao que ele diz, só está a te estigar.",
@@ -11138,15 +11177,16 @@
       ],
       "isSensitive": false,
       "synonyms": [
+        "Zombar",
         "Gozar",
         "Troçar",
-        "Zombar"
+        "Provocar"
       ],
       "antonyms": [
         "Elogiar",
-        "Respeitar"
-      ],
-      "englishDescription": "In Angolan Portuguese, Estigar refers to: To tease, mock, poke fun at, or provoke someone."
+        "Respeitar",
+        "Apoiar"
+      ]
     },
     {
       "word": "Facada",
@@ -12234,10 +12274,10 @@
       ],
       "isSensitive": false,
       "synonyms": [
+        "Bombó",
         "Farinha de milho",
         "Farinha de mandioca",
-        "Farinha",
-        "Bombó"
+        "Farinha"
       ],
       "antonyms": []
     },
@@ -12304,6 +12344,9 @@
       ],
       "isSensitive": false,
       "synonyms": [
+        "Bombó",
+        "Chikuanga",
+        "Kizaka",
         "Pirão",
         "Massa de fuba"
       ],
@@ -12392,6 +12435,7 @@
         "Small, aromatic yellow-orange hog plum fruit with a tangy sweet-and-sour taste, popular in juices, smoothies, and liqueurs."
       ],
       "description": "Uma das frutas tradicionais mais queridas de Angola, dando até nome a mercados e praças populares.",
+      "englishDescription": "One of Angola's most beloved traditional fruits, so iconic that it has lent its name to popular markets and squares.",
       "examples": [
         {
           "angolan": "Fizemos um jarro de sumo de gajaja fresca para o almoço.",
@@ -12401,12 +12445,12 @@
       ],
       "isSensitive": false,
       "synonyms": [
-        "Cajá",
         "Maboque",
-        "Loengo"
+        "Loengo",
+        "Múcua",
+        "Cajá"
       ],
-      "antonyms": [],
-      "englishDescription": "In Angolan Portuguese, Gajaja refers to: Small, aromatic yellow-orange hog plum fruit with a tangy sweet-and-sour taste, popular in juices, smoothies, and liqueurs."
+      "antonyms": []
     },
     {
       "word": "Gajo",
@@ -12598,9 +12642,9 @@
       ],
       "isSensitive": true,
       "synonyms": [
+        "Esquema",
         "Prostituição",
-        "Mundo do crime",
-        "Esquema"
+        "Mundo do crime"
       ],
       "antonyms": []
     },
@@ -13176,6 +13220,7 @@
         "Sweet potato leaves cooked as a leafy green vegetable in sautés or in traditional dishes like calulu."
       ],
       "description": "Verdura indispensável na cozinha tradicional angolana, preparada com alho, cebola e frequentemente um fio de óleo de palma.",
+      "englishDescription": "A staple leafy green in traditional Angolan cooking, typically sautéed with garlic, onion, and a drizzle of palm oil.",
       "examples": [
         {
           "angolan": "Junta a gimboa picada no fim para o calulu ficar bem verde.",
@@ -13185,11 +13230,10 @@
       ],
       "isSensitive": false,
       "synonyms": [
-        "Folha de batata-doce",
-        "Kizaka"
+        "Kizaka",
+        "Folha de batata-doce"
       ],
-      "antonyms": [],
-      "englishDescription": "In Angolan Portuguese, Gimboa refers to: Sweet potato leaves cooked as a leafy green vegetable in sautés or in traditional dishes like calulu."
+      "antonyms": []
     },
     {
       "word": "Gingongo",
@@ -13617,9 +13661,9 @@
       "isSensitive": false,
       "synonyms": [
         "Koxito",
+        "Múcua",
         "Nguirra",
         "Pouco",
-        "Múcua",
         "Bocadinho"
       ],
       "antonyms": [
@@ -13792,6 +13836,7 @@
         "Traditional Angolan musical bow made from a flexible wooden stave, a taut string, and a gourd resonator."
       ],
       "description": "Cordofone ancestral de Angola, parente próximo do berimbau, tocado percutindo ou dedilhando a corda junto ao peito.",
+      "englishDescription": "An ancestral Angolan string instrument closely related to the berimbau, played by striking or plucking the cord against the chest.",
       "examples": [
         {
           "angolan": "O som do hungu lembra logo a música de raiz do interior de Angola.",
@@ -13801,12 +13846,12 @@
       ],
       "isSensitive": false,
       "synonyms": [
-        "Arco musical",
         "Kissange",
-        "Ngoma"
+        "Ngoma",
+        "Marimba",
+        "Arco musical"
       ],
-      "antonyms": [],
-      "englishDescription": "In Angolan Portuguese, Hungu refers to: Traditional Angolan musical bow made from a flexible wooden stave, a taut string, and a gourd resonator."
+      "antonyms": []
     },
     {
       "word": "Imbondeiro",
@@ -13825,6 +13870,7 @@
         "Colossal, ancient African baobab tree with a massive trunk, a national symbol of Angola that bears múcua fruit."
       ],
       "description": "Do quimbundu mbondo; o imbondeiro (Adansonia digitata) marca a paisagem angolana e o imaginário cultural do país.",
+      "englishDescription": "From Kimbundu 'mbondo', the baobab (Adansonia digitata) defines the Angolan landscape and holds deep symbolic meaning in national culture.",
       "examples": [
         {
           "angolan": "À entrada da província há um imbondeiro enorme que dá sombra a toda a estrada.",
@@ -13834,12 +13880,11 @@
       ],
       "isSensitive": false,
       "synonyms": [
-        "Baobá",
         "Múcua",
-        "Mulemba"
+        "Mulemba",
+        "Baobá"
       ],
-      "antonyms": [],
-      "englishDescription": "In Angolan Portuguese, Imbondeiro refers to: Colossal, ancient African baobab tree with a massive trunk, a national symbol of Angola that bears múcua fruit."
+      "antonyms": []
     },
     {
       "word": "Ingomblock",
@@ -14263,10 +14308,10 @@
       ],
       "isSensitive": false,
       "synonyms": [
-        "Amendoim",
-        "Mancarra",
+        "Kifufutila",
         "Paracuca",
-        "Kifufutila"
+        "Amendoim",
+        "Mancarra"
       ],
       "antonyms": []
     },
@@ -14365,21 +14410,27 @@
         "Classic syncopated hip-marking step in ballroom semba."
       ],
       "description": "No Carnaval de rua os dançarinos seguem o ritmo marcado pelo apito do comandante, exibindo agilidade e coordenação.",
+      "englishDescription": "During street Carnival parades, dancers follow the rapid cadence of the leader's whistle, showcasing agility, footwork, and coordination.",
       "examples": [
         {
           "angolan": "Os jovens do Bengo brilharam no desfile de kabetula.",
           "portuguese": "Os jovens do Bengo brilharam no desfile desta dança carnavalesca tradicional.",
           "english": "The young dancers from Bengo shone in the kabetula parade."
+        },
+        {
+          "angolan": "Na pista de semba ele meteu uma kabetula limpa que levantou aplausos.",
+          "portuguese": "Na pista de semba ele executou um passo sincopado elegante que levantou aplausos.",
+          "english": "On the semba dance floor he pulled off a crisp kabetula step that drew applause."
         }
       ],
       "isSensitive": false,
       "synonyms": [
         "Kazukuta",
         "Kilapanga",
-        "Semba"
+        "Semba",
+        "Rebita"
       ],
-      "antonyms": [],
-      "englishDescription": "In Angolan Portuguese, Kabetula refers to: Energetic Carnival dance from Bengo province featuring rapid hip movements, acrobatic jumps, and whistles."
+      "antonyms": []
     },
     {
       "word": "Kadia",
@@ -14608,11 +14659,17 @@
         "In traditional Bantu cosmology, the spiritual boundary between the world of the living and the ancestors."
       ],
       "description": "Palavra profunda do quimbundo e do kikongo que une a geografia costeira de Angola à sua herança espiritual ancestral.",
+      "englishDescription": "A profound Kimbundu and Kikongo word that connects Angola's Atlantic coastline with its ancestral spiritual heritage.",
       "examples": [
         {
           "angolan": "Da praia da Ilha vê-se a imensidão da kalunga até ao horizonte.",
           "portuguese": "Da praia da Ilha vê-se a imensidão do oceano até ao horizonte.",
           "english": "From the beach on the Island you can see the vastness of the ocean all the way to the horizon."
+        },
+        {
+          "angolan": "Nas histórias dos mais velhos, a kalunga guarda a memória dos antepassados.",
+          "portuguese": "Nas histórias dos mais velhos, o mundo espiritual guarda a memória dos antepassados.",
+          "english": "In the elders' stories, kalunga holds the memory of the ancestors."
         }
       ],
       "isSensitive": false,
@@ -14622,9 +14679,9 @@
         "Além"
       ],
       "antonyms": [
-        "Terra firme"
-      ],
-      "englishDescription": "In Angolan Portuguese, Kalunga refers to: The sea, the ocean, or its vastness."
+        "Terra firme",
+        "Continente"
+      ]
     },
     {
       "word": "Kamabal",
@@ -14906,6 +14963,7 @@
         "Warm embrace or affectionate hug, also used as a fond farewell."
       ],
       "description": "Do quimbundo kandandu; é uma das palavras mais carinhosas do português de Angola (eleita 2.ª Palavra do Ano em Angola em 2016).",
+      "englishDescription": "From Kimbundu 'kandandu', it is one of the warmest words in Angolan Portuguese and was voted runner-up Word of the Year in Angola in 2016.",
       "examples": [
         {
           "angolan": "Dá-me um kandando forte, já não nos víamos há meses!",
@@ -14915,15 +14973,16 @@
       ],
       "isSensitive": false,
       "synonyms": [
+        "Mimo",
         "Abraço",
         "Carinho",
         "Afeto"
       ],
       "antonyms": [
         "Indiferença",
-        "Desprezo"
-      ],
-      "englishDescription": "In Angolan Portuguese, Kandando refers to: Warm embrace or affectionate hug, also used as a fond farewell."
+        "Desprezo",
+        "Frieza"
+      ]
     },
     {
       "word": "Kandengue",
@@ -14955,17 +15014,17 @@
         "Puto",
         "Nené",
         "Seguilhão",
+        "Mona",
         "Criança",
         "Miúdo",
-        "Jovem",
-        "Mona"
+        "Jovem"
       ],
       "antonyms": [
         "Kota",
         "Coroa",
+        "Mais velho",
         "Adulto",
-        "Idoso",
-        "Mais velho"
+        "Idoso"
       ]
     },
     {
@@ -15123,6 +15182,7 @@
         "Very strong homemade liquor distilled informally from molasses, sugar, or fermented fruits."
       ],
       "description": "Conhecida também como caporroto ou água do chefe, é uma aguardente artesanal de elevado teor alcoólico.",
+      "englishDescription": "Also known as caporroto or água do chefe, this potent artisanal spirit is distilled informally and carries a very high alcohol content.",
       "examples": [
         {
           "angolan": "Aquela garrafa não é água, é kapuka pura do bairro.",
@@ -15136,8 +15196,7 @@
         "Água do chefe",
         "Aguardente caseira"
       ],
-      "antonyms": [],
-      "englishDescription": "In Angolan Portuguese, Kapuka refers to: Very strong homemade liquor distilled informally from molasses, sugar, or fermented fruits."
+      "antonyms": []
     },
     {
       "word": "Kassumuna",
@@ -15259,6 +15318,7 @@
         "Energetic traditional Luanda Carnival dance characterized by rhythmic footwork with canes or umbrellas to the sound of dikanza and horns."
       ],
       "description": "Popularizada nos desfiles do Carnaval de Luanda a partir dos anos 1950, representa vivacidade, humor e resistência cultural urbana.",
+      "englishDescription": "Popularized in Luanda Carnival parades from the 1950s onward, it embodies urban energy, wit, and cultural resilience.",
       "examples": [
         {
           "angolan": "O grupo entrou na Marginal a dançar kazukuta com muita energia.",
@@ -15273,8 +15333,7 @@
         "Kilapanga",
         "Kabetula"
       ],
-      "antonyms": [],
-      "englishDescription": "In Angolan Portuguese, Kazukuta refers to: Energetic traditional Luanda Carnival dance characterized by rhythmic footwork with canes or umbrellas to the sound of dikanza and horns."
+      "antonyms": []
     },
     {
       "word": "Kenga",
@@ -15515,6 +15574,7 @@
         "Traditional dry sweet snack made from cassava flour, roasted peanuts, and sugar pounded together into a sweet, energizing powder."
       ],
       "description": "Um dos kitutes caseiros mais marcantes da infância em Angola, tradicionalmente preparado no pilão.",
+      "englishDescription": "One of the most nostalgic homemade treats of an Angolan childhood, traditionally pounded together in a wooden mortar.",
       "examples": [
         {
           "angolan": "A minha avó preparou kifufutila no pilão para as crianças levarem à escola.",
@@ -15525,11 +15585,11 @@
       "isSensitive": false,
       "synonyms": [
         "Paracuca",
+        "Kitaba",
         "Jinguba",
         "Doce tradicional"
       ],
-      "antonyms": [],
-      "englishDescription": "In Angolan Portuguese, Kifufutila refers to: Traditional dry sweet snack made from cassava flour, roasted peanuts, and sugar pounded together into a sweet, energizing powder."
+      "antonyms": []
     },
     {
       "word": "Kikonda",
@@ -15585,6 +15645,7 @@
         "Bantu national language of Angola spoken primarily in the northern provinces (Uíge, Zaire, and Cabinda)."
       ],
       "description": "Ligada historicamente ao antigo Reino do Congo, é uma das principais línguas nacionais de Angola.",
+      "englishDescription": "Historically tied to the ancient Kingdom of Kongo, it is one of Angola's major national languages and shaped local Portuguese vocabulary.",
       "examples": [
         {
           "angolan": "Muitas palavras do nosso português de Luanda vieram do kimbundo e do kikongo.",
@@ -15598,8 +15659,7 @@
         "Umbundu",
         "Chokwe"
       ],
-      "antonyms": [],
-      "englishDescription": "In Angolan Portuguese, Kikongo refers to: Bantu national language of Angola spoken primarily in the northern provinces (Uíge, Zaire, and Cabinda)."
+      "antonyms": []
     },
     {
       "word": "Kiksi",
@@ -15683,6 +15743,7 @@
         "Vibrant traditional Angolan rhythm and dance prominent in Carnival parades and in the roots of modern Angolan music."
       ],
       "description": "Com batida cadenciada e contagiante, a kilapanga teve papel importante na evolução dos ritmos urbanos angolanos do século XX.",
+      "englishDescription": "Driven by an infectious, steady pulse, kilapanga played a key role in shaping Angola's 20th-century urban music styles.",
       "examples": [
         {
           "angolan": "A batida da kilapanga pôs toda a rua a dançar no desfile.",
@@ -15694,10 +15755,10 @@
       "synonyms": [
         "Semba",
         "Kazukuta",
-        "Kabetula"
+        "Kabetula",
+        "Rebita"
       ],
-      "antonyms": [],
-      "englishDescription": "In Angolan Portuguese, Kilapanga refers to: Vibrant traditional Angolan rhythm and dance prominent in Carnival parades and in the roots of modern Angolan music."
+      "antonyms": []
     },
     {
       "word": "Kilapi",
@@ -16006,6 +16067,9 @@
       ],
       "isSensitive": false,
       "synonyms": [
+        "Cubata",
+        "Ombala",
+        "Sanzala",
         "Aldeia",
         "Zona rural",
         "Povoação",
@@ -16035,6 +16099,7 @@
         "Traditional artisanal corn beer with a longer alcoholic fermentation, typical of Angola's central highlands and south."
       ],
       "description": "Associada à cultura Ovimbundu, parte de uma base de milho semelhante à da kissângua, mas fermenta mais tempo até ganhar teor alcoólico.",
+      "englishDescription": "Rooted in Ovimbundu tradition, it starts from a corn base similar to kissângua but ferments longer to develop its alcoholic kick.",
       "examples": [
         {
           "angolan": "No Huambo provámos kimbombo preparado para a cerimónia da aldeia.",
@@ -16046,10 +16111,11 @@
       "synonyms": [
         "Kissângua",
         "Maruvo",
+        "Birra",
+        "Água do chefe",
         "Cerveja tradicional"
       ],
-      "antonyms": [],
-      "englishDescription": "In Angolan Portuguese, Kimbombo refers to: Traditional artisanal corn beer with a longer alcoholic fermentation, typical of Angola's central highlands and south."
+      "antonyms": []
     },
     {
       "word": "Kimbundo",
@@ -16078,11 +16144,11 @@
       ],
       "isSensitive": false,
       "synonyms": [
-        "Língua nacional",
-        "Quimbundo",
-        "Umbundu",
+        "Chokwe",
         "Kikongo",
-        "Chokwe"
+        "Umbundu",
+        "Língua nacional",
+        "Quimbundo"
       ],
       "antonyms": []
     },
@@ -16311,6 +16377,7 @@
         "Traditional Angolan thumb piano made of metal or bamboo keys mounted on a wooden resonator."
       ],
       "description": "Também grafado quissanje ou cisanji, é um instrumento íntimo e melódico muito usado para acompanhar cantigas e histórias à noite.",
+      "englishDescription": "Also spelled quissanje or cisanji, this intimate, melodic instrument is traditionally played during evening songs and storytelling.",
       "examples": [
         {
           "angolan": "O avô tocava kissange à noite enquanto contava histórias aos netos.",
@@ -16320,12 +16387,12 @@
       ],
       "isSensitive": false,
       "synonyms": [
-        "Piano de polegar",
         "Marimba",
-        "Hungu"
+        "Hungu",
+        "Dikanza",
+        "Piano de polegar"
       ],
-      "antonyms": [],
-      "englishDescription": "In Angolan Portuguese, Kissange refers to: Traditional Angolan thumb piano made of metal or bamboo keys mounted on a wooden resonator."
+      "antonyms": []
     },
     {
       "word": "Kissângua",
@@ -16344,6 +16411,7 @@
         "Traditional refreshing Umbundu beverage, non-alcoholic or very lightly fermented, made from sprouted corn, cornmeal, or pineapple peels."
       ],
       "description": "De sabor ligeiramente ácido e doce, a kissângua (também grafada quissângua) é presença habitual em convívios familiares e festas comunitárias.",
+      "englishDescription": "Lightly sweet and tangy, kissângua (also spelled quissângua) is a familiar refreshment at family gatherings and community celebrations.",
       "examples": [
         {
           "angolan": "Na festa da família serviram kissângua fresca feita de milho.",
@@ -16354,10 +16422,10 @@
       "isSensitive": false,
       "synonyms": [
         "Kimbombo",
+        "Maruvo",
         "Bebida tradicional"
       ],
-      "antonyms": [],
-      "englishDescription": "In Angolan Portuguese, Kissângua refers to: Traditional refreshing Umbundu beverage, non-alcoholic or very lightly fermented, made from sprouted corn, cornmeal, or pineapple peels."
+      "antonyms": []
     },
     {
       "word": "Kiston",
@@ -16465,6 +16533,8 @@
       ],
       "isSensitive": false,
       "synonyms": [
+        "Kifufutila",
+        "Paracuca",
         "Pasta de jinguba",
         "Pasta de amendoim",
         "Quitaba"
@@ -16498,11 +16568,12 @@
       ],
       "isSensitive": false,
       "synonyms": [
+        "Zungueira",
+        "Quitanda",
+        "Zunga",
         "Vendedora",
         "Quitandeira",
-        "Zungueira",
-        "Comerciante",
-        "Quitanda"
+        "Comerciante"
       ],
       "antonyms": [
         "Cliente",
@@ -16526,6 +16597,7 @@
         "Clams harvested along the Angolan coast and estuaries, commonly cooked in a garlic, tomato, onion, and chili sauce."
       ],
       "description": "Petisco marinho clássico de Luanda e Benguela, servido habitualmente com pão quente para molhar no caldo.",
+      "englishDescription": "A classic coastal delicacy in Luanda and Benguela, usually served piping hot with fresh bread for dipping into the garlicky broth.",
       "examples": [
         {
           "angolan": "Pedimos uma travessa de kitetas à moda da Ilha com pão quente.",
@@ -16535,11 +16607,11 @@
       ],
       "isSensitive": false,
       "synonyms": [
+        "Piteu",
         "Amêijoas",
         "Marisco"
       ],
-      "antonyms": [],
-      "englishDescription": "In Angolan Portuguese, Kitetas refers to: Clams harvested along the Angolan coast and estuaries, commonly cooked in a garlic, tomato, onion, and chili sauce."
+      "antonyms": []
     },
     {
       "word": "Kixikila",
@@ -16591,6 +16663,7 @@
         "Tender cassava leaves pounded and slow-cooked, usually with ground peanuts or palm oil, commonly served with funge."
       ],
       "description": "Do quimbundu e kikongo; prato nutritivo e muito popular no norte e centro de Angola, também grafado como quizaca.",
+      "englishDescription": "From Kimbundu and Kikongo, this nutritious dish (also spelled quizaca) is a beloved staple across northern and central Angola.",
       "examples": [
         {
           "angolan": "Hoje o almoço é funge com kizaka e peixe frito.",
@@ -16600,11 +16673,11 @@
       ],
       "isSensitive": false,
       "synonyms": [
-        "Folha de mandioca",
-        "Gimboa"
+        "Gimboa",
+        "Funge",
+        "Folha de mandioca"
       ],
-      "antonyms": [],
-      "englishDescription": "In Angolan Portuguese, Kizaka refers to: Tender cassava leaves pounded and slow-cooked, usually with ground peanuts or palm oil, commonly served with funge."
+      "antonyms": []
     },
     {
       "word": "Kizaka Preta",
@@ -16712,11 +16785,11 @@
       ],
       "isSensitive": false,
       "synonyms": [
+        "Semba",
+        "Tarraxinha",
         "Dança angolana",
         "Música angolana",
-        "Festa",
-        "Semba",
-        "Tarraxinha"
+        "Festa"
       ],
       "antonyms": []
     },
@@ -16737,6 +16810,7 @@
         "Traditional Angolan funeral and end-of-mourning ceremony marked by communal sharing of food and drink in honor of the deceased."
       ],
       "description": "Rito ancestral de despedida e comunhão comunitária que apoia a família enlutada e celebra a memória de quem partiu.",
+      "englishDescription": "An ancestral rite of farewell and communal solidarity that supports the grieving family while honoring the life of the departed.",
       "examples": [
         {
           "angolan": "Toda a vizinhança compareceu ao komba para prestar homenagem ao mais velho.",
@@ -16747,10 +16821,10 @@
       "isSensitive": false,
       "synonyms": [
         "Óbito tradicional",
-        "Cerimónia fúnebre"
+        "Cerimónia fúnebre",
+        "Luto tradicional"
       ],
-      "antonyms": [],
-      "englishDescription": "In Angolan Portuguese, Komba refers to: Traditional Angolan funeral and end-of-mourning ceremony marked by communal sharing of food and drink in honor of the deceased."
+      "antonyms": []
     },
     {
       "word": "Kota",
@@ -16784,15 +16858,14 @@
       ],
       "isSensitive": false,
       "synonyms": [
+        "Mais velho",
         "Coroa",
         "Barai",
         "Papoite",
         "Ti",
         "Txu",
-        "Mais velho",
         "Respeitável",
-        "Ancião",
-        "Soba"
+        "Ancião"
       ],
       "antonyms": [
         "Puto",
@@ -16800,8 +16873,7 @@
         "Caçula",
         "Cassule",
         "Nené",
-        "Mais novo",
-        "Mona"
+        "Mais novo"
       ]
     },
     {
@@ -16956,6 +17028,7 @@
         "Tchubi",
         "Biva",
         "Mbanje",
+        "Cubata",
         "Casa",
         "Residência",
         "Apartamento"
@@ -16991,6 +17064,7 @@
       ],
       "isSensitive": false,
       "synonyms": [
+        "Tarraxinha",
         "Música angolana",
         "Dança urbana"
       ],
@@ -17026,8 +17100,7 @@
         "Bom",
         "Gostoso",
         "Agradável",
-        "Fixe",
-        "Kuiar"
+        "Fixe"
       ],
       "antonyms": [
         "Mau",
@@ -17052,6 +17125,7 @@
         "To be awesome, to please greatly, or to thoroughly enjoy something."
       ],
       "description": "Verbo emblemático do falar angolano (também grafado cuiar), derivado de kuia e amplamente usado por jovens e adultos.",
+      "englishDescription": "An iconic Angolan verb (also spelled cuiar) derived from kuia, used across generations to say something is genuinely great or enjoyable.",
       "examples": [
         {
           "angolan": "Esse som novo está a kuiar bwé na festa!",
@@ -17063,13 +17137,14 @@
       "synonyms": [
         "Kuia",
         "Agradar",
-        "Curtir"
+        "Curtir",
+        "Divertir"
       ],
       "antonyms": [
         "Chatear",
-        "Aborrecer"
-      ],
-      "englishDescription": "In Angolan Portuguese, Kuiar refers to: To be awesome, to please greatly, or to thoroughly enjoy something."
+        "Aborrecer",
+        "Desagradar"
+      ]
     },
     {
       "word": "Kukinar",
@@ -18301,6 +18376,7 @@
         "Wild fruit native to Angolan woodlands and savannas, with purplish-red skin when ripe and a refreshing sweet-and-sour flavor."
       ],
       "description": "Do tamanho aproximado de uma nêspera, o loengo é muito apreciado ao natural e na preparação de compotas caseiras.",
+      "englishDescription": "Roughly the size of a loquat, loengo is enjoyed fresh off the tree and is also prized for making homemade jams.",
       "examples": [
         {
           "angolan": "Na época do cacimbo apanhávamos loengos pelo caminho da lavra.",
@@ -18314,8 +18390,7 @@
         "Gajaja",
         "Fruto silvestre"
       ],
-      "antonyms": [],
-      "englishDescription": "In Angolan Portuguese, Loengo refers to: Wild fruit native to Angolan woodlands and savannas, with purplish-red skin when ripe and a refreshing sweet-and-sour flavor."
+      "antonyms": []
     },
     {
       "word": "Lombongo",
@@ -18519,6 +18594,7 @@
         "Wild African fruit with a hard round shell and sweet-and-sour yellow pulp; its dried shell is also used to build marimbas."
       ],
       "description": "Fruto do maboqueiro, muito conhecido no interior de Angola; consome-se apenas a polpa, descartando as sementes.",
+      "englishDescription": "Fruit of the maboqueiro tree, well known in Angola's interior; only the tart-sweet pulp is eaten, while the seeds are discarded.",
       "examples": [
         {
           "angolan": "Partimos um maboque maduro no quintal para comer a polpa.",
@@ -18532,8 +18608,7 @@
         "Gajaja",
         "Fruto silvestre"
       ],
-      "antonyms": [],
-      "englishDescription": "In Angolan Portuguese, Maboque refers to: Wild African fruit with a hard round shell and sweet-and-sour yellow pulp; its dried shell is also used to build marimbas."
+      "antonyms": []
     },
     {
       "word": "Madié",
@@ -18918,12 +18993,13 @@
         "Freddy Danilo"
       ],
       "meanings": [
-        "Pessoa mais velha, adulto experiente ou figura respeitada na família e na comunidade; forma respeitosa de tratamento em Angola."
+        "Adulto mais velho, ancião ou figura respeitada na família e na comunidade; forma respeitosa de tratamento em Angola."
       ],
       "englishMeanings": [
-        "Elder, older person, or respected senior figure in the family or community; a polite form of address in Angola."
+        "Elder, older adult, or respected senior figure in the family or community; a polite form of address in Angola."
       ],
       "description": "Em Angola o respeito pela idade é central no trato quotidiano, usando-se 'mais velho' tanto para familiares como para desconhecidos mais velhos.",
+      "englishDescription": "Respect for age is central to daily life in Angola, so 'mais velho' is used politely for both older relatives and senior strangers.",
       "examples": [
         {
           "angolan": "Bom dia, mais velho, posso ajudar a carregar essas compras?",
@@ -18934,15 +19010,18 @@
       "isSensitive": false,
       "synonyms": [
         "Kota",
+        "Coroa",
         "Soba",
+        "Barai",
         "Ancião"
       ],
       "antonyms": [
         "Kandengue",
         "Cassule",
-        "Mona"
-      ],
-      "englishDescription": "In Angolan Portuguese, Mais velho refers to: Elder, older person, or respected senior figure in the family or community; a polite form of address in Angola."
+        "Mona",
+        "Puto",
+        "Seguilhão"
+      ]
     },
     {
       "word": "Maka",
@@ -18975,6 +19054,7 @@
         "Makongo",
         "Dizumba",
         "Pânico",
+        "Esquema",
         "Problema",
         "Conflito"
       ],
@@ -19669,6 +19749,7 @@
         "Traditional wooden-key percussion instrument mounted over dried gourds that amplify the sound."
       ],
       "description": "Em Angola tem fortíssima tradição na província de Malanje, sendo tocada em conjuntos festivos e cerimoniais.",
+      "englishDescription": "In Angola the marimba has its deepest roots in Malanje province, where ensembles perform it at festivals and traditional ceremonies.",
       "examples": [
         {
           "angolan": "Os tocadores de marimba de Malanje abriram o festival com aplausos de pé.",
@@ -19678,12 +19759,13 @@
       ],
       "isSensitive": false,
       "synonyms": [
-        "Xilofone tradicional",
         "Kissange",
-        "Ngoma"
+        "Ngoma",
+        "Dikanza",
+        "Hungu",
+        "Xilofone tradicional"
       ],
-      "antonyms": [],
-      "englishDescription": "In Angolan Portuguese, Marimba refers to: Traditional wooden-key percussion instrument mounted over dried gourds that amplify the sound."
+      "antonyms": []
     },
     {
       "word": "Marimbondo",
@@ -19745,6 +19827,7 @@
         "Traditional palm wine made by naturally fermenting sap tapped from palm trees."
       ],
       "description": "Consumido em várias províncias de Angola, o maruvo varia de doce e suave a mais seco e alcoólico consoante o tempo de fermentação.",
+      "englishDescription": "Drunk across several Angolan provinces, maruvo ranges from sweet and mild when fresh to drier and stronger as fermentation progresses.",
       "examples": [
         {
           "angolan": "No interior os mais velhos ofereceram-nos maruvo acabado de tirar da palmeira.",
@@ -19754,12 +19837,12 @@
       ],
       "isSensitive": false,
       "synonyms": [
-        "Vinho de palma",
         "Kissângua",
-        "Kimbombo"
+        "Kimbombo",
+        "Água do chefe",
+        "Vinho de palma"
       ],
-      "antonyms": [],
-      "englishDescription": "In Angolan Portuguese, Maruvo refers to: Traditional palm wine made by naturally fermenting sap tapped from palm trees."
+      "antonyms": []
     },
     {
       "word": "Massambissambi",
@@ -19850,6 +19933,7 @@
         "To have breakfast; to eat the first meal of the morning."
       ],
       "description": "Verbo derivado de matabicho, usado em todo o país e em todas as gerações do português de Angola.",
+      "englishDescription": "Derived from matabicho, this everyday verb is used across all regions and generations of Angolan Portuguese.",
       "examples": [
         {
           "angolan": "Acordei cedo para matabichar antes de apanhar o candongueiro.",
@@ -19860,12 +19944,13 @@
       "isSensitive": false,
       "synonyms": [
         "Matabicho",
-        "Tomar o pequeno-almoço"
+        "Tomar o pequeno-almoço",
+        "Pequeno-almoço"
       ],
       "antonyms": [
+        "Jejuar",
         "Jejum"
-      ],
-      "englishDescription": "In Angolan Portuguese, Matabichar refers to: To have breakfast; to eat the first meal of the morning."
+      ]
     },
     {
       "word": "Matabicho",
@@ -19895,8 +19980,7 @@
       "isSensitive": false,
       "synonyms": [
         "Pequeno-almoço",
-        "Desjejum",
-        "Matabichar"
+        "Desjejum"
       ],
       "antonyms": [
         "Jantar",
@@ -20449,6 +20533,7 @@
         "Emphatic particle in Angolan speech meaning 'really' or 'indeed'."
       ],
       "description": "Forma reduzida de 'embora' que ganhou em Angola o uso expressivo de reforço antes do verbo, como em 'estou mbora a trabalhar'.",
+      "englishDescription": "A shortened form of 'embora' that also works in Angolan speech as an emphatic marker before a verb, as in 'estou mbora a trabalhar'.",
       "examples": [
         {
           "angolan": "Mbora já, mano, o trânsito está a apertar!",
@@ -20464,14 +20549,15 @@
       "isSensitive": false,
       "synonyms": [
         "Azimbora",
+        "Vambazar",
         "Bazar",
         "Mesmo"
       ],
       "antonyms": [
         "Ficar",
-        "Parar"
-      ],
-      "englishDescription": "In Angolan Portuguese, Mbora refers to: Informal call to leave or get going; 'let's go'."
+        "Parar",
+        "Esperar"
+      ]
     },
     {
       "word": "Mbumbi",
@@ -21225,6 +21311,7 @@
         "Child, son, or daughter; frequently heard in affectionate phrases such as mon'ami ('my child')."
       ],
       "description": "Do quimbundu mwana; está também na base da palavra monandengue (criança pequena).",
+      "englishDescription": "From Kimbundu 'mwana', this warm term also forms the root of monandengue, meaning a young child.",
       "examples": [
         {
           "angolan": "Esse mona cresceu depressa, já está quase da tua altura.",
@@ -21236,14 +21323,15 @@
       "synonyms": [
         "Kandengue",
         "Cassule",
+        "Puto",
         "Criança",
         "Filho"
       ],
       "antonyms": [
         "Kota",
-        "Mais velho"
-      ],
-      "englishDescription": "In Angolan Portuguese, Mona refers to: Child, son, or daughter; frequently heard in affectionate phrases such as mon'ami ('my child')."
+        "Mais velho",
+        "Coroa"
+      ]
     },
     {
       "word": "Monglas",
@@ -21350,9 +21438,9 @@
       ],
       "isSensitive": false,
       "synonyms": [
+        "Esquema",
         "Assunto",
         "Trabalho",
-        "Esquema",
         "Negócio"
       ],
       "antonyms": [
@@ -21377,6 +21465,7 @@
         "Traditional Angolan stew of chicken or meat simmered in palm oil sauce with okra, garlic, and chili, usually served with funge."
       ],
       "description": "Um dos pratos mais emblemáticos da gastronomia de Angola, presente em almoços de domingo e ocasiões festivas por todo o país.",
+      "englishDescription": "One of Angola's most emblematic dishes, a centerpiece of Sunday family lunches and festive gatherings across the country.",
       "examples": [
         {
           "angolan": "Domingo em casa da avó há sempre muamba de galinha com funge.",
@@ -21387,10 +21476,11 @@
       "isSensitive": false,
       "synonyms": [
         "Calulu",
+        "Muteta",
+        "Dendém",
         "Guisado de palma"
       ],
-      "antonyms": [],
-      "englishDescription": "In Angolan Portuguese, Muamba refers to: Traditional Angolan stew of chicken or meat simmered in palm oil sauce with okra, garlic, and chili, usually served with funge."
+      "antonyms": []
     },
     {
       "word": "Múcua",
@@ -21409,6 +21499,7 @@
         "Fruit of the baobab tree, with a hard shell and tangy white powdery pulp widely used for refreshing juices and ice creams."
       ],
       "description": "Rico em vitamina C e cálcio, o sumo de múcua é uma das bebidas naturais mais apreciadas nos dias quentes de Angola.",
+      "englishDescription": "Rich in vitamin C and calcium, chilled múcua juice is one of the most popular natural drinks during Angola's hot season.",
       "examples": [
         {
           "angolan": "Com este calor em Luanda só mesmo um sumo de múcua bem gelado.",
@@ -21419,10 +21510,12 @@
       "isSensitive": false,
       "synonyms": [
         "Imbondeiro",
+        "Gajaja",
+        "Guirra",
+        "Nguirra",
         "Fruto do imbondeiro"
       ],
-      "antonyms": [],
-      "englishDescription": "In Angolan Portuguese, Múcua refers to: Fruit of the baobab tree, with a hard shell and tangy white powdery pulp widely used for refreshing juices and ice creams."
+      "antonyms": []
     },
     {
       "word": "Mucubal",
@@ -21473,6 +21566,7 @@
         "Signature Luanda dish of grilled fish (usually tilapia) served with palm oil beans, boiled cassava, plantain, sweet potato, and onion-vinegar sauce."
       ],
       "description": "Símbolo dos convívios de fim de semana em Luanda, especialmente nos restaurantes e praias da Ilha de Luanda e do Mussulo.",
+      "englishDescription": "A symbol of weekend gatherings in Luanda, famously enjoyed at beachside restaurants on Ilha de Luanda and the Mussulo peninsula.",
       "examples": [
         {
           "angolan": "Sábado vamos à Ilha de Luanda comer um bom mufete.",
@@ -21483,10 +21577,10 @@
       "isSensitive": false,
       "synonyms": [
         "Cacusso",
-        "Calulu"
+        "Calulu",
+        "Peixe grelhado"
       ],
-      "antonyms": [],
-      "englishDescription": "In Angolan Portuguese, Mufete refers to: Signature Luanda dish of grilled fish (usually tilapia) served with palm oil beans, boiled cassava, plantain, sweet potato, and onion-vinegar sauce."
+      "antonyms": []
     },
     {
       "word": "Mukuna",
@@ -21614,6 +21708,7 @@
         "Sacred African fig tree with a wide canopy and aerial roots, under which traditional chiefs and communities gathered to settle disputes."
       ],
       "description": "Símbolo tradicional da realeza e da sabedoria comunitária em Angola, servindo historicamente como local de encontro e conselho.",
+      "englishDescription": "A traditional emblem of leadership and community wisdom in Angola, historically serving as the shaded gathering place for village councils.",
       "examples": [
         {
           "angolan": "Antigamente o soba reunia a comunidade toda à sombra da mulemba.",
@@ -21623,11 +21718,11 @@
       ],
       "isSensitive": false,
       "synonyms": [
+        "Imbondeiro",
         "Figueira-africana",
-        "Imbondeiro"
+        "Árvore sagrada"
       ],
-      "antonyms": [],
-      "englishDescription": "In Angolan Portuguese, Mulemba refers to: Sacred African fig tree with a wide canopy and aerial roots, under which traditional chiefs and communities gathered to settle disputes."
+      "antonyms": []
     },
     {
       "word": "Mulumba",
@@ -21930,6 +22025,7 @@
         "Rich, thick traditional stew made from ground pumpkin or melon seeds, palm oil, and dried meat or smoked fish."
       ],
       "description": "Prato de raízes rurais muito apreciado como acompanhamento do funge em almoços de família e ocasiões festivas.",
+      "englishDescription": "A hearty dish with rural roots, widely appreciated alongside funge at family meals and celebratory occasions.",
       "examples": [
         {
           "angolan": "A muteta com peixe fumado e funge de milho é uma delícia.",
@@ -21939,11 +22035,11 @@
       ],
       "isSensitive": false,
       "synonyms": [
-        "Guisado de pevides",
-        "Muamba"
+        "Muamba",
+        "Calulu",
+        "Guisado de pevides"
       ],
-      "antonyms": [],
-      "englishDescription": "In Angolan Portuguese, Muteta refers to: Rich, thick traditional stew made from ground pumpkin or melon seeds, palm oil, and dried meat or smoked fish."
+      "antonyms": []
     },
     {
       "word": "Muxima",
@@ -22736,6 +22832,7 @@
         "Traditional Bantu drum used to drive dance rhythms like semba and accompany community ceremonies."
       ],
       "description": "Instrumento central da percussão tradicional angolana, utilizado em festas, rituais ancestrais e formas antigas de comunicação.",
+      "englishDescription": "A pillar of traditional Angolan percussion, played at celebrations, ancestral rituals, and historically for long-distance communication.",
       "examples": [
         {
           "angolan": "Ao entardecer ouvia-se o toque dos ngomas a anunciar a festa na sanzala.",
@@ -22745,12 +22842,12 @@
       ],
       "isSensitive": false,
       "synonyms": [
-        "Tambor tradicional",
         "Dikanza",
-        "Hungu"
+        "Hungu",
+        "Marimba",
+        "Tambor tradicional"
       ],
-      "antonyms": [],
-      "englishDescription": "In Angolan Portuguese, Ngoma refers to: Traditional Bantu drum used to drive dance rhythms like semba and accompany community ceremonies."
+      "antonyms": []
     },
     {
       "word": "Ngombelar",
@@ -22983,9 +23080,9 @@
       "isSensitive": false,
       "synonyms": [
         "Koxito",
+        "Múcua",
         "Guirra",
         "Pouco",
-        "Múcua",
         "Bocadinho"
       ],
       "antonyms": [
@@ -23629,6 +23726,7 @@
         "Principal village, royal court, or traditional seat of a chief or king, especially in Ovimbundu culture."
       ],
       "description": "Centro político, espiritual e histórico das autoridades tradicionais do planalto central e do sul de Angola, como a Ombala do Bailundo.",
+      "englishDescription": "The political, spiritual, and historical seat of traditional authorities in Angola's central highlands and south, such as the Ombala do Bailundo.",
       "examples": [
         {
           "angolan": "A reunião dos chefes comunitários realizou-se na ombala do Bailundo.",
@@ -23639,11 +23737,15 @@
       "isSensitive": false,
       "synonyms": [
         "Sanzala",
-        "Sede tradicional",
-        "Soba"
+        "Kimbo",
+        "Soba",
+        "Cubata",
+        "Sede tradicional"
       ],
-      "antonyms": [],
-      "englishDescription": "In Angolan Portuguese, Ombala refers to: Principal village, royal court, or traditional seat of a chief or king, especially in Ovimbundu culture."
+      "antonyms": [
+        "Cidade",
+        "Metrópole"
+      ]
     },
     {
       "word": "Operativo",
@@ -24111,10 +24213,10 @@
       "synonyms": [
         "Bizno",
         "Biolo",
+        "Esquema",
         "Raço",
         "Negócio",
-        "Bumbá",
-        "Esquema"
+        "Bumbá"
       ],
       "antonyms": []
     },
@@ -24637,6 +24739,7 @@
         "Crunchy sugar-caramelized peanuts, a beloved street snack sold across Angola."
       ],
       "description": "A tradição popular liga o nome à expressão 'para Cuca', por ser o acompanhamento perfeito para petiscar com uma cerveja Cuca bem fresca.",
+      "englishDescription": "Popular lore links the name to 'para Cuca', since these crunchy sweet peanuts are the classic snack to pair with an ice-cold Cuca beer.",
       "examples": [
         {
           "angolan": "Comprei dois sacos de paracuca na zunga para comer a ver o jogo.",
@@ -24648,10 +24751,10 @@
       "synonyms": [
         "Jinguba",
         "Kifufutila",
+        "Kitaba",
         "Amendoim caramelizado"
       ],
-      "antonyms": [],
-      "englishDescription": "In Angolan Portuguese, Paracuca refers to: Crunchy sugar-caramelized peanuts, a beloved street snack sold across Angola."
+      "antonyms": []
     },
     {
       "word": "Partir o braço",
@@ -25034,6 +25137,7 @@
       "isSensitive": false,
       "synonyms": [
         "Kinaile",
+        "Cacusso",
         "Cueca",
         "Boxer",
         "Biquíni"
@@ -26418,6 +26522,8 @@
         "Kino",
         "Peso",
         "Papucho",
+        "Catato",
+        "Kitetas",
         "Comida",
         "Iguaria",
         "Banquete"
@@ -27056,14 +27162,15 @@
         "Caçula",
         "Seguilhão",
         "Cassule",
+        "Mona",
         "Miúdo",
         "Rapaz"
       ],
       "antonyms": [
         "Kota",
+        "Mais velho",
         "Coroa",
-        "Adulto",
-        "Mais velho"
+        "Adulto"
       ]
     },
     {
@@ -27232,6 +27339,7 @@
         "Roadside stall or small neighborhood market selling fruit, vegetables, fish, and everyday staples."
       ],
       "description": "Do quimbundu kitanda; palavra angolana que se espalhou por todo o espaço lusófono.",
+      "englishDescription": "Originating from Kimbundu 'kitanda', this Angolan word traveled across the Portuguese-speaking world to name neighborhood stalls and markets.",
       "examples": [
         {
           "angolan": "Vai à quitanda da esquina comprar tomate, cebola e jindungo.",
@@ -27241,12 +27349,12 @@
       ],
       "isSensitive": false,
       "synonyms": [
+        "Kitandeira",
         "Banca",
         "Mercado",
-        "Kitandeira"
+        "Praça"
       ],
-      "antonyms": [],
-      "englishDescription": "In Angolan Portuguese, Quitanda refers to: Roadside stall or small neighborhood market selling fruit, vegetables, fish, and everyday staples."
+      "antonyms": []
     },
     {
       "word": "Rabão",
@@ -27770,6 +27878,7 @@
         "Traditional Luanda ballroom dance performed in a circle by couples guided by a dance leader."
       ],
       "description": "Com raízes no século XIX e declarada Património Cultural Imaterial Nacional de Angola, combina elegância de salão com o balanço africano.",
+      "englishDescription": "Rooted in the 19th century and declared National Intangible Cultural Heritage of Angola, rebita blends ballroom grace with African rhythm.",
       "examples": [
         {
           "angolan": "Os grupos de rebita encantaram o público com os seus trajes elegantes no Carnaval.",
@@ -27781,10 +27890,10 @@
       "synonyms": [
         "Semba",
         "Kazukuta",
-        "Kilapanga"
+        "Kilapanga",
+        "Kabetula"
       ],
-      "antonyms": [],
-      "englishDescription": "In Angolan Portuguese, Rebita refers to: Traditional Luanda ballroom dance performed in a circle by couples guided by a dance leader."
+      "antonyms": []
     },
     {
       "word": "Rede",
@@ -28489,6 +28598,7 @@
       "isSensitive": false,
       "synonyms": [
         "Worki",
+        "Biscate",
         "Trabalho",
         "Emprego",
         "Serviço"
@@ -28516,6 +28626,7 @@
         "Traditional Angolan printed fabric with vibrant geometric patterns in red, black, white, and yellow, a symbol of national identity."
       ],
       "description": "Originário dos povos do sul de Angola (como os Mumuílas, na Huíla), hoje é amplamente usado em moda, cerimónias e eventos culturais.",
+      "englishDescription": "Originating among southern Angolan peoples such as the Mumuíla of Huíla, it is now widely worn in modern fashion, weddings, and cultural events.",
       "examples": [
         {
           "angolan": "Ela levou um vestido feito de samakaka para o casamento.",
@@ -28528,8 +28639,7 @@
         "Pano tradicional",
         "Tecido angolano"
       ],
-      "antonyms": [],
-      "englishDescription": "In Angolan Portuguese, Samakaka refers to: Traditional Angolan printed fabric with vibrant geometric patterns in red, black, white, and yellow, a symbol of national identity."
+      "antonyms": []
     },
     {
       "word": "Sambapito",
@@ -28619,6 +28729,7 @@
         "Traditional rural village or settlement in Angola made up of family homes and communal spaces."
       ],
       "description": "Do quimbundu; designa as aldeias do interior de Angola, preservando laços familiares e tradições comunitárias.",
+      "englishDescription": "Of Kimbundu origin, sanzala refers to rural villages in Angola's interior where extended family ties and communal customs remain strong.",
       "examples": [
         {
           "angolan": "Nas férias fomos visitar os nossos avós na sanzala.",
@@ -28628,14 +28739,15 @@
       ],
       "isSensitive": false,
       "synonyms": [
-        "Aldeia",
+        "Kimbo",
         "Ombala",
-        "Cubata"
+        "Cubata",
+        "Aldeia"
       ],
       "antonyms": [
-        "Cidade"
-      ],
-      "englishDescription": "In Angolan Portuguese, Sanzala refers to: Traditional rural village or settlement in Angola made up of family homes and communal spaces."
+        "Cidade",
+        "Metrópole"
+      ]
     },
     {
       "word": "Sapar",
@@ -28944,6 +29056,7 @@
         "Traditional Angolan urban music and partner dance genre with an upbeat rhythm, considered the forerunner of kizomba."
       ],
       "description": "Nascido em Luanda a partir da massemba (umbigada), o semba é um dos maiores símbolos musicais de Angola no mundo.",
+      "englishDescription": "Born in Luanda from the traditional massemba (belly-bump dance), semba stands as one of Angola's greatest musical exports to the world.",
       "examples": [
         {
           "angolan": "Quando toca um bom semba do Bonga, ninguém fica sentado.",
@@ -28955,10 +29068,12 @@
       "synonyms": [
         "Kizomba",
         "Rebita",
-        "Kazukuta"
+        "Kazukuta",
+        "Kilapanga",
+        "Kabetula",
+        "Tarraxinha"
       ],
-      "antonyms": [],
-      "englishDescription": "In Angolan Portuguese, Semba refers to: Traditional Angolan urban music and partner dance genre with an upbeat rhythm, considered the forerunner of kizomba."
+      "antonyms": []
     },
     {
       "word": "Sereia",
@@ -29190,6 +29305,7 @@
         "Traditional chief and community authority of an Angolan village or region, guardian of customs and mediator of disputes."
       ],
       "description": "Figura de grande respeito na sociedade angolana, reconhecida pelo papel histórico na liderança das comunidades e resolução de makas.",
+      "englishDescription": "A deeply respected figure in Angolan society, recognized for leading rural communities, preserving custom, and mediating local disputes.",
       "examples": [
         {
           "angolan": "Antes de começar a obra na comuna, a equipa foi cumprimentar o soba.",
@@ -29199,12 +29315,13 @@
       ],
       "isSensitive": false,
       "synonyms": [
-        "Autoridade tradicional",
         "Mais velho",
-        "Kota"
+        "Kota",
+        "Ombala",
+        "Autoridade tradicional",
+        "Chefe tradicional"
       ],
-      "antonyms": [],
-      "englishDescription": "In Angolan Portuguese, Soba refers to: Traditional chief and community authority of an Angolan village or region, guardian of customs and mediator of disputes."
+      "antonyms": []
     },
     {
       "word": "Soltar",
@@ -29951,12 +30068,13 @@
         "Freddy Danilo"
       ],
       "meanings": [
-        "Expressão de camaradagem, apoio mútuo, sintonia ou despedida afetuosa ('conta comigo')."
+        "Saudação de camaradagem, apoio mútuo, sintonia ou despedida afetuosa ('conta comigo')."
       ],
       "englishMeanings": [
-        "Expression of camaraderie, mutual support, agreement, or a warm farewell ('we are in this together')."
+        "Warm expression of camaraderie, mutual support, agreement, or farewell ('we are in this together')."
       ],
       "description": "Uma das expressões de amizade e despedida mais usadas entre jovens e amigos em Angola.",
+      "englishDescription": "One of the most common expressions of friendship, solidarity, and farewell heard among young people and close friends in Angola.",
       "examples": [
         {
           "angolan": "Obrigado pela força, mano, tamos juntos sempre!",
@@ -29966,14 +30084,15 @@
       ],
       "isSensitive": false,
       "synonyms": [
-        "Estamos juntos",
         "Kamba",
-        "Sussa"
+        "Tropa",
+        "Sussa",
+        "Estamos juntos"
       ],
       "antonyms": [
-        "Cada um por si"
-      ],
-      "englishDescription": "In Angolan Portuguese, Tamos juntos refers to: Expression of camaraderie, mutual support, agreement, or a warm farewell ('we are in this together')."
+        "Cada um por si",
+        "Desunião"
+      ]
     },
     {
       "word": "Tamu",
@@ -30284,6 +30403,7 @@
         "Music and dance style derived from kizomba, defined by a slow beat, subtle hip movements, and close partner connection."
       ],
       "description": "Nascida em Angola a partir da kizomba, a tarraxinha ganhou pistas de dança em toda a lusofonia e na Europa.",
+      "englishDescription": "Born in Angola as an offshoot of kizomba, tarraxinha spread to dance floors across the Portuguese-speaking world and Europe.",
       "examples": [
         {
           "angolan": "A pista ficou cheia assim que o DJ colocou uma tarraxinha.",
@@ -30294,10 +30414,10 @@
       "isSensitive": false,
       "synonyms": [
         "Kizomba",
-        "Semba"
+        "Semba",
+        "Kuduro"
       ],
-      "antonyms": [],
-      "englishDescription": "In Angolan Portuguese, Tarraxinha refers to: Music and dance style derived from kizomba, defined by a slow beat, subtle hip movements, and close partner connection."
+      "antonyms": []
     },
     {
       "word": "Tarú",
@@ -31958,6 +32078,7 @@
         "Exclamation of awe, admiration, or intense surprise at something impressive or unexpected."
       ],
       "description": "Frequentemente alongada na fala ('txiii!') para dar ainda mais impacto à reação.",
+      "englishDescription": "Often stretched out in speech ('txiii!') to heighten the sense of awe, shock, or admiration.",
       "examples": [
         {
           "angolan": "Txi! Esse carro novo está mesmo bonito!",
@@ -31969,10 +32090,11 @@
       "synonyms": [
         "Eish",
         "Epá",
-        "Auá"
+        "Auá",
+        "Xé",
+        "Madjas"
       ],
-      "antonyms": [],
-      "englishDescription": "In Angolan Portuguese, Txi refers to: Exclamation of awe, admiration, or intense surprise at something impressive or unexpected."
+      "antonyms": []
     },
     {
       "word": "Txobolar",
@@ -32133,6 +32255,7 @@
         "Bantu national language of Angola spoken by the Ovimbundu people, mainly across the central highlands (Huambo, Bié, and Benguela)."
       ],
       "description": "É a língua nacional mais falada em Angola e influenciou profundamente o vocabulário do português angolano.",
+      "englishDescription": "Angola's most widely spoken national language, which has deeply enriched the vocabulary and rhythm of Angolan Portuguese.",
       "examples": [
         {
           "angolan": "Na casa dos meus tios no Huambo fala-se português e umbundu todos os dias.",
@@ -32146,8 +32269,7 @@
         "Kikongo",
         "Chokwe"
       ],
-      "antonyms": [],
-      "englishDescription": "In Angolan Portuguese, Umbundu refers to: Bantu national language of Angola spoken by the Ovimbundu people, mainly across the central highlands (Huambo, Bié, and Benguela)."
+      "antonyms": []
     },
     {
       "word": "Uni",
@@ -32899,6 +33021,7 @@
       "isSensitive": false,
       "synonyms": [
         "Salo",
+        "Biscate",
         "Trabalho",
         "Emprego",
         "Serviço"
@@ -33262,6 +33385,9 @@
       "isSensitive": false,
       "synonyms": [
         "Auá",
+        "Eish",
+        "Epá",
+        "Txi",
         "Caramba",
         "Uau",
         "Epa"
@@ -33396,6 +33522,7 @@
         "Traditional Angolan ritual trance in which a person communes with ancestral spirits seeking guidance, harmony, or healing."
       ],
       "description": "Prática cultural ancestral profundamente associada aos Axiluanda (Ilha de Luanda) e à espiritualidade tradicional bantu.",
+      "englishDescription": "An ancestral cultural practice closely linked to the Axiluanda people of Ilha de Luanda and traditional Bantu spirituality.",
       "examples": [
         {
           "angolan": "O xinguilamento faz parte das cerimónias tradicionais mais antigas da Ilha de Luanda.",
@@ -33406,10 +33533,10 @@
       "isSensitive": false,
       "synonyms": [
         "Transe tradicional",
-        "Cerimónia ancestral"
+        "Cerimónia ancestral",
+        "Ritual tradicional"
       ],
-      "antonyms": [],
-      "englishDescription": "In Angolan Portuguese, Xinguilamento refers to: Traditional Angolan ritual trance in which a person communes with ancestral spirits seeking guidance, harmony, or healing."
+      "antonyms": []
     },
     {
       "word": "Xinguilar",
@@ -34239,11 +34366,11 @@
       ],
       "isSensitive": false,
       "synonyms": [
+        "Estigar",
         "Gozar",
         "Troçar",
         "Ridicularizar",
-        "Brincar",
-        "Estigar"
+        "Brincar"
       ],
       "antonyms": [
         "Elogiar",
@@ -34300,6 +34427,7 @@
         "Street peddling carried out on foot through neighborhoods, markets, and bus stops, usually with goods balanced in basins on the head."
       ],
       "description": "Do quimbundu kuzunga (circular, andar à volta); é uma das forças mais visíveis da economia informal angolana.",
+      "englishDescription": "From Kimbundu 'kuzunga' (to walk around or circulate), street peddling is one of the most visible engines of Angola's informal economy.",
       "examples": [
         {
           "angolan": "Ela começou na zunga e hoje já tem a sua própria bancada no mercado.",
@@ -34309,12 +34437,14 @@
       ],
       "isSensitive": false,
       "synonyms": [
-        "Venda ambulante",
         "Zungueira",
-        "Zungueiro"
+        "Zungueiro",
+        "Kitandeira",
+        "Venda ambulante"
       ],
-      "antonyms": [],
-      "englishDescription": "In Angolan Portuguese, Zunga refers to: Street peddling carried out on foot through neighborhoods, markets, and bus stops, usually with goods balanced in basins on the head."
+      "antonyms": [
+        "Comércio formal"
+      ]
     },
     {
       "word": "Zungueira",
@@ -34327,12 +34457,13 @@
         "Freddy Danilo"
       ],
       "meanings": [
-        "Mulher que trabalha na venda ambulante de rua em Angola, transportando produtos à cabeça enquanto percorre os bairros."
+        "Vendedora ambulante de rua em Angola que transporta mercadorias à cabeça enquanto percorre os bairros."
       ],
       "englishMeanings": [
         "Angolan female street vendor who walks through neighborhoods selling goods carried in a basin on her head."
       ],
       "description": "Figura icónica do dia a dia urbano de Angola, símbolo de resiliência, trabalho árduo e sustento familiar.",
+      "englishDescription": "An iconic figure of everyday urban life in Angola, widely admired as a symbol of resilience, hard work, and family provision.",
       "examples": [
         {
           "angolan": "A zungueira passou logo cedo com jinguba e paracuca fresca.",
@@ -34342,13 +34473,12 @@
       ],
       "isSensitive": false,
       "synonyms": [
-        "Vendedora ambulante",
         "Zungueiro",
         "Kitandeira",
-        "Zunga"
+        "Zunga",
+        "Vendedora ambulante"
       ],
-      "antonyms": [],
-      "englishDescription": "In Angolan Portuguese, Zungueira refers to: Angolan female street vendor who walks through neighborhoods selling goods carried in a basin on her head."
+      "antonyms": []
     },
     {
       "word": "Zungueiro",
@@ -34377,11 +34507,11 @@
       ],
       "isSensitive": false,
       "synonyms": [
-        "Pambaleiro",
-        "Vendedor ambulante",
-        "Comerciante informal",
         "Zungueira",
-        "Zunga"
+        "Pambaleiro",
+        "Zunga",
+        "Vendedor ambulante",
+        "Comerciante informal"
       ],
       "antonyms": []
     }
