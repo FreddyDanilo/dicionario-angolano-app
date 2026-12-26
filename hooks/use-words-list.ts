@@ -47,8 +47,23 @@ interface HeaderItem {
   /** Stable key for the header. */
   id: string;
 }
+/** An inline native ad card injected into the word list (max 2 slots). */
+interface NativeAdItem {
+  /** Discriminant used by the list renderer. */
+  type: "native_ad";
+  /** Slot identifier (1 or 2). */
+  slotIndex: number;
+  /** Stable key for the ad slot. */
+  id: string;
+}
 /** Union of every row shape rendered by the words list. */
-export type ListItem = WordItem | MeanItem | EnglishMeaningItem | SynonymItem | HeaderItem;
+export type ListItem =
+  | WordItem
+  | MeanItem
+  | EnglishMeaningItem
+  | SynonymItem
+  | HeaderItem
+  | NativeAdItem;
 const generateUniqueId = (
   type: string,
   index: number,
@@ -113,6 +128,23 @@ export function useWordsList() {
       if (englishMeaningItems.length > 0) {
         baseList.push({ type: "header", title: t.searchHeaderEnglish, id: "header-english" }, ...englishMeaningItems);
       }
+    }
+
+    if (baseList.length >= 5) {
+      const withAds: ListItem[] = [];
+      let contentCount = 0;
+      for (const item of baseList) {
+        withAds.push(item);
+        if (item.type !== "header") {
+          contentCount += 1;
+          if (contentCount === 4) {
+            withAds.push({ type: "native_ad", slotIndex: 1, id: "native-ad-slot-1" });
+          } else if (contentCount === 16 && baseList.length >= 18) {
+            withAds.push({ type: "native_ad", slotIndex: 2, id: "native-ad-slot-2" });
+          }
+        }
+      }
+      return withAds;
     }
 
     return baseList;

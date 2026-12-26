@@ -112,6 +112,17 @@ export interface AnalyticsEventMap {
     code?: string | number;
   };
 
+  /** A native ad card loaded successfully. */
+  ad_native_loaded: {
+    screen: string;
+  };
+
+  /** A native ad card failed to load. */
+  ad_native_failed: {
+    screen: string;
+    code?: string | number;
+  };
+
   /** A dictionary search returned zero results. */
   search_no_results: {
     search_term: string;

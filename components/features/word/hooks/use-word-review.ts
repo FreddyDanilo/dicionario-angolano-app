@@ -31,7 +31,7 @@ export function useWordReview(
 ) {
   const hasViewedRef = useRef<Set<string>>(new Set());
   const { onWordViewed } = useApp();
-  const { playInterstitial } = useAds();
+  const { prepareInterstitial, playInterstitial } = useAds();
 
   useEffect(() => {
     async function checkReview() {
@@ -72,7 +72,9 @@ export function useWordReview(
         const currentAdCount = await KVStore.getItem(INTERSTITIAL_COUNT_KEY);
         let newAdCount = parseInt(currentAdCount || "0", 10) + 1;
 
-        if (newAdCount % INTERSTITIAL_EVERY === 0) {
+        if (newAdCount % INTERSTITIAL_EVERY === INTERSTITIAL_EVERY - 1) {
+          prepareInterstitial();
+        } else if (newAdCount % INTERSTITIAL_EVERY === 0) {
           const showed = playInterstitial();
           if (!showed) {
             newAdCount -= 1;
@@ -86,5 +88,5 @@ export function useWordReview(
     }
 
     void checkReview();
-  }, [word, source, onWordViewed, playInterstitial]);
+  }, [word, source, onWordViewed, prepareInterstitial, playInterstitial]);
 }

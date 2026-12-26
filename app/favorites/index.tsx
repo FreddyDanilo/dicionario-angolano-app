@@ -15,6 +15,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { FlashList } from "@shopify/flash-list";
 import { useLanguage } from "@/context/language-context";
 import { SpringPressable } from "@/components/ui/spring-pressable";
+import { AdaptiveBannerAd } from "@/components/ui/adaptive-banner-ad";
 /**
  * Route screen for `/favorites`.
  *
@@ -130,6 +131,9 @@ export default function Favorites() {
           />
         }
       />
+      {favorites.length > 0 ? (
+        <AdaptiveBannerAd screen="favorites" style={{ paddingBottom: insets.bottom }} />
+      ) : null}
       </View>
     </>
   );

@@ -10,6 +10,7 @@ import {
 import { Item } from "./word-row";
 import { ItemMean } from "./meaning-row";
 import { WordsHeader } from "./words-list-header";
+import { NativeWordAdCard } from "@/components/ui/native-word-ad-card";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { FlashList, ListRenderItem, FlashListRef } from "@shopify/flash-list";
 import { useLanguage } from "@/context/language-context";
@@ -68,11 +69,13 @@ export const Words = memo(() => {
           return <MemoizedItemMean item={item.data} />;
         case "english_meanings":
           return <MemoizedItemMean item={item.data} isEN />;
+        case "native_ad":
+          return <NativeWordAdCard screen={searchValue ? "search" : "home"} />;
         default:
           return null;
       }
     },
-    []
+    [searchValue]
   );
   const keyExtractor = useCallback((item: ListItem) => item.id, []);
   const ListHeaderComponent = useCallback(() => {

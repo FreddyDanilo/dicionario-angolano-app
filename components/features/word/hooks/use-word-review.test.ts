@@ -43,6 +43,7 @@ jest.mock('@/services/analytics', () => ({
 }));
 describe('useWordReview', () => {
   const mockOnWordViewed = jest.fn();
+  const mockPrepareInterstitial = jest.fn().mockReturnValue(true);
   const mockPlayInterstitial = jest.fn().mockReturnValue(true);
   beforeEach(() => {
     jest.clearAllMocks();
@@ -50,6 +51,7 @@ describe('useWordReview', () => {
       onWordViewed: mockOnWordViewed,
     });
     (AdsContext.useAds as jest.Mock).mockReturnValue({
+      prepareInterstitial: mockPrepareInterstitial,
       playInterstitial: mockPlayInterstitial,
     });
   });

@@ -12,6 +12,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { FlashList } from "@shopify/flash-list";
 import { useLanguage } from "@/context/language-context";
 import { SpringPressable } from "@/components/ui/spring-pressable";
+import { AdaptiveBannerAd } from "@/components/ui/adaptive-banner-ad";
 /**
  * Route screen for `/history`.
  *
@@ -91,6 +92,9 @@ export default function History() {
           </View>
         }
       />
+      {history.length > 0 ? (
+        <AdaptiveBannerAd screen="history" style={{ paddingBottom: insets.bottom }} />
+      ) : null}
       </View>
     </>
   );

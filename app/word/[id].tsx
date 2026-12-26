@@ -9,6 +9,7 @@ import { useWordReview } from "@/components/features/word/hooks/use-word-review"
 import { WordTabBar } from "@/components/features/word/tab-bar";
 import { WordTabContent } from "@/components/features/word/tab-content";
 import { SpringPressable } from "@/components/ui/spring-pressable";
+import { AdaptiveBannerAd } from "@/components/ui/adaptive-banner-ad";
 import { tailwindColors } from "@/constants/tailwind-colors";
 import { useLanguage } from "@/context/language-context";
 import type { AppScreenOptions } from "@/types/navigation";
@@ -116,6 +117,7 @@ export default function Word() {
         </View>
         <View style={{ height: 20 + insets.bottom }} />
       </ScrollView>
+      <AdaptiveBannerAd screen="word_detail" style={{ paddingBottom: insets.bottom }} />
     </View>
   );
 }
