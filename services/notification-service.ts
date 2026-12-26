@@ -141,8 +141,10 @@ const scheduleNotification = async ({
       const now = new Date();
       const targetDate = new Date();
       targetDate.setHours(hour, minute, 0, 0);
-      let daysUntilTarget = weekday - now.getDay();
-      if (daysUntilTarget <= 0) {
+      // `weekday` uses Expo/iOS convention (1 = Sunday .. 7 = Saturday); convert to JS 0..6.
+      const targetJsDay = (weekday - 1) % 7;
+      let daysUntilTarget = targetJsDay - now.getDay();
+      if (daysUntilTarget < 0 || (daysUntilTarget === 0 && targetDate <= now)) {
         daysUntilTarget += 7;
       }
       targetDate.setDate(now.getDate() + daysUntilTarget);
@@ -188,53 +190,21 @@ const scheduleWeeklyNotification = async (
   identifier: string,
   weekday: number
 ) => {
-  if (Platform.OS === "ios") {
-    await scheduleNotification({
-      content,
-      hour,
-      minute,
-      identifier,
-      repeats: true,
-      weekday,
-    });
-  } else {
-    await scheduleNotification({
-      content,
-      hour,
-      minute,
-      identifier,
-      weekday,
-    });
-    const scheduleNext = (): void => {
-      setTimeout(() => {
-        void (async () => {
-          try {
-            const newContent = await getSmartNotificationContent(
-              content.data.type,
-              content.data.word
-            );
-            await scheduleWeeklyNotification(
-              newContent,
-              hour,
-              minute,
-              identifier,
-              weekday
-            );
-          } catch {
-            /* Rescheduling the next week is best effort. */
-          }
-        })();
-      }, 7 * 24 * 60 * 60 * 1000);
-    };
-    scheduleNext();
-  }
+  await scheduleNotification({
+    content,
+    hour,
+    minute,
+    identifier,
+    repeats: Platform.OS === "ios",
+    weekday,
+  });
 };
 const getUserStats = async () => {
   try {
     const lastOpenDate = await KVStore.getItem("lastOpenDate");
     const streakCount = await KVStore.getItem("learningStreak");
     const totalWordsViewed = await KVStore.getItem("totalWordsViewed");
-    const favoriteWords = await KVStore.getItem("favoriteWords");
+    const favoriteWords = await KVStore.getItem("words");
     return {
       lastOpenDate: lastOpenDate ? new Date(lastOpenDate) : null,
       streakCount: parseInt(streakCount || "0"),
@@ -382,7 +352,8 @@ export const setupNotifications = async () => {
       NotificationType.WEEKEND_SPECIAL,
       weekendWord
     );
-    await scheduleWeeklyNotification(weekendContent, 14, 0, "weekend_special", 6);
+    // 7 = Saturday in Expo/iOS weekday convention (1 = Sunday .. 7 = Saturday)
+    await scheduleWeeklyNotification(weekendContent, 14, 0, "weekend_special", 7);
   }
   if (prefs.streakEnabled && stats.streakCount > 2) {
     const streakContent = await getSmartNotificationContent(
@@ -417,15 +388,19 @@ export const setupNotifications = async () => {
   const challengeContent = await getSmartNotificationContent(
     NotificationType.WEEKLY_CHALLENGE
   );
+  // 2 = Monday in Expo/iOS weekday convention (1 = Sunday .. 7 = Saturday)
   await scheduleWeeklyNotification(
     challengeContent,
     19,
     0,
     "weekly_challenge",
-    1
+    2
   );
 };
 let isAppReady = false;
+let responseSubscription: Notifications.EventSubscription | null = null;
+let receivedSubscription: Notifications.EventSubscription | null = null;
+
 /**
  * Marks the UI as ready to receive notification navigations.
  *
@@ -439,31 +414,35 @@ export const setAppReady = () => {
 /**
  * Registers the listeners that route notification taps into the app.
  *
- * Side effects: subscribes to notification response and receipt events, and
- * consumes any notification response that launched the app. Navigation is
- * delegated to {@link handleNotificationResponse}; failures are swallowed so a
+ * Side effects: replaces any previously registered notification listeners so
+ * repeated calls never duplicate navigation, and consumes any notification
+ * response that launched the app once ready. Failures are swallowed so a
  * notification can never block startup.
  */
 export const setupNotificationListeners = async () => {
   try {
-    Notifications.addNotificationResponseReceivedListener((response) => {
-      if (isAppReady) {
-        handleNotificationResponse(response).catch(() => { });
-      } else {
-        setTimeout(() => {
-          handleNotificationResponse(response).catch(() => { });
-        }, 2000);
+    responseSubscription?.remove();
+    receivedSubscription?.remove();
+
+    responseSubscription = Notifications.addNotificationResponseReceivedListener(
+      (response) => {
+        if (isAppReady) {
+          handleNotificationResponse(response).catch(() => {});
+        } else {
+          setTimeout(() => {
+            handleNotificationResponse(response).catch(() => {});
+          }, 2000);
+        }
       }
-    });
+    );
     try {
       const response = await Notifications.getLastNotificationResponseAsync();
       if (response && isAppReady) {
         await handleNotificationResponse(response);
       }
-    } catch { }
-    Notifications.addNotificationReceivedListener(() => { });
-  } catch {
-  }
+    } catch {}
+    receivedSubscription = Notifications.addNotificationReceivedListener(() => {});
+  } catch {}
 };
 const handleNotificationResponse = async (
   response: Notifications.NotificationResponse
@@ -484,10 +463,10 @@ const handleNotificationResponse = async (
       case NotificationType.WEEKEND_SPECIAL:
         if (data.word) {
           const wordData = getWord({ word: String(data.word) });
-          if (wordData) {
+          if (wordData.word) {
             router.push({
               pathname: "/word/[id]",
-              params: { id: String(data.word), source: "notification" },
+              params: { id: wordData.word.word, source: "notification" },
             });
           } else {
             router.push("/");
@@ -507,10 +486,10 @@ const handleNotificationResponse = async (
       default:
         if (data.word) {
           const wordData = getWord({ word: String(data.word) });
-          if (wordData) {
+          if (wordData.word) {
             router.push({
               pathname: "/word/[id]",
-              params: { id: String(data.word), source: "notification" },
+              params: { id: wordData.word.word, source: "notification" },
             });
           } else {
             router.push("/");
@@ -603,24 +582,11 @@ export const handleInitialNotification = async () => {
   try {
     const response = await Notifications.getLastNotificationResponseAsync();
     if (response) {
-      const data = response.notification.request.content.data;
-      if (data && data.word) {
-        setTimeout(() => {
-          void (async () => {
-            try {
-              const { router } = await import("expo-router");
-              router.push({
-                pathname: "/word/[id]",
-                params: { id: String(data.word), source: "notification" },
-              });
-            } catch {
-              /* Deep link failed; the app stays on the home screen. */
-            }
-          })();
-        }, 1000);
-      }
+      setTimeout(() => {
+        void handleNotificationResponse(response);
+      }, 1000);
     }
-  } catch { }
+  } catch {}
   if (globalThis.initialNotificationWord) {
     const word = globalThis.initialNotificationWord;
     globalThis.initialNotificationWord = null;
@@ -630,7 +596,7 @@ export const handleInitialNotification = async () => {
         pathname: "/word/[id]",
         params: { id: word, source: "notification" },
       });
-    } catch { }
+    } catch {}
   }
 };
 /**

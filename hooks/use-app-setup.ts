@@ -9,6 +9,7 @@ import {
 } from "@/helpers/consent";
 import {
   initializeLocalServices,
+  initializeNotifications,
   logAppOpenEvent,
 } from "@/services/app-initialization";
 import { legalConsentGateSettled } from "@/services/legal-consent";
@@ -52,10 +53,12 @@ export const useAppSetup = (
     let mounted = true;
 
     const prepare = async () => {
-      const localServices = initializeLocalServices();
+      const localServices = initializeLocalServices({ skipNotifications: true });
 
       await legalConsentGateSettled();
       if (!mounted) return;
+
+      void initializeNotifications();
 
       const resolution = await checkConsent();
       if (!mounted) return;

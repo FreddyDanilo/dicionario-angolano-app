@@ -39,6 +39,7 @@ jest.mock("@/services/app-update", () => ({
 
 jest.mock("@/services/app-initialization", () => ({
   initializeLocalServices: () => mockInitializeLocalServices(),
+  initializeNotifications: jest.fn(() => Promise.resolve()),
   logAppOpenEvent: () => mockLogAppOpenEvent(),
 }));
 

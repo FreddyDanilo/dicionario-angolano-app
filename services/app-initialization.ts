@@ -51,14 +51,22 @@ export const logAppOpenEvent = (): Promise<void> => {
  * Starts everything that does not need consent.
  *
  * Runs on every cold start: empties the cache, refreshes the streak and
- * registers notifications. It deliberately does not touch analytics or ads.
+ * hides the splash screen. Pass `skipNotifications: true` when the caller
+ * defers notification permission prompts until after the legal consent gate.
+ *
+ * @param options Optional initialization flags.
+ * @param options.skipNotifications When `true`, skips requesting notification permissions here.
  */
-export const initializeLocalServices = async (): Promise<void> => {
+export const initializeLocalServices = async (options?: {
+  skipNotifications?: boolean;
+}): Promise<void> => {
   try {
     clearAppCache();
     await updateUserStreak();
     await hideSplashScreen();
-    await initializeNotifications();
+    if (!options?.skipNotifications) {
+      await initializeNotifications();
+    }
     setAppReady();
 
     setTimeout(() => {
