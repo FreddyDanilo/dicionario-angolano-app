@@ -1,13 +1,30 @@
 import { Image } from "expo-image";
 import { Paths } from "expo-file-system";
 
+const FONT_EXTENSIONS = [".ttf", ".otf", ".ttc", ".woff", ".woff2"];
+const PRESERVED_PREFIXES = ["ExponentAsset-", "com.apple."];
+const PRESERVED_DIRS = new Set(["ExponentExperienceData"]);
+
 /**
- * Empties the app cache directory and the expo-image caches.
+ * Cache entries that must never be deleted on startup.
  *
- * The previous implementation read `(FileSystem as any).cacheDirectory`, a
- * property that the modern `expo-file-system` API no longer exports: it was
- * `undefined`, the cast silenced the compiler and the surrounding `try/catch`
- * swallowed the failure, so the cache was never actually cleared.
+ * `expo-asset` / `expo-font` store content-addressed `ExponentAsset-*` files in
+ * `Paths.cache` and register them with CoreText on iOS. Deleting them leaves a
+ * live CoreText handle pointing to a missing file, causing all glyphs to render
+ * as `?` tofu boxes.
+ */
+export function isPreservedCacheEntry(name: string): boolean {
+  const lower = name.toLowerCase();
+  return (
+    PRESERVED_PREFIXES.some((prefix) => name.startsWith(prefix)) ||
+    PRESERVED_DIRS.has(name) ||
+    FONT_EXTENSIONS.some((ext) => lower.endsWith(ext))
+  );
+}
+
+/**
+ * Empties disposable entries from the app cache directory and the expo-image caches,
+ * while preserving Expo-managed assets and registered font files.
  *
  * @returns The number of cache entries that were removed.
  */
@@ -18,6 +35,10 @@ export function clearAppCache(): number {
   let removed = 0;
 
   for (const entry of cache.list()) {
+    if (entry.name && isPreservedCacheEntry(entry.name)) {
+      continue;
+    }
+
     try {
       entry.delete();
       removed += 1;

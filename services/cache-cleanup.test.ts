@@ -22,14 +22,35 @@ jest.mock("expo-image", () => ({
 describe("cache-cleanup", () => {
   beforeEach(() => {
     jest.clearAllMocks();
-    mockList.mockReturnValue([{ delete: mockDelete }, { delete: mockDelete }]);
+    mockList.mockReturnValue([
+      { name: "tmp-1.cache", delete: mockDelete },
+      { name: "tmp-2.cache", delete: mockDelete },
+    ]);
   });
 
-  it("deletes every entry in the cache directory", () => {
+  it("deletes disposable entries in the cache directory", () => {
     const removed = clearAppCache();
 
     expect(mockDelete).toHaveBeenCalledTimes(2);
     expect(removed).toBe(2);
+  });
+
+  it("preserves Expo assets and registered font files", () => {
+    const keepDelete = jest.fn();
+    mockList.mockReturnValue([
+      { name: "ExponentAsset-abc123.ttf", delete: keepDelete },
+      { name: "SpaceGrotesk_400Regular.ttf", delete: keepDelete },
+      { name: "custom.otf", delete: keepDelete },
+      { name: "ExponentExperienceData", delete: keepDelete },
+      { name: "com.apple.nsurlsessiond", delete: keepDelete },
+      { name: "disposable.tmp", delete: mockDelete },
+    ]);
+
+    const removed = clearAppCache();
+
+    expect(keepDelete).not.toHaveBeenCalled();
+    expect(mockDelete).toHaveBeenCalledTimes(1);
+    expect(removed).toBe(1);
   });
 
   it("keeps going when a single entry cannot be deleted", () => {
