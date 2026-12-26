@@ -17,15 +17,21 @@ export function PlaySound({ word }: Props) {
   const hasAudio = getAudio(word);
   const player = useAudioPlayer(hasAudio);
   if (!hasAudio) return null;
-  const handlePlaySoundClick = () => {
-    void player.seekTo(0);
-    player.play();
-    AnalyticsService.logEvent("audio_played", { word });
+  const handlePlaySoundClick = async () => {
+    try {
+      await player.seekTo(0);
+      player.play();
+      AnalyticsService.logEvent("audio_played", { word });
+    } catch {
+      /** Ignore audio playback failures on unsupported/interrupted sessions. */
+    }
   };
   return (
     <SpringPressable
       scaleTo={0.94}
-      onPress={handlePlaySoundClick}
+      onPress={() => {
+        void handlePlaySoundClick();
+      }}
       style={{
         height: 32,
         width: 32,

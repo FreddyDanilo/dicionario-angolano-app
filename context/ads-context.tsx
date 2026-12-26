@@ -185,11 +185,19 @@ export const AdsProvider = ({ children }: { children: ReactNode }) => {
     void refreshNetwork(true);
   }, [status, refreshNetwork]);
 
-  /** Keeps the cooldown moving while it is active. */
+  /** Keeps the cooldown moving only while it is active, then clears the timer. */
   useEffect(() => {
     if (!lastInterstitialShowTime) return;
+    const end = lastInterstitialShowTime + MIN_INTERVAL_BETWEEN_INTERSTITIALS;
+    if (Date.now() >= end) return;
 
-    const interval = setInterval(() => setNow(Date.now()), COOLDOWN_TICK);
+    const interval = setInterval(() => {
+      const current = Date.now();
+      setNow(current);
+      if (current >= end) {
+        clearInterval(interval);
+      }
+    }, COOLDOWN_TICK);
     return () => clearInterval(interval);
   }, [lastInterstitialShowTime]);
 

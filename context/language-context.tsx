@@ -2,6 +2,7 @@ import React, {
   createContext,
   useCallback,
   useContext,
+  useMemo,
   useState,
 } from "react";
 import * as Localization from "expo-localization";
@@ -82,9 +83,13 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
   const toggleLocale = useCallback(() => {
     setLocale(locale === "pt" ? "en" : "pt");
   }, [locale, setLocale]);
-  const t = getTranslation(locale);
+  const t = useMemo(() => getTranslation(locale), [locale]);
+  const value = useMemo<LanguageContextValue>(
+    () => ({ locale, t, setLocale, toggleLocale }),
+    [locale, t, setLocale, toggleLocale]
+  );
   return (
-    <LanguageContext.Provider value={{ locale, t, setLocale, toggleLocale }}>
+    <LanguageContext.Provider value={value}>
       {children}
     </LanguageContext.Provider>
   );
