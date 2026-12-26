@@ -150,7 +150,10 @@
       "description": "",
       "examples": [],
       "isSensitive": false,
-      "synonyms": [],
+      "synonyms": [
+        "Caporroto",
+        "Kapuka"
+      ],
       "antonyms": []
     },
     {
@@ -185,6 +188,40 @@
         "Que pena"
       ],
       "antonyms": []
+    },
+    {
+      "word": "Alambamento",
+      "syllables": "a-lam-ba-men-to",
+      "audio": "",
+      "partOfSpeech": [
+        "Substantivo"
+      ],
+      "author": [
+        "Freddy Danilo"
+      ],
+      "meanings": [
+        "Cerimónia tradicional angolana de pedido de casamento, na qual a família do noivo entrega bens e valores simbólicos à família da noiva para oficializar a união."
+      ],
+      "englishMeanings": [
+        "Traditional Angolan marriage proposal ceremony in which the groom's family presents symbolic gifts and offerings to the bride's family to formalize the union."
+      ],
+      "description": "Mais do que um dote, o alambamento é um rito de aliança e respeito entre as duas famílias, amplamente celebrado em todo o país antes do casamento civil ou religioso.",
+      "examples": [
+        {
+          "angolan": "O alambamento do meu primo reuniu as duas famílias inteiras em Luanda.",
+          "portuguese": "A cerimónia tradicional de pedido de casamento do meu primo reuniu as duas famílias inteiras em Luanda.",
+          "english": "My cousin's traditional marriage ceremony brought both entire families together in Luanda."
+        }
+      ],
+      "isSensitive": false,
+      "synonyms": [
+        "Pedido tradicional",
+        "Noivado tradicional"
+      ],
+      "antonyms": [
+        "Divórcio",
+        "Separação"
+      ]
     },
     {
       "word": "Aldrabar",
@@ -795,7 +832,10 @@
         "Caramba",
         "Uau",
         "Nossa",
-        "Xé"
+        "Xé",
+        "Eish",
+        "Epá",
+        "Txi"
       ],
       "antonyms": []
     },
@@ -822,7 +862,8 @@
         "Vamos embora",
         "Bora",
         "Vambazar",
-        "Vamos"
+        "Vamos",
+        "Mbora"
       ],
       "antonyms": [
         "Fica",
@@ -2852,6 +2893,40 @@
       ]
     },
     {
+      "word": "Biscate",
+      "syllables": "bis-ca-te",
+      "audio": "",
+      "partOfSpeech": [
+        "Substantivo"
+      ],
+      "author": [
+        "Freddy Danilo"
+      ],
+      "meanings": [
+        "Trabalho esporádico, pequeno serviço informal ou tarefa pontual feita para ganhar algum dinheiro extra."
+      ],
+      "englishMeanings": [
+        "Odd job, freelance gig, or informal side work done to earn extra income."
+      ],
+      "description": "Muito usado no dia a dia em Angola para referir trabalhos por conta própria feitos fora de um emprego fixo.",
+      "examples": [
+        {
+          "angolan": "Enquanto não sai o emprego fixo, vou fazendo uns biscates de eletricidade.",
+          "portuguese": "Enquanto não sai o emprego fixo, vou fazendo uns pequenos trabalhos informais de eletricidade.",
+          "english": "While waiting for a steady job, I am doing a few electrical odd jobs."
+        }
+      ],
+      "isSensitive": false,
+      "synonyms": [
+        "Biscateiro",
+        "Trabalho informal",
+        "Gancho"
+      ],
+      "antonyms": [
+        "Emprego fixo"
+      ]
+    },
+    {
       "word": "Biscateiro",
       "syllables": "bis-ca-tei-ro",
       "audio": "biscateiro.mp3",
@@ -2879,7 +2954,8 @@
       "synonyms": [
         "Handyman",
         "Trabalhador informal",
-        "Prestador de serviços"
+        "Prestador de serviços",
+        "Biscate"
       ],
       "antonyms": []
     },
@@ -3568,6 +3644,38 @@
       "antonyms": []
     },
     {
+      "word": "Bombó",
+      "syllables": "bom-bó",
+      "audio": "",
+      "partOfSpeech": [
+        "Substantivo"
+      ],
+      "author": [
+        "Freddy Danilo"
+      ],
+      "meanings": [
+        "Mandioca; raiz tuberosa base da alimentação angolana, consumida cozida, assada ou seca e moída em fuba para preparar funge."
+      ],
+      "englishMeanings": [
+        "Cassava root, a staple of Angolan cuisine eaten boiled, roasted, or dried and milled into flour for funge."
+      ],
+      "description": "Da mandioca aproveita-se quase tudo na cozinha angolana: a raiz (bombó), a farinha (fuba de bombó) e as folhas (kizaka).",
+      "examples": [
+        {
+          "angolan": "Cozemos bombó com feijão de óleo de palma para o jantar.",
+          "portuguese": "Cozemos mandioca com feijão de óleo de palma para o jantar.",
+          "english": "We boiled cassava with palm oil beans for dinner."
+        }
+      ],
+      "isSensitive": false,
+      "synonyms": [
+        "Mandioca",
+        "Fuba",
+        "Chikuanga"
+      ],
+      "antonyms": []
+    },
+    {
       "word": "Bombó molhou",
       "syllables": "bom-bó mo-lhou",
       "audio": "bomboo-molhou.mp3",
@@ -4112,6 +4220,40 @@
         "Agachamento"
       ],
       "antonyms": []
+    },
+    {
+      "word": "Buchar",
+      "syllables": "bu-char",
+      "audio": "",
+      "partOfSpeech": [
+        "Verbo"
+      ],
+      "author": [
+        "Freddy Danilo"
+      ],
+      "meanings": [
+        "Estudar com muita dedicação; marrar intensamente nos livros, sobretudo antes de testes ou exames."
+      ],
+      "englishMeanings": [
+        "To study hard or hit the books intensely, especially before tests or exams."
+      ],
+      "description": "Calão estudantil angolano associado ao inglês 'book' (livro), muito ouvido em escolas e universidades.",
+      "examples": [
+        {
+          "angolan": "Esta semana não saio de casa, tenho de buchar para o exame de Matemática.",
+          "portuguese": "Esta semana não saio de casa, tenho de estudar muito para o exame de Matemática.",
+          "english": "I am not going out this week, I have to hit the books for the Math exam."
+        }
+      ],
+      "isSensitive": false,
+      "synonyms": [
+        "Estudar",
+        "Marrar"
+      ],
+      "antonyms": [
+        "Vadiar",
+        "Descansar"
+      ]
     },
     {
       "word": "Bufar",
@@ -4996,6 +5138,37 @@
       ]
     },
     {
+      "word": "Cacusso",
+      "syllables": "ca-cus-so",
+      "audio": "",
+      "partOfSpeech": [
+        "Substantivo"
+      ],
+      "author": [
+        "Freddy Danilo"
+      ],
+      "meanings": [
+        "Peixe de água doce muito abundante nos rios e lagoas de Angola (tilápia), presença obrigatória no mufete e em caldos."
+      ],
+      "englishMeanings": [
+        "Freshwater fish (tilapia) abundant in Angolan rivers and lakes, widely served grilled in mufete or in traditional broths."
+      ],
+      "description": "Um dos peixes mais consumidos em Angola, apreciado grelhado na brasa, frito, seco ou fumado.",
+      "examples": [
+        {
+          "angolan": "O cacusso grelhado na brasa fica ainda melhor com limão e jindungo.",
+          "portuguese": "A tilápia grelhada na brasa fica ainda melhor com limão e malagueta.",
+          "english": "Charcoal-grilled tilapia tastes even better with lemon and chili."
+        }
+      ],
+      "isSensitive": false,
+      "synonyms": [
+        "Tilápia",
+        "Mufete"
+      ],
+      "antonyms": []
+    },
+    {
       "word": "cagar",
       "syllables": "ca-gar",
       "audio": "cagar.mp3",
@@ -5142,6 +5315,38 @@
       ]
     },
     {
+      "word": "Calulu",
+      "syllables": "ca-lu-lu",
+      "audio": "",
+      "partOfSpeech": [
+        "Substantivo"
+      ],
+      "author": [
+        "Freddy Danilo"
+      ],
+      "meanings": [
+        "Prato típico de peixe seco e fresco (ou carne seca) estufado com óleo de palma, quiabos, gimboa, beringela e cebola."
+      ],
+      "englishMeanings": [
+        "Traditional Angolan dish of dried and fresh fish (or dried meat) stewed with palm oil, okra, sweet potato leaves, eggplant, and onion."
+      ],
+      "description": "Clássico da cozinha angolana de origem quimbundu, tradicionalmente acompanhado de funge de bombó ou de milho e feijão de óleo de palma.",
+      "examples": [
+        {
+          "angolan": "O calulu de peixe seco da minha mãe está no ponto.",
+          "portuguese": "O estufado tradicional de peixe seco da minha mãe está ótimo.",
+          "english": "My mother's dried-fish calulu is cooked to perfection."
+        }
+      ],
+      "isSensitive": false,
+      "synonyms": [
+        "Muamba",
+        "Mufete",
+        "Estufado tradicional"
+      ],
+      "antonyms": []
+    },
+    {
       "word": "Cambaio",
       "syllables": "cam-bai-o",
       "audio": "cambaio.mp3",
@@ -5260,6 +5465,38 @@
         "Pão",
         "Ténis feio",
         "Ténis grande"
+      ],
+      "antonyms": []
+    },
+    {
+      "word": "Caporroto",
+      "syllables": "ca-por-ro-to",
+      "audio": "",
+      "partOfSpeech": [
+        "Substantivo"
+      ],
+      "author": [
+        "Freddy Danilo"
+      ],
+      "meanings": [
+        "Aguardente artesanal de fabrico caseiro e teor alcoólico muito elevado, destilada a partir de açúcar ou melaço fermentado."
+      ],
+      "englishMeanings": [
+        "Strong homemade artisanal spirit distilled from fermented sugar or molasses."
+      ],
+      "description": "Bebida espirituosa de produção informal muito conhecida em bairros urbanos e zonas rurais, também chamada de kapuka ou água do chefe.",
+      "examples": [
+        {
+          "angolan": "Tem cuidado com esse caporroto, um copo pequeno já sobe logo à cabeça.",
+          "portuguese": "Tem cuidado com essa aguardente caseira, um copo pequeno já embriaga depressa.",
+          "english": "Be careful with that homemade spirit, even a small glass goes straight to your head."
+        }
+      ],
+      "isSensitive": false,
+      "synonyms": [
+        "Kapuka",
+        "Água do chefe",
+        "Aguardente caseira"
       ],
       "antonyms": []
     },
@@ -5472,6 +5709,37 @@
       "synonyms": [
         "Remover piolhos",
         "Desparasitar"
+      ],
+      "antonyms": []
+    },
+    {
+      "word": "Catato",
+      "syllables": "ca-ta-to",
+      "audio": "",
+      "partOfSpeech": [
+        "Substantivo"
+      ],
+      "author": [
+        "Freddy Danilo"
+      ],
+      "meanings": [
+        "Lagarta comestível tradicional da culinária angolana, preparada salteada ou frita com alho, cebola, tomate e jindungo e servida com funge ou arroz."
+      ],
+      "englishMeanings": [
+        "Edible caterpillar considered a delicacy in Angolan cuisine, sautéed with garlic, onion, tomato, and chili and served with funge or rice."
+      ],
+      "description": "Iguaria muito valorizada sobretudo no norte de Angola (como no Uíge), reconhecida pelo alto teor de proteínas e ferro.",
+      "examples": [
+        {
+          "angolan": "No Uíge provei catato bem temperado com funge de bombó.",
+          "portuguese": "No Uíge provei lagartas comestíveis bem temperadas com funge de mandioca.",
+          "english": "In Uíge I tried well-seasoned edible caterpillars with cassava funge."
+        }
+      ],
+      "isSensitive": false,
+      "synonyms": [
+        "Lagarta comestível",
+        "Iguaria tradicional"
       ],
       "antonyms": []
     },
@@ -5698,6 +5966,40 @@
       "antonyms": []
     },
     {
+      "word": "Chana",
+      "syllables": "cha-na",
+      "audio": "",
+      "partOfSpeech": [
+        "Substantivo"
+      ],
+      "author": [
+        "Freddy Danilo"
+      ],
+      "meanings": [
+        "Planície extensa e aberta, típica do sul e do planalto de Angola, que se alaga na época das chuvas e serve de pastagem na época seca."
+      ],
+      "englishMeanings": [
+        "Vast open plain typical of southern and highland Angola that floods during the rainy season and provides grazing land in the dry season."
+      ],
+      "description": "Elemento clássico da geografia física angolana, especialmente marcante nas províncias do Cunene, Huíla e Moxico.",
+      "examples": [
+        {
+          "angolan": "O gado atravessou a chana toda à procura de pasto verde.",
+          "portuguese": "O gado atravessou toda a planície à procura de pasto verde.",
+          "english": "The cattle crossed the entire plain in search of green pasture."
+        }
+      ],
+      "isSensitive": false,
+      "synonyms": [
+        "Planície",
+        "Savana"
+      ],
+      "antonyms": [
+        "Montanha",
+        "Serra"
+      ]
+    },
+    {
       "word": "Chandula",
       "syllables": "chan-du-la",
       "audio": "",
@@ -5720,6 +6022,37 @@
         "Pão com frango",
         "Magoga",
         "Sandes"
+      ],
+      "antonyms": []
+    },
+    {
+      "word": "Chikuanga",
+      "syllables": "chi-ku-an-ga",
+      "audio": "",
+      "partOfSpeech": [
+        "Substantivo"
+      ],
+      "author": [
+        "Freddy Danilo"
+      ],
+      "meanings": [
+        "Massa de mandioca fermentada, embrulhada em folhas de bananeira ou mandioca e cozida a vapor, servida como acompanhamento."
+      ],
+      "englishMeanings": [
+        "Fermented cassava dough wrapped in banana or cassava leaves and steamed, eaten as a staple side dish."
+      ],
+      "description": "Muito apreciada nas províncias do norte de Angola (como Uíge, Zaire e Cabinda) e nos mercados de Luanda, acompanhando carne ou peixe grelhado.",
+      "examples": [
+        {
+          "angolan": "Trouxe duas chikuangas quentinhas do mercado para comer com peixe grelhado.",
+          "portuguese": "Trouxe dois pães de mandioca fermentada quentinhos do mercado para comer com peixe grelhado.",
+          "english": "I brought two warm chikuangas from the market to eat with grilled fish."
+        }
+      ],
+      "isSensitive": false,
+      "synonyms": [
+        "Bombó",
+        "Pão de mandioca"
       ],
       "antonyms": []
     },
@@ -5824,6 +6157,38 @@
         "Mau",
         "Péssimo"
       ]
+    },
+    {
+      "word": "Chokwe",
+      "syllables": "chok-we",
+      "audio": "",
+      "partOfSpeech": [
+        "Substantivo"
+      ],
+      "author": [
+        "Freddy Danilo"
+      ],
+      "meanings": [
+        "Língua nacional de Angola de origem banta e povo do leste do país (Lunda Norte, Lunda Sul e Moxico), reconhecido pela sua rica arte tradicional."
+      ],
+      "englishMeanings": [
+        "Bantu national language and ethnic group of eastern Angola (Lunda Norte, Lunda Sul, and Moxico), renowned for its traditional art."
+      ],
+      "description": "A cultura chokwe deu a Angola o célebre Pensador, estatueta de madeira que é símbolo cultural do país.",
+      "examples": [
+        {
+          "angolan": "O Pensador é uma escultura tradicional do povo chokwe que simboliza Angola.",
+          "portuguese": "O Pensador é uma escultura tradicional do povo e cultura chokwe que simboliza Angola.",
+          "english": "The Thinker is a traditional Chokwe sculpture that symbolizes Angola."
+        }
+      ],
+      "isSensitive": false,
+      "synonyms": [
+        "kimbundo",
+        "Umbundu",
+        "Kikongo"
+      ],
+      "antonyms": []
     },
     {
       "word": "Chuinga",
@@ -6822,6 +7187,40 @@
       ]
     },
     {
+      "word": "Cubata",
+      "syllables": "cu-ba-ta",
+      "audio": "",
+      "partOfSpeech": [
+        "Substantivo"
+      ],
+      "author": [
+        "Freddy Danilo"
+      ],
+      "meanings": [
+        "Casa tradicional angolana de construção simples, geralmente feita de adobe ou pau-a-pique com cobertura de capim ou zinco.",
+        "No falar coloquial urbano, casa ou moradia."
+      ],
+      "englishMeanings": [
+        "Traditional simple Angolan house built with mud-brick or wattle-and-daub and a thatch or zinc roof.",
+        "In everyday urban speech, a house or home."
+      ],
+      "description": "Palavra de origem quimbundu (kubata) presente tanto nas zonas rurais como no vocabulário afetivo das cidades angolanas.",
+      "examples": [
+        {
+          "angolan": "Construíram uma cubata fresca à sombra do imbondeiro.",
+          "portuguese": "Construíram uma casa tradicional fresca à sombra do imbondeiro.",
+          "english": "They built a cool traditional house under the shade of the baobab tree."
+        }
+      ],
+      "isSensitive": false,
+      "synonyms": [
+        "Casa",
+        "Sanzala",
+        "Ombala"
+      ],
+      "antonyms": []
+    },
+    {
       "word": "Cucsi",
       "syllables": "cuc-si",
       "audio": "",
@@ -7285,6 +7684,41 @@
       ]
     },
     {
+      "word": "Dar bandeira",
+      "syllables": "dar ban-dei-ra",
+      "audio": "",
+      "partOfSpeech": [
+        "Expressão idiomática"
+      ],
+      "author": [
+        "Freddy Danilo"
+      ],
+      "meanings": [
+        "Dar nas vistas por descuido, chamar atenção indesejada, cometer uma gafe ou deixar escapar algo que devia ficar escondido."
+      ],
+      "englishMeanings": [
+        "To draw unwanted attention by mistake, give yourself away, or make an awkward blunder in front of others."
+      ],
+      "description": "Expressão muito comum no falar quotidiano angolano quando alguém não consegue disfarçar uma reação ou segredo.",
+      "examples": [
+        {
+          "angolan": "Olhaste logo para ela quando entrou, foste dar bandeira à frente de toda a gente.",
+          "portuguese": "Olhaste logo para ela quando entrou, deste nas vistas à frente de toda a gente.",
+          "english": "You looked straight at her the moment she walked in and gave yourself away in front of everyone."
+        }
+      ],
+      "isSensitive": false,
+      "synonyms": [
+        "Dar nas vistas",
+        "Cometer gafe",
+        "Descaír-se"
+      ],
+      "antonyms": [
+        "Disfarçar",
+        "Passar despercebido"
+      ]
+    },
+    {
       "word": "Dar cabo",
       "syllables": "dar ca-bo",
       "audio": "dar-cabo.mp3",
@@ -7317,6 +7751,41 @@
       "antonyms": [
         "Consertar",
         "Reparar"
+      ]
+    },
+    {
+      "word": "Dar gás",
+      "syllables": "dar gás",
+      "audio": "",
+      "partOfSpeech": [
+        "Expressão idiomática"
+      ],
+      "author": [
+        "Freddy Danilo"
+      ],
+      "meanings": [
+        "Acelerar o ritmo, despachar-se ou dedicar o máximo esforço a uma tarefa."
+      ],
+      "englishMeanings": [
+        "To speed up, hurry along, or put maximum effort into a task."
+      ],
+      "description": "Expressão usada quando é preciso ganhar velocidade ou energia para concluir algo depressa.",
+      "examples": [
+        {
+          "angolan": "Vamos dar gás neste trabalho para terminar ainda hoje.",
+          "portuguese": "Vamos acelerar o ritmo neste trabalho para terminar ainda hoje.",
+          "english": "Let's step on the gas with this work so we finish it today."
+        }
+      ],
+      "isSensitive": false,
+      "synonyms": [
+        "Acelerar",
+        "Despachar-se",
+        "Esforçar-se"
+      ],
+      "antonyms": [
+        "Abrandar",
+        "Enrolar"
       ]
     },
     {
@@ -7501,6 +7970,37 @@
         "WC",
         "Casa de banho",
         "Banheiro"
+      ],
+      "antonyms": []
+    },
+    {
+      "word": "Dendém",
+      "syllables": "den-dém",
+      "audio": "",
+      "partOfSpeech": [
+        "Substantivo"
+      ],
+      "author": [
+        "Freddy Danilo"
+      ],
+      "meanings": [
+        "Fruto da palmeira-azeiteira do qual se extrai o óleo de palma, ingrediente essencial na culinária angolana."
+      ],
+      "englishMeanings": [
+        "Oil palm fruit from which palm oil is extracted, a cornerstone ingredient of Angolan cooking."
+      ],
+      "description": "Do quimbundu ndende; a polpa cozida e pisada do dendém dá origem à muamba e ao azeite de palma usado no calulu e no mufete.",
+      "examples": [
+        {
+          "angolan": "Sem óleo de dendém a muamba não tem o mesmo sabor.",
+          "portuguese": "Sem óleo de palma a muamba não tem o mesmo sabor.",
+          "english": "Without palm oil, muamba does not have the same flavor."
+        }
+      ],
+      "isSensitive": false,
+      "synonyms": [
+        "Óleo de palma",
+        "Fruto da palmeira"
       ],
       "antonyms": []
     },
@@ -7917,6 +8417,38 @@
       "synonyms": [
         "Ecrã de telefone",
         "Visor tátil"
+      ],
+      "antonyms": []
+    },
+    {
+      "word": "Dikanza",
+      "syllables": "di-kan-za",
+      "audio": "",
+      "partOfSpeech": [
+        "Substantivo"
+      ],
+      "author": [
+        "Freddy Danilo"
+      ],
+      "meanings": [
+        "Instrumento tradicional de percussão feito de bambu ou madeira ranhurada e raspado com uma vareta, indispensável no ritmo do semba."
+      ],
+      "englishMeanings": [
+        "Traditional notched bamboo or wooden percussion scraper played with a stick, essential to the semba rhythm."
+      ],
+      "description": "Reconhecida como património cultural angolano, a dikanza (também grafada dicanza) dá a cadência rasgada típica do semba e da kazukuta.",
+      "examples": [
+        {
+          "angolan": "O som da dikanza é o que dá o balanço verdadeiro ao semba.",
+          "portuguese": "O som do reco-reco tradicional de bambu é o que dá o balanço verdadeiro ao semba.",
+          "english": "The sound of the dikanza is what gives semba its true groove."
+        }
+      ],
+      "isSensitive": false,
+      "synonyms": [
+        "Reco-reco",
+        "Ngoma",
+        "Kissange"
       ],
       "antonyms": []
     },
@@ -8618,6 +9150,38 @@
       ]
     },
     {
+      "word": "Eish",
+      "syllables": "eish",
+      "audio": "",
+      "partOfSpeech": [
+        "Interjeição"
+      ],
+      "author": [
+        "Freddy Danilo"
+      ],
+      "meanings": [
+        "Exclamação usada para expressar surpresa, choque, espanto, desilusão ou cansaço."
+      ],
+      "englishMeanings": [
+        "Exclamation used to express surprise, shock, disbelief, disappointment, or exhaustion."
+      ],
+      "description": "Interjeição muito comum em Angola e na África Austral, adaptando-se facilmente ao tom de cada situação.",
+      "examples": [
+        {
+          "angolan": "Eish, o preço do arroz subiu outra vez no mercado!",
+          "portuguese": "Caramba, o preço do arroz subiu outra vez no mercado!",
+          "english": "Whoa, the price of rice went up again at the market!"
+        }
+      ],
+      "isSensitive": false,
+      "synonyms": [
+        "Epá",
+        "Txi",
+        "Auá"
+      ],
+      "antonyms": []
+    },
+    {
       "word": "Embarrar",
       "syllables": "em-bar-rar",
       "audio": "embarrar.mp3",
@@ -8743,6 +9307,38 @@
       "antonyms": [
         "Viver"
       ]
+    },
+    {
+      "word": "Epá",
+      "syllables": "e-pá",
+      "audio": "",
+      "partOfSpeech": [
+        "Interjeição"
+      ],
+      "author": [
+        "Freddy Danilo"
+      ],
+      "meanings": [
+        "Exclamação usada para chamar a atenção, demonstrar espanto, indignação ou impaciência."
+      ],
+      "englishMeanings": [
+        "Exclamation used to get someone's attention or express astonishment, indignation, or impatience."
+      ],
+      "description": "Muito presente nas conversas espontâneas do dia a dia em Angola para reagir de imediato a algo inesperado.",
+      "examples": [
+        {
+          "angolan": "Epá, espera aí, não podes sair sem avisar!",
+          "portuguese": "Eh pá, espera aí, não podes sair sem avisar!",
+          "english": "Hey, hold on, you cannot leave without telling anyone!"
+        }
+      ],
+      "isSensitive": false,
+      "synonyms": [
+        "Eish",
+        "Txi",
+        "Auá"
+      ],
+      "antonyms": []
     },
     {
       "word": "Esculachar",
@@ -8879,6 +9475,43 @@
       "antonyms": []
     },
     {
+      "word": "Esquema",
+      "syllables": "es-que-ma",
+      "audio": "",
+      "partOfSpeech": [
+        "Substantivo"
+      ],
+      "author": [
+        "Freddy Danilo"
+      ],
+      "meanings": [
+        "Plano, arranjo ou estratégia esperta para resolver uma situação.",
+        "Negócio duvidoso, aldrabice ou combinado à margem das regras."
+      ],
+      "englishMeanings": [
+        "Clever plan, workaround, or arrangement to sort something out.",
+        "Shady deal, scam, or under-the-table arrangement."
+      ],
+      "description": "No falar angolano o sentido depende do contexto: pode ser uma solução criativa ou uma tentativa de enganar alguém.",
+      "examples": [
+        {
+          "angolan": "Esse negócio parece esquema, tem cuidado para não perderes dinheiro.",
+          "portuguese": "Esse negócio parece aldrabice, tem cuidado para não perderes dinheiro.",
+          "english": "That deal looks like a scam, be careful not to lose your money."
+        }
+      ],
+      "isSensitive": false,
+      "synonyms": [
+        "Arranjo",
+        "Aldrabice",
+        "maka"
+      ],
+      "antonyms": [
+        "Transparência",
+        "Honestidade"
+      ]
+    },
+    {
       "word": "Estala",
       "syllables": "es-ta-la",
       "audio": "estala.mp3",
@@ -8970,6 +9603,41 @@
       ],
       "antonyms": [
         "Saudável"
+      ]
+    },
+    {
+      "word": "Estigar",
+      "syllables": "es-ti-gar",
+      "audio": "",
+      "partOfSpeech": [
+        "Verbo"
+      ],
+      "author": [
+        "Freddy Danilo"
+      ],
+      "meanings": [
+        "Gozar, troçar, provocar ou ridicularizar alguém em tom de brincadeira ou provocação."
+      ],
+      "englishMeanings": [
+        "To tease, mock, poke fun at, or provoke someone."
+      ],
+      "description": "Verbo muito frequente em conversas informais em Angola quando alguém brinca à custa de outra pessoa.",
+      "examples": [
+        {
+          "angolan": "Não liga ao que ele diz, só está a te estigar.",
+          "portuguese": "Não ligues ao que ele diz, só está a gozar contigo.",
+          "english": "Do not mind what he says, he is just teasing you."
+        }
+      ],
+      "isSensitive": false,
+      "synonyms": [
+        "Gozar",
+        "Troçar",
+        "Zombar"
+      ],
+      "antonyms": [
+        "Elogiar",
+        "Respeitar"
       ]
     },
     {
@@ -9880,7 +10548,8 @@
       "isSensitive": false,
       "synonyms": [
         "Farinha de milho",
-        "Farinha de mandioca"
+        "Farinha de mandioca",
+        "Bombó"
       ],
       "antonyms": []
     },
@@ -9989,6 +10658,38 @@
       "synonyms": [
         "Buraco",
         "Orifício"
+      ],
+      "antonyms": []
+    },
+    {
+      "word": "Gajaja",
+      "syllables": "ga-ja-ja",
+      "audio": "",
+      "partOfSpeech": [
+        "Substantivo"
+      ],
+      "author": [
+        "Freddy Danilo"
+      ],
+      "meanings": [
+        "Fruto pequeno, amarelo-alaranjado e muito aromático da gajajeira, de sabor agridoce acentuado, muito usado em sumos, batidos e licores."
+      ],
+      "englishMeanings": [
+        "Small, aromatic yellow-orange hog plum fruit with a tangy sweet-and-sour taste, popular in juices, smoothies, and liqueurs."
+      ],
+      "description": "Uma das frutas tradicionais mais queridas de Angola, dando até nome a mercados e praças populares.",
+      "examples": [
+        {
+          "angolan": "Fizemos um jarro de sumo de gajaja fresca para o almoço.",
+          "portuguese": "Fizemos um jarro de sumo de cajá fresco para o almoço.",
+          "english": "We made a pitcher of fresh hog plum juice for lunch."
+        }
+      ],
+      "isSensitive": false,
+      "synonyms": [
+        "Cajá",
+        "Maboque",
+        "Loengo"
       ],
       "antonyms": []
     },
@@ -10609,6 +11310,37 @@
       ]
     },
     {
+      "word": "Gimboa",
+      "syllables": "gim-bo-a",
+      "audio": "",
+      "partOfSpeech": [
+        "Substantivo"
+      ],
+      "author": [
+        "Freddy Danilo"
+      ],
+      "meanings": [
+        "Folhas da batata-doce usadas como legume verde em refogados, esparregados e na preparação do calulu."
+      ],
+      "englishMeanings": [
+        "Sweet potato leaves cooked as a leafy green vegetable in sautés or in traditional dishes like calulu."
+      ],
+      "description": "Verdura indispensável na cozinha tradicional angolana, preparada com alho, cebola e frequentemente um fio de óleo de palma.",
+      "examples": [
+        {
+          "angolan": "Junta a gimboa picada no fim para o calulu ficar bem verde.",
+          "portuguese": "Junta as folhas de batata-doce picadas no fim para o calulu ficar bem verde.",
+          "english": "Add the chopped sweet potato leaves at the end so the calulu stays vibrant green."
+        }
+      ],
+      "isSensitive": false,
+      "synonyms": [
+        "Folha de batata-doce",
+        "Kizaka"
+      ],
+      "antonyms": []
+    },
+    {
       "word": "Gingongo",
       "syllables": "gin-gon-go",
       "audio": "gingongo.mp3",
@@ -11114,6 +11846,70 @@
       "antonyms": []
     },
     {
+      "word": "Hungu",
+      "syllables": "hun-gu",
+      "audio": "",
+      "partOfSpeech": [
+        "Substantivo"
+      ],
+      "author": [
+        "Freddy Danilo"
+      ],
+      "meanings": [
+        "Arco musical tradicional angolano formado por uma vara flexível, uma corda tensionada e uma cabaça como caixa de ressonância."
+      ],
+      "englishMeanings": [
+        "Traditional Angolan musical bow made from a flexible wooden stave, a taut string, and a gourd resonator."
+      ],
+      "description": "Cordofone ancestral de Angola, parente próximo do berimbau, tocado percutindo ou dedilhando a corda junto ao peito.",
+      "examples": [
+        {
+          "angolan": "O som do hungu lembra logo a música de raiz do interior de Angola.",
+          "portuguese": "O som do arco musical tradicional lembra logo a música de raiz do interior de Angola.",
+          "english": "The sound of the hungu immediately recalls traditional roots music from inland Angola."
+        }
+      ],
+      "isSensitive": false,
+      "synonyms": [
+        "Arco musical",
+        "Kissange",
+        "Ngoma"
+      ],
+      "antonyms": []
+    },
+    {
+      "word": "Imbondeiro",
+      "syllables": "im-bon-dei-ro",
+      "audio": "",
+      "partOfSpeech": [
+        "Substantivo"
+      ],
+      "author": [
+        "Freddy Danilo"
+      ],
+      "meanings": [
+        "Árvore africana colossal e milenar de tronco largo, símbolo de Angola e produtora da múcua."
+      ],
+      "englishMeanings": [
+        "Colossal, ancient African baobab tree with a massive trunk, a national symbol of Angola that bears múcua fruit."
+      ],
+      "description": "Do quimbundu mbondo; o imbondeiro (Adansonia digitata) marca a paisagem angolana e o imaginário cultural do país.",
+      "examples": [
+        {
+          "angolan": "À entrada da província há um imbondeiro enorme que dá sombra a toda a estrada.",
+          "portuguese": "À entrada da província há um baobá enorme que dá sombra a toda a estrada.",
+          "english": "At the entrance to the province there is a huge baobab tree shading the entire road."
+        }
+      ],
+      "isSensitive": false,
+      "synonyms": [
+        "Baobá",
+        "Múcua",
+        "Mulemba"
+      ],
+      "antonyms": []
+    },
+    {
       "word": "Ingomblock",
       "syllables": "in-gom-block",
       "audio": "",
@@ -11471,7 +12267,9 @@
       ],
       "isSensitive": false,
       "synonyms": [
-        "Amendoim"
+        "Amendoim",
+        "Paracuca",
+        "Kifufutila"
       ],
       "antonyms": []
     },
@@ -11537,6 +12335,40 @@
         "Perar",
         "Tirar água do joelho",
         "Bater"
+      ],
+      "antonyms": []
+    },
+    {
+      "word": "Kabetula",
+      "syllables": "ka-be-tu-la",
+      "audio": "",
+      "partOfSpeech": [
+        "Substantivo"
+      ],
+      "author": [
+        "Freddy Danilo"
+      ],
+      "meanings": [
+        "Dança carnavalesca enérgica originária do Bengo, marcada por movimentos rápidos de cintura, saltos acrobáticos e apitos.",
+        "Passo sincopado clássico de marcação de anca no semba de salão."
+      ],
+      "englishMeanings": [
+        "Energetic Carnival dance from Bengo province featuring rapid hip movements, acrobatic jumps, and whistles.",
+        "Classic syncopated hip-marking step in ballroom semba."
+      ],
+      "description": "No Carnaval de rua os dançarinos seguem o ritmo marcado pelo apito do comandante, exibindo agilidade e coordenação.",
+      "examples": [
+        {
+          "angolan": "Os jovens do Bengo brilharam no desfile de kabetula.",
+          "portuguese": "Os jovens do Bengo brilharam no desfile desta dança carnavalesca tradicional.",
+          "english": "The young dancers from Bengo shone in the kabetula parade."
+        }
+      ],
+      "isSensitive": false,
+      "synonyms": [
+        "Kazukuta",
+        "Kilapanga",
+        "Semba"
       ],
       "antonyms": []
     },
@@ -11729,6 +12561,42 @@
         "Assombração"
       ],
       "antonyms": []
+    },
+    {
+      "word": "Kalunga",
+      "syllables": "ka-lun-ga",
+      "audio": "",
+      "partOfSpeech": [
+        "Substantivo"
+      ],
+      "author": [
+        "Freddy Danilo"
+      ],
+      "meanings": [
+        "O mar, o oceano ou a sua imensidão.",
+        "Na cosmovisão tradicional banta, a fronteira espiritual entre o mundo dos vivos e o dos antepassados."
+      ],
+      "englishMeanings": [
+        "The sea, the ocean, or its vastness.",
+        "In traditional Bantu cosmology, the spiritual boundary between the world of the living and the ancestors."
+      ],
+      "description": "Palavra profunda do quimbundo e do kikongo que une a geografia costeira de Angola à sua herança espiritual ancestral.",
+      "examples": [
+        {
+          "angolan": "Da praia da Ilha vê-se a imensidão da kalunga até ao horizonte.",
+          "portuguese": "Da praia da Ilha vê-se a imensidão do oceano até ao horizonte.",
+          "english": "From the beach on the Island you can see the vastness of the ocean all the way to the horizon."
+        }
+      ],
+      "isSensitive": false,
+      "synonyms": [
+        "Mar",
+        "Oceano",
+        "Além"
+      ],
+      "antonyms": [
+        "Terra firme"
+      ]
     },
     {
       "word": "Kamabal",
@@ -11954,6 +12822,41 @@
       "antonyms": []
     },
     {
+      "word": "Kandando",
+      "syllables": "kan-dan-do",
+      "audio": "",
+      "partOfSpeech": [
+        "Substantivo"
+      ],
+      "author": [
+        "Freddy Danilo"
+      ],
+      "meanings": [
+        "Abraço afetuoso; gesto de carinho, amizade ou saudação calorosa, também usado como despedida."
+      ],
+      "englishMeanings": [
+        "Warm embrace or affectionate hug, also used as a fond farewell."
+      ],
+      "description": "Do quimbundo kandandu; é uma das palavras mais carinhosas do português de Angola (eleita 2.ª Palavra do Ano em Angola em 2016).",
+      "examples": [
+        {
+          "angolan": "Dá-me um kandando forte, já não nos víamos há meses!",
+          "portuguese": "Dá-me um abraço forte, já não nos víamos há meses!",
+          "english": "Give me a big hug, we have not seen each other in months!"
+        }
+      ],
+      "isSensitive": false,
+      "synonyms": [
+        "Abraço",
+        "Carinho",
+        "Afeto"
+      ],
+      "antonyms": [
+        "Indiferença",
+        "Desprezo"
+      ]
+    },
+    {
       "word": "kandengue",
       "syllables": "kan-den-gue",
       "audio": "kandengue.mp3",
@@ -11982,12 +12885,14 @@
         "Criança",
         "Puto",
         "Jovem",
-        "Mwangolé"
+        "Mwangolé",
+        "Mona"
       ],
       "antonyms": [
         "Kota",
         "Adulto",
-        "Coroa"
+        "Coroa",
+        "Mais velho"
       ]
     },
     {
@@ -12123,6 +13028,38 @@
       "antonyms": []
     },
     {
+      "word": "Kapuka",
+      "syllables": "ka-pu-ka",
+      "audio": "",
+      "partOfSpeech": [
+        "Substantivo"
+      ],
+      "author": [
+        "Freddy Danilo"
+      ],
+      "meanings": [
+        "Aguardente artesanal muito forte, destilada de forma caseira a partir de melaço, açúcar ou frutas fermentadas."
+      ],
+      "englishMeanings": [
+        "Very strong homemade liquor distilled informally from molasses, sugar, or fermented fruits."
+      ],
+      "description": "Conhecida também como caporroto ou água do chefe, é uma aguardente artesanal de elevado teor alcoólico.",
+      "examples": [
+        {
+          "angolan": "Aquela garrafa não é água, é kapuka pura do bairro.",
+          "portuguese": "Aquela garrafa não é água, é aguardente artesanal forte do bairro.",
+          "english": "That bottle is not water, it is pure homemade liquor from the neighborhood."
+        }
+      ],
+      "isSensitive": false,
+      "synonyms": [
+        "Caporroto",
+        "Água do chefe",
+        "Aguardente caseira"
+      ],
+      "antonyms": []
+    },
+    {
       "word": "Kassumuna",
       "syllables": "kas-su-mu-na",
       "audio": "kassumuna.mp3",
@@ -12215,6 +13152,39 @@
         "Bebida caseira",
         "Bebida fermentada",
         "Mazuco"
+      ],
+      "antonyms": []
+    },
+    {
+      "word": "Kazukuta",
+      "syllables": "ka-zu-ku-ta",
+      "audio": "",
+      "partOfSpeech": [
+        "Substantivo"
+      ],
+      "author": [
+        "Freddy Danilo"
+      ],
+      "meanings": [
+        "Dança tradicional e carnavalesca de Luanda, marcada por um sapateado enérgico e bailarinos apoiados em bengalas ou guarda-chuvas ao som de dikanza e cornetas."
+      ],
+      "englishMeanings": [
+        "Energetic traditional Luanda Carnival dance characterized by rhythmic footwork with canes or umbrellas to the sound of dikanza and horns."
+      ],
+      "description": "Popularizada nos desfiles do Carnaval de Luanda a partir dos anos 1950, representa vivacidade, humor e resistência cultural urbana.",
+      "examples": [
+        {
+          "angolan": "O grupo entrou na Marginal a dançar kazukuta com muita energia.",
+          "portuguese": "O grupo entrou na Marginal a executar a dança carnavalesca tradicional com muita energia.",
+          "english": "The troupe entered the Marginal dancing kazukuta with great energy."
+        }
+      ],
+      "isSensitive": false,
+      "synonyms": [
+        "Semba",
+        "Rebita",
+        "Kilapanga",
+        "Kabetula"
       ],
       "antonyms": []
     },
@@ -12407,6 +13377,38 @@
       ]
     },
     {
+      "word": "Kifufutila",
+      "syllables": "ki-fu-fu-ti-la",
+      "audio": "",
+      "partOfSpeech": [
+        "Substantivo"
+      ],
+      "author": [
+        "Freddy Danilo"
+      ],
+      "meanings": [
+        "Doce seco tradicional feito de farinha de mandioca, jinguba torrada e açúcar pisados juntos até formar uma farinha doce e nutritiva."
+      ],
+      "englishMeanings": [
+        "Traditional dry sweet snack made from cassava flour, roasted peanuts, and sugar pounded together into a sweet, energizing powder."
+      ],
+      "description": "Um dos kitutes caseiros mais marcantes da infância em Angola, tradicionalmente preparado no pilão.",
+      "examples": [
+        {
+          "angolan": "A minha avó preparou kifufutila no pilão para as crianças levarem à escola.",
+          "portuguese": "A minha avó preparou doce seco de farinha de mandioca com amendoim e açúcar no pilão para as crianças levarem à escola.",
+          "english": "My grandmother pounded kifufutila in a mortar for the children to take to school."
+        }
+      ],
+      "isSensitive": false,
+      "synonyms": [
+        "Paracuca",
+        "jinguba",
+        "Doce tradicional"
+      ],
+      "antonyms": []
+    },
+    {
       "word": "Kikonda",
       "syllables": "ki-kon-da",
       "audio": "",
@@ -12431,6 +13433,38 @@
         "Rotunda",
         "Curva",
         "Bolacha"
+      ],
+      "antonyms": []
+    },
+    {
+      "word": "Kikongo",
+      "syllables": "ki-kon-go",
+      "audio": "",
+      "partOfSpeech": [
+        "Substantivo"
+      ],
+      "author": [
+        "Freddy Danilo"
+      ],
+      "meanings": [
+        "Língua nacional de Angola de origem banta, falada sobretudo no norte do país (Uíge, Zaire e Cabinda)."
+      ],
+      "englishMeanings": [
+        "Bantu national language of Angola spoken primarily in the northern provinces (Uíge, Zaire, and Cabinda)."
+      ],
+      "description": "Ligada historicamente ao antigo Reino do Congo, é uma das principais línguas nacionais de Angola.",
+      "examples": [
+        {
+          "angolan": "Muitas palavras do nosso português de Luanda vieram do kimbundo e do kikongo.",
+          "portuguese": "Muitas palavras do nosso português de Luanda vieram das línguas nacionais kimbundo e kikongo.",
+          "english": "Many words in Luanda Portuguese come from Kimbundu and Kikongo."
+        }
+      ],
+      "isSensitive": false,
+      "synonyms": [
+        "kimbundo",
+        "Umbundu",
+        "Chokwe"
       ],
       "antonyms": []
     },
@@ -12480,6 +13514,38 @@
       "isSensitive": false,
       "synonyms": [
         "Cláudio"
+      ],
+      "antonyms": []
+    },
+    {
+      "word": "Kilapanga",
+      "syllables": "ki-la-pan-ga",
+      "audio": "",
+      "partOfSpeech": [
+        "Substantivo"
+      ],
+      "author": [
+        "Freddy Danilo"
+      ],
+      "meanings": [
+        "Ritmo e dança tradicional angolana vibrante, muito presente no Carnaval e nas raízes da música moderna do país."
+      ],
+      "englishMeanings": [
+        "Vibrant traditional Angolan rhythm and dance prominent in Carnival parades and in the roots of modern Angolan music."
+      ],
+      "description": "Com batida cadenciada e contagiante, a kilapanga teve papel importante na evolução dos ritmos urbanos angolanos do século XX.",
+      "examples": [
+        {
+          "angolan": "A batida da kilapanga pôs toda a rua a dançar no desfile.",
+          "portuguese": "A batida deste ritmo tradicional pôs toda a rua a dançar no desfile.",
+          "english": "The kilapanga beat got the whole street dancing during the parade."
+        }
+      ],
+      "isSensitive": false,
+      "synonyms": [
+        "Semba",
+        "Kazukuta",
+        "Kabetula"
       ],
       "antonyms": []
     },
@@ -12759,6 +13825,38 @@
       ]
     },
     {
+      "word": "Kimbombo",
+      "syllables": "kim-bom-bo",
+      "audio": "",
+      "partOfSpeech": [
+        "Substantivo"
+      ],
+      "author": [
+        "Freddy Danilo"
+      ],
+      "meanings": [
+        "Cerveja tradicional artesanal feita de milho com fermentação alcoólica prolongada, típica do planalto central e do sul de Angola."
+      ],
+      "englishMeanings": [
+        "Traditional artisanal corn beer with a longer alcoholic fermentation, typical of Angola's central highlands and south."
+      ],
+      "description": "Associada à cultura Ovimbundu, parte de uma base de milho semelhante à da kissângua, mas fermenta mais tempo até ganhar teor alcoólico.",
+      "examples": [
+        {
+          "angolan": "No Huambo provámos kimbombo preparado para a cerimónia da aldeia.",
+          "portuguese": "No Huambo provámos cerveja tradicional de milho preparada para a cerimónia da aldeia.",
+          "english": "In Huambo we tasted traditional corn beer brewed for the village ceremony."
+        }
+      ],
+      "isSensitive": false,
+      "synonyms": [
+        "Kissângua",
+        "Maruvo",
+        "Cerveja tradicional"
+      ],
+      "antonyms": []
+    },
+    {
       "word": "kimbundo",
       "syllables": "kim-bun-do",
       "audio": "kimbundo.mp3",
@@ -12778,7 +13876,10 @@
       "examples": [],
       "isSensitive": false,
       "synonyms": [
-        "Língua nacional"
+        "Língua nacional",
+        "Umbundu",
+        "Kikongo",
+        "Chokwe"
       ],
       "antonyms": []
     },
@@ -12956,6 +14057,69 @@
       "antonyms": []
     },
     {
+      "word": "Kissange",
+      "syllables": "kis-san-ge",
+      "audio": "",
+      "partOfSpeech": [
+        "Substantivo"
+      ],
+      "author": [
+        "Freddy Danilo"
+      ],
+      "meanings": [
+        "Instrumento tradicional de lamelas metálicas ou de bambu fixadas numa caixa de madeira e tocadas com os polegares."
+      ],
+      "englishMeanings": [
+        "Traditional Angolan thumb piano made of metal or bamboo keys mounted on a wooden resonator."
+      ],
+      "description": "Também grafado quissanje ou cisanji, é um instrumento íntimo e melódico muito usado para acompanhar cantigas e histórias à noite.",
+      "examples": [
+        {
+          "angolan": "O avô tocava kissange à noite enquanto contava histórias aos netos.",
+          "portuguese": "O avô tocava piano de polegar tradicional à noite enquanto contava histórias aos netos.",
+          "english": "Grandfather played the kissange at night while telling stories to his grandchildren."
+        }
+      ],
+      "isSensitive": false,
+      "synonyms": [
+        "Piano de polegar",
+        "Marimba",
+        "Hungu"
+      ],
+      "antonyms": []
+    },
+    {
+      "word": "Kissângua",
+      "syllables": "kis-sân-gua",
+      "audio": "",
+      "partOfSpeech": [
+        "Substantivo"
+      ],
+      "author": [
+        "Freddy Danilo"
+      ],
+      "meanings": [
+        "Bebida tradicional refrescante de origem umbundu, não alcoólica ou de fermentação muito ligeira, feita de milho germinado, farinha de milho ou cascas de ananás."
+      ],
+      "englishMeanings": [
+        "Traditional refreshing Umbundu beverage, non-alcoholic or very lightly fermented, made from sprouted corn, cornmeal, or pineapple peels."
+      ],
+      "description": "De sabor ligeiramente ácido e doce, a kissângua (também grafada quissângua) é presença habitual em convívios familiares e festas comunitárias.",
+      "examples": [
+        {
+          "angolan": "Na festa da família serviram kissângua fresca feita de milho.",
+          "portuguese": "Na festa da família serviram bebida tradicional refrescante feita de milho.",
+          "english": "At the family gathering they served chilled homemade corn kissângua."
+        }
+      ],
+      "isSensitive": false,
+      "synonyms": [
+        "Kimbombo",
+        "Bebida tradicional"
+      ],
+      "antonyms": []
+    },
+    {
       "word": "Kiston",
       "syllables": "kis-ton",
       "audio": "kiston.mp3",
@@ -13077,7 +14241,39 @@
       "synonyms": [
         "Vendedora",
         "Zungueira",
-        "Comerciante"
+        "Comerciante",
+        "Quitanda"
+      ],
+      "antonyms": []
+    },
+    {
+      "word": "Kitetas",
+      "syllables": "ki-te-tas",
+      "audio": "",
+      "partOfSpeech": [
+        "Substantivo"
+      ],
+      "author": [
+        "Freddy Danilo"
+      ],
+      "meanings": [
+        "Amêijoas recolhidas na costa e nos estuários de Angola, muito apreciadas num molho de alho, tomate, cebola e jindungo."
+      ],
+      "englishMeanings": [
+        "Clams harvested along the Angolan coast and estuaries, commonly cooked in a garlic, tomato, onion, and chili sauce."
+      ],
+      "description": "Petisco marinho clássico de Luanda e Benguela, servido habitualmente com pão quente para molhar no caldo.",
+      "examples": [
+        {
+          "angolan": "Pedimos uma travessa de kitetas à moda da Ilha com pão quente.",
+          "portuguese": "Pedimos uma travessa de amêijoas à moda da Ilha com pão quente.",
+          "english": "We ordered a platter of Ilha-style clams with warm bread."
+        }
+      ],
+      "isSensitive": false,
+      "synonyms": [
+        "Amêijoas",
+        "Marisco"
       ],
       "antonyms": []
     },
@@ -13109,6 +14305,37 @@
       "synonyms": [
         "Poupança em grupo",
         "Crédito informal"
+      ],
+      "antonyms": []
+    },
+    {
+      "word": "Kizaka",
+      "syllables": "ki-za-ka",
+      "audio": "",
+      "partOfSpeech": [
+        "Substantivo"
+      ],
+      "author": [
+        "Freddy Danilo"
+      ],
+      "meanings": [
+        "Folhas tenras de mandioca pisadas e cozinhadas, geralmente com jinguba moída ou óleo de palma, muito servidas com funge."
+      ],
+      "englishMeanings": [
+        "Tender cassava leaves pounded and slow-cooked, usually with ground peanuts or palm oil, commonly served with funge."
+      ],
+      "description": "Do quimbundu e kikongo; prato nutritivo e muito popular no norte e centro de Angola, também grafado como quizaca.",
+      "examples": [
+        {
+          "angolan": "Hoje o almoço é funge com kizaka e peixe frito.",
+          "portuguese": "Hoje o almoço é massa de mandioca com folhas de mandioca cozinhadas e peixe frito.",
+          "english": "Today's lunch is funge with cooked cassava leaves and fried fish."
+        }
+      ],
+      "isSensitive": false,
+      "synonyms": [
+        "Folha de mandioca",
+        "Gimboa"
       ],
       "antonyms": []
     },
@@ -13193,7 +14420,40 @@
       "isSensitive": false,
       "synonyms": [
         "Dança angolana",
-        "Música"
+        "Música",
+        "Semba",
+        "Tarraxinha"
+      ],
+      "antonyms": []
+    },
+    {
+      "word": "Komba",
+      "syllables": "kom-ba",
+      "audio": "",
+      "partOfSpeech": [
+        "Substantivo"
+      ],
+      "author": [
+        "Freddy Danilo"
+      ],
+      "meanings": [
+        "Cerimónia fúnebre tradicional e de encerramento do luto em Angola, marcada pela partilha comunitária de comida e bebida em homenagem ao falecido."
+      ],
+      "englishMeanings": [
+        "Traditional Angolan funeral and end-of-mourning ceremony marked by communal sharing of food and drink in honor of the deceased."
+      ],
+      "description": "Rito ancestral de despedida e comunhão comunitária que apoia a família enlutada e celebra a memória de quem partiu.",
+      "examples": [
+        {
+          "angolan": "Toda a vizinhança compareceu ao komba para prestar homenagem ao mais velho.",
+          "portuguese": "Toda a vizinhança compareceu à cerimónia tradicional de encerramento do luto para prestar homenagem ao mais velho.",
+          "english": "The whole neighborhood attended the komba to pay tribute to the elder."
+        }
+      ],
+      "isSensitive": false,
+      "synonyms": [
+        "Óbito tradicional",
+        "Cerimónia fúnebre"
       ],
       "antonyms": []
     },
@@ -13230,12 +14490,14 @@
       "synonyms": [
         "Mais velho",
         "Coroa",
-        "Respeitável"
+        "Respeitável",
+        "Soba"
       ],
       "antonyms": [
         "Puto",
         "Kandengue",
-        "Caçula"
+        "Caçula",
+        "Mona"
       ]
     },
     {
@@ -13425,11 +14687,47 @@
         "Bom",
         "Gostoso",
         "Agradável",
-        "Cossado"
+        "Cossado",
+        "Kuiar"
       ],
       "antonyms": [
         "Mau",
         "Desagradável"
+      ]
+    },
+    {
+      "word": "Kuiar",
+      "syllables": "kui-ar",
+      "audio": "",
+      "partOfSpeech": [
+        "Verbo"
+      ],
+      "author": [
+        "Freddy Danilo"
+      ],
+      "meanings": [
+        "Agradar muito, dar prazer, divertir ou ser excelente; curtir algo à grande."
+      ],
+      "englishMeanings": [
+        "To be awesome, to please greatly, or to thoroughly enjoy something."
+      ],
+      "description": "Verbo emblemático do falar angolano (também grafado cuiar), derivado de kuia e amplamente usado por jovens e adultos.",
+      "examples": [
+        {
+          "angolan": "Esse som novo está a kuiar bwé na festa!",
+          "portuguese": "Esta música nova está a agradar imenso na festa!",
+          "english": "This new track is hitting really hard at the party!"
+        }
+      ],
+      "isSensitive": false,
+      "synonyms": [
+        "kuia",
+        "Agradar",
+        "Curtir"
+      ],
+      "antonyms": [
+        "Chatear",
+        "Aborrecer"
       ]
     },
     {
@@ -14438,6 +15736,38 @@
       "antonyms": []
     },
     {
+      "word": "Loengo",
+      "syllables": "lo-en-go",
+      "audio": "",
+      "partOfSpeech": [
+        "Substantivo"
+      ],
+      "author": [
+        "Freddy Danilo"
+      ],
+      "meanings": [
+        "Fruto silvestre nativo das matas e savanas de Angola, de casca roxa ou avermelhada quando maduro e sabor agridoce refrescante."
+      ],
+      "englishMeanings": [
+        "Wild fruit native to Angolan woodlands and savannas, with purplish-red skin when ripe and a refreshing sweet-and-sour flavor."
+      ],
+      "description": "Do tamanho aproximado de uma nêspera, o loengo é muito apreciado ao natural e na preparação de compotas caseiras.",
+      "examples": [
+        {
+          "angolan": "Na época do cacimbo apanhávamos loengos pelo caminho da lavra.",
+          "portuguese": "Na estação seca apanhávamos frutos silvestres agridoces pelo caminho da quinta.",
+          "english": "During the dry season we used to pick loengos on the way to the farm."
+        }
+      ],
+      "isSensitive": false,
+      "synonyms": [
+        "Maboque",
+        "Gajaja",
+        "Fruto silvestre"
+      ],
+      "antonyms": []
+    },
+    {
       "word": "Lombongo",
       "syllables": "lom-bon-go",
       "audio": "",
@@ -14584,6 +15914,38 @@
       "isSensitive": false,
       "synonyms": [
         "Isqueiro"
+      ],
+      "antonyms": []
+    },
+    {
+      "word": "Maboque",
+      "syllables": "ma-bo-que",
+      "audio": "",
+      "partOfSpeech": [
+        "Substantivo"
+      ],
+      "author": [
+        "Freddy Danilo"
+      ],
+      "meanings": [
+        "Fruto silvestre africano de casca dura e arredondada, com polpa amarelada e agridoce; a casca seca também serve para fabricar marimbas."
+      ],
+      "englishMeanings": [
+        "Wild African fruit with a hard round shell and sweet-and-sour yellow pulp; its dried shell is also used to build marimbas."
+      ],
+      "description": "Fruto do maboqueiro, muito conhecido no interior de Angola; consome-se apenas a polpa, descartando as sementes.",
+      "examples": [
+        {
+          "angolan": "Partimos um maboque maduro no quintal para comer a polpa.",
+          "portuguese": "Partimos um fruto silvestre de casca dura maduro no quintal para comer a polpa.",
+          "english": "We cracked open a ripe maboque in the backyard to eat the pulp."
+        }
+      ],
+      "isSensitive": false,
+      "synonyms": [
+        "Loengo",
+        "Gajaja",
+        "Fruto silvestre"
       ],
       "antonyms": []
     },
@@ -14881,6 +16243,42 @@
         "Mic"
       ],
       "antonyms": []
+    },
+    {
+      "word": "Mais velho",
+      "syllables": "mais ve-lho",
+      "audio": "",
+      "partOfSpeech": [
+        "Substantivo"
+      ],
+      "author": [
+        "Freddy Danilo"
+      ],
+      "meanings": [
+        "Pessoa mais velha, adulto experiente ou figura respeitada na família e na comunidade; forma respeitosa de tratamento em Angola."
+      ],
+      "englishMeanings": [
+        "Elder, older person, or respected senior figure in the family or community; a polite form of address in Angola."
+      ],
+      "description": "Em Angola o respeito pela idade é central no trato quotidiano, usando-se 'mais velho' tanto para familiares como para desconhecidos mais velhos.",
+      "examples": [
+        {
+          "angolan": "Bom dia, mais velho, posso ajudar a carregar essas compras?",
+          "portuguese": "Bom dia, senhor, posso ajudar a carregar essas compras?",
+          "english": "Good morning, elder, may I help carry those groceries?"
+        }
+      ],
+      "isSensitive": false,
+      "synonyms": [
+        "kota",
+        "Soba",
+        "Ancião"
+      ],
+      "antonyms": [
+        "kandengue",
+        "Cassule",
+        "Mona"
+      ]
     },
     {
       "word": "maka",
@@ -15478,6 +16876,38 @@
       ]
     },
     {
+      "word": "Marimba",
+      "syllables": "ma-rim-ba",
+      "audio": "",
+      "partOfSpeech": [
+        "Substantivo"
+      ],
+      "author": [
+        "Freddy Danilo"
+      ],
+      "meanings": [
+        "Instrumento musical tradicional de teclas de madeira percutidas sobre cabaças secas que amplificam o som."
+      ],
+      "englishMeanings": [
+        "Traditional wooden-key percussion instrument mounted over dried gourds that amplify the sound."
+      ],
+      "description": "Em Angola tem fortíssima tradição na província de Malanje, sendo tocada em conjuntos festivos e cerimoniais.",
+      "examples": [
+        {
+          "angolan": "Os tocadores de marimba de Malanje abriram o festival com aplausos de pé.",
+          "portuguese": "Os tocadores deste xilofone tradicional de Malanje abriram o festival com aplausos de pé.",
+          "english": "The marimba players from Malanje opened the festival to a standing ovation."
+        }
+      ],
+      "isSensitive": false,
+      "synonyms": [
+        "Xilofone tradicional",
+        "Kissange",
+        "Ngoma"
+      ],
+      "antonyms": []
+    },
+    {
       "word": "marimbondo",
       "syllables": "ma-rim-bon-do",
       "audio": "marimbondo.mp3",
@@ -15511,6 +16941,38 @@
       "antonyms": [
         "Político honesto"
       ]
+    },
+    {
+      "word": "Maruvo",
+      "syllables": "ma-ru-vo",
+      "audio": "",
+      "partOfSpeech": [
+        "Substantivo"
+      ],
+      "author": [
+        "Freddy Danilo"
+      ],
+      "meanings": [
+        "Vinho de palma tradicional obtido através da fermentação natural da seiva extraída das palmeiras."
+      ],
+      "englishMeanings": [
+        "Traditional palm wine made by naturally fermenting sap tapped from palm trees."
+      ],
+      "description": "Consumido em várias províncias de Angola, o maruvo varia de doce e suave a mais seco e alcoólico consoante o tempo de fermentação.",
+      "examples": [
+        {
+          "angolan": "No interior os mais velhos ofereceram-nos maruvo acabado de tirar da palmeira.",
+          "portuguese": "No interior os mais velhos ofereceram-nos vinho de palma acabado de extrair da palmeira.",
+          "english": "In the countryside the elders offered us palm wine freshly tapped from the tree."
+        }
+      ],
+      "isSensitive": false,
+      "synonyms": [
+        "Vinho de palma",
+        "Kissângua",
+        "Kimbombo"
+      ],
+      "antonyms": []
     },
     {
       "word": "Massambissambi",
@@ -15582,6 +17044,39 @@
       "antonyms": []
     },
     {
+      "word": "Matabichar",
+      "syllables": "ma-ta-bi-char",
+      "audio": "",
+      "partOfSpeech": [
+        "Verbo"
+      ],
+      "author": [
+        "Freddy Danilo"
+      ],
+      "meanings": [
+        "Tomar o pequeno-almoço; fazer a primeira refeição da manhã."
+      ],
+      "englishMeanings": [
+        "To have breakfast; to eat the first meal of the morning."
+      ],
+      "description": "Verbo derivado de matabicho, usado em todo o país e em todas as gerações do português de Angola.",
+      "examples": [
+        {
+          "angolan": "Acordei cedo para matabichar antes de apanhar o candongueiro.",
+          "portuguese": "Acordei cedo para tomar o pequeno-almoço antes de apanhar o táxi coletivo.",
+          "english": "I woke up early to have breakfast before catching the minibus taxi."
+        }
+      ],
+      "isSensitive": false,
+      "synonyms": [
+        "matabicho",
+        "Tomar o pequeno-almoço"
+      ],
+      "antonyms": [
+        "Jejum"
+      ]
+    },
+    {
       "word": "matabicho",
       "syllables": "ma-ta-bi-cho",
       "audio": "matabicho.mp3",
@@ -15608,7 +17103,8 @@
       "isSensitive": false,
       "synonyms": [
         "Pequeno-almoço",
-        "Café da manhã"
+        "Café da manhã",
+        "Matabichar"
       ],
       "antonyms": [
         "Almoço",
@@ -16090,6 +17586,49 @@
       "antonyms": [
         "Madié",
         "Gajo"
+      ]
+    },
+    {
+      "word": "Mbora",
+      "syllables": "mbo-ra",
+      "audio": "",
+      "partOfSpeech": [
+        "Interjeição",
+        "Advérbio"
+      ],
+      "author": [
+        "Freddy Danilo"
+      ],
+      "meanings": [
+        "Convite informal para partir ou avançar; 'vamos embora'.",
+        "Partícula de ênfase no falar angolano usada com o sentido de 'mesmo' ou 'realmente'."
+      ],
+      "englishMeanings": [
+        "Informal call to leave or get going; 'let's go'.",
+        "Emphatic particle in Angolan speech meaning 'really' or 'indeed'."
+      ],
+      "description": "Forma reduzida de 'embora' que ganhou em Angola o uso expressivo de reforço antes do verbo, como em 'estou mbora a trabalhar'.",
+      "examples": [
+        {
+          "angolan": "Mbora já, mano, o trânsito está a apertar!",
+          "portuguese": "Vamos embora já, amigo, o trânsito está a piorar!",
+          "english": "Let's go now, bro, traffic is getting heavy!"
+        },
+        {
+          "angolan": "Estou mbora a comer funge.",
+          "portuguese": "Estou mesmo a comer funge.",
+          "english": "I am really enjoying eating funge."
+        }
+      ],
+      "isSensitive": false,
+      "synonyms": [
+        "Azimbora",
+        "Bazar",
+        "Mesmo"
+      ],
+      "antonyms": [
+        "Ficar",
+        "Parar"
       ]
     },
     {
@@ -16722,6 +18261,42 @@
       "antonyms": []
     },
     {
+      "word": "Mona",
+      "syllables": "mo-na",
+      "audio": "",
+      "partOfSpeech": [
+        "Substantivo"
+      ],
+      "author": [
+        "Freddy Danilo"
+      ],
+      "meanings": [
+        "Criança, filho ou filha; muito usado em expressões carinhosas como mon'ami ('meu filho')."
+      ],
+      "englishMeanings": [
+        "Child, son, or daughter; frequently heard in affectionate phrases such as mon'ami ('my child')."
+      ],
+      "description": "Do quimbundu mwana; está também na base da palavra monandengue (criança pequena).",
+      "examples": [
+        {
+          "angolan": "Esse mona cresceu depressa, já está quase da tua altura.",
+          "portuguese": "Essa criança cresceu depressa, já está quase da tua altura.",
+          "english": "That child grew up fast, they are almost as tall as you already."
+        }
+      ],
+      "isSensitive": false,
+      "synonyms": [
+        "kandengue",
+        "Cassule",
+        "Criança",
+        "Filho"
+      ],
+      "antonyms": [
+        "kota",
+        "Mais velho"
+      ]
+    },
+    {
       "word": "Monglas",
       "syllables": "mon-glas",
       "audio": "",
@@ -16814,6 +18389,68 @@
       "antonyms": []
     },
     {
+      "word": "Muamba",
+      "syllables": "mu-am-ba",
+      "audio": "",
+      "partOfSpeech": [
+        "Substantivo"
+      ],
+      "author": [
+        "Freddy Danilo"
+      ],
+      "meanings": [
+        "Guisado tradicional de galinha ou carne cozinhado em molho de óleo de palma, quiabos, alho e jindungo, geralmente servido com funge."
+      ],
+      "englishMeanings": [
+        "Traditional Angolan stew of chicken or meat simmered in palm oil sauce with okra, garlic, and chili, usually served with funge."
+      ],
+      "description": "Um dos pratos mais emblemáticos da gastronomia de Angola, presente em almoços de domingo e ocasiões festivas por todo o país.",
+      "examples": [
+        {
+          "angolan": "Domingo em casa da avó há sempre muamba de galinha com funge.",
+          "portuguese": "Ao domingo em casa da avó há sempre guisado de galinha em óleo de palma com funge.",
+          "english": "On Sundays at grandmother's house there is always chicken muamba with funge."
+        }
+      ],
+      "isSensitive": false,
+      "synonyms": [
+        "Calulu",
+        "Guisado de palma"
+      ],
+      "antonyms": []
+    },
+    {
+      "word": "Múcua",
+      "syllables": "mú-cua",
+      "audio": "",
+      "partOfSpeech": [
+        "Substantivo"
+      ],
+      "author": [
+        "Freddy Danilo"
+      ],
+      "meanings": [
+        "Fruto do imbondeiro, de casca dura e polpa seca esbranquiçada e ácida, muito usado em sumos refrescantes e gelados."
+      ],
+      "englishMeanings": [
+        "Fruit of the baobab tree, with a hard shell and tangy white powdery pulp widely used for refreshing juices and ice creams."
+      ],
+      "description": "Rico em vitamina C e cálcio, o sumo de múcua é uma das bebidas naturais mais apreciadas nos dias quentes de Angola.",
+      "examples": [
+        {
+          "angolan": "Com este calor em Luanda só mesmo um sumo de múcua bem gelado.",
+          "portuguese": "Com este calor em Luanda só mesmo um sumo de fruto do imbondeiro bem gelado.",
+          "english": "In this Luanda heat, nothing beats an ice-cold baobab juice."
+        }
+      ],
+      "isSensitive": false,
+      "synonyms": [
+        "Imbondeiro",
+        "Fruto do imbondeiro"
+      ],
+      "antonyms": []
+    },
+    {
       "word": "mucubal",
       "syllables": "mu-cu-bal",
       "audio": "mucubal.mp3",
@@ -16834,6 +18471,37 @@
       "isSensitive": false,
       "synonyms": [
         "Povo do Namibe"
+      ],
+      "antonyms": []
+    },
+    {
+      "word": "Mufete",
+      "syllables": "mu-fe-te",
+      "audio": "",
+      "partOfSpeech": [
+        "Substantivo"
+      ],
+      "author": [
+        "Freddy Danilo"
+      ],
+      "meanings": [
+        "Prato típico de Luanda composto por peixe grelhado (geralmente cacusso) servido com feijão de óleo de palma, mandioca cozida, banana-pão, batata-doce e molho de cebola e vinagre."
+      ],
+      "englishMeanings": [
+        "Signature Luanda dish of grilled fish (usually tilapia) served with palm oil beans, boiled cassava, plantain, sweet potato, and onion-vinegar sauce."
+      ],
+      "description": "Símbolo dos convívios de fim de semana em Luanda, especialmente nos restaurantes e praias da Ilha de Luanda e do Mussulo.",
+      "examples": [
+        {
+          "angolan": "Sábado vamos à Ilha de Luanda comer um bom mufete.",
+          "portuguese": "No sábado vamos à Ilha de Luanda comer peixe grelhado com feijão de óleo de palma e acompanhamentos.",
+          "english": "On Saturday we are going to Ilha de Luanda to eat a great mufete."
+        }
+      ],
+      "isSensitive": false,
+      "synonyms": [
+        "Cacusso",
+        "Calulu"
       ],
       "antonyms": []
     },
@@ -16920,6 +18588,37 @@
         "Negro",
         "Preto"
       ]
+    },
+    {
+      "word": "Mulemba",
+      "syllables": "mu-lem-ba",
+      "audio": "",
+      "partOfSpeech": [
+        "Substantivo"
+      ],
+      "author": [
+        "Freddy Danilo"
+      ],
+      "meanings": [
+        "Figueira-africana de copa ampla e raízes aéreas, considerada árvore sagrada sob a qual os sobas e comunidades se reuniam para resolver makas."
+      ],
+      "englishMeanings": [
+        "Sacred African fig tree with a wide canopy and aerial roots, under which traditional chiefs and communities gathered to settle disputes."
+      ],
+      "description": "Símbolo tradicional da realeza e da sabedoria comunitária em Angola, servindo historicamente como local de encontro e conselho.",
+      "examples": [
+        {
+          "angolan": "Antigamente o soba reunia a comunidade toda à sombra da mulemba.",
+          "portuguese": "Antigamente o chefe tradicional reunia toda a comunidade à sombra da figueira-africana.",
+          "english": "In the past, the traditional chief gathered the whole community under the shade of the mulemba tree."
+        }
+      ],
+      "isSensitive": false,
+      "synonyms": [
+        "Figueira-africana",
+        "Imbondeiro"
+      ],
+      "antonyms": []
     },
     {
       "word": "Mulumba",
@@ -17159,6 +18858,37 @@
         "Inteligente",
         "Esperto"
       ]
+    },
+    {
+      "word": "Muteta",
+      "syllables": "mu-te-ta",
+      "audio": "",
+      "partOfSpeech": [
+        "Substantivo"
+      ],
+      "author": [
+        "Freddy Danilo"
+      ],
+      "meanings": [
+        "Guisado espesso e nutritivo feito com sementes de abóbora ou melão trituradas, óleo de palma e carne seca ou peixe fumado."
+      ],
+      "englishMeanings": [
+        "Rich, thick traditional stew made from ground pumpkin or melon seeds, palm oil, and dried meat or smoked fish."
+      ],
+      "description": "Prato de raízes rurais muito apreciado como acompanhamento do funge em almoços de família e ocasiões festivas.",
+      "examples": [
+        {
+          "angolan": "A muteta com peixe fumado e funge de milho é uma delícia.",
+          "portuguese": "O guisado de sementes de abóbora com peixe fumado e funge de milho é uma delícia.",
+          "english": "Muteta with smoked fish and corn funge is delicious."
+        }
+      ],
+      "isSensitive": false,
+      "synonyms": [
+        "Guisado de pevides",
+        "Muamba"
+      ],
+      "antonyms": []
     },
     {
       "word": "Muxima",
@@ -17819,6 +19549,38 @@
       "isSensitive": false,
       "synonyms": [
         "Pessoa com nuca grande"
+      ],
+      "antonyms": []
+    },
+    {
+      "word": "Ngoma",
+      "syllables": "ngo-ma",
+      "audio": "",
+      "partOfSpeech": [
+        "Substantivo"
+      ],
+      "author": [
+        "Freddy Danilo"
+      ],
+      "meanings": [
+        "Tambor tradicional de origem banta, usado para marcar o ritmo de danças como o semba e em cerimónias comunitárias."
+      ],
+      "englishMeanings": [
+        "Traditional Bantu drum used to drive dance rhythms like semba and accompany community ceremonies."
+      ],
+      "description": "Instrumento central da percussão tradicional angolana, utilizado em festas, rituais ancestrais e formas antigas de comunicação.",
+      "examples": [
+        {
+          "angolan": "Ao entardecer ouvia-se o toque dos ngomas a anunciar a festa na sanzala.",
+          "portuguese": "Ao entardecer ouvia-se o toque dos tambores tradicionais a anunciar a festa na aldeia.",
+          "english": "At dusk you could hear the ngoma drums announcing the celebration in the village."
+        }
+      ],
+      "isSensitive": false,
+      "synonyms": [
+        "Tambor tradicional",
+        "Dikanza",
+        "Hungu"
       ],
       "antonyms": []
     },
@@ -18543,6 +20305,38 @@
       "synonyms": [
         "Rainha Ginga",
         "Rainha Nzinga"
+      ],
+      "antonyms": []
+    },
+    {
+      "word": "Ombala",
+      "syllables": "om-ba-la",
+      "audio": "",
+      "partOfSpeech": [
+        "Substantivo"
+      ],
+      "author": [
+        "Freddy Danilo"
+      ],
+      "meanings": [
+        "Aldeia principal, corte ou sede tradicional onde reside o soba ou soberano tradicional, especialmente na cultura Ovimbundu."
+      ],
+      "englishMeanings": [
+        "Principal village, royal court, or traditional seat of a chief or king, especially in Ovimbundu culture."
+      ],
+      "description": "Centro político, espiritual e histórico das autoridades tradicionais do planalto central e do sul de Angola, como a Ombala do Bailundo.",
+      "examples": [
+        {
+          "angolan": "A reunião dos chefes comunitários realizou-se na ombala do Bailundo.",
+          "portuguese": "A reunião dos chefes comunitários realizou-se na sede tradicional do Bailundo.",
+          "english": "The meeting of community chiefs took place at the traditional court of Bailundo."
+        }
+      ],
+      "isSensitive": false,
+      "synonyms": [
+        "Sanzala",
+        "Sede tradicional",
+        "Soba"
       ],
       "antonyms": []
     },
@@ -19354,6 +21148,38 @@
         "Kino",
         "Piteu",
         "Banquete"
+      ],
+      "antonyms": []
+    },
+    {
+      "word": "Paracuca",
+      "syllables": "pa-ra-cu-ca",
+      "audio": "",
+      "partOfSpeech": [
+        "Substantivo"
+      ],
+      "author": [
+        "Freddy Danilo"
+      ],
+      "meanings": [
+        "Jinguba (amendoim) caramelizada e crocante com açúcar, petisco popular vendido nas ruas e mercados de Angola."
+      ],
+      "englishMeanings": [
+        "Crunchy sugar-caramelized peanuts, a beloved street snack sold across Angola."
+      ],
+      "description": "A tradição popular liga o nome à expressão 'para Cuca', por ser o acompanhamento perfeito para petiscar com uma cerveja Cuca bem fresca.",
+      "examples": [
+        {
+          "angolan": "Comprei dois sacos de paracuca na zunga para comer a ver o jogo.",
+          "portuguese": "Comprei dois sacos de amendoim caramelizado na venda ambulante para comer a ver o jogo.",
+          "english": "I bought two bags of caramelized peanuts from a street vendor to eat while watching the match."
+        }
+      ],
+      "isSensitive": false,
+      "synonyms": [
+        "jinguba",
+        "Kifufutila",
+        "Amendoim caramelizado"
       ],
       "antonyms": []
     },
@@ -21559,6 +23385,38 @@
       ]
     },
     {
+      "word": "Quitanda",
+      "syllables": "qui-tan-da",
+      "audio": "",
+      "partOfSpeech": [
+        "Substantivo"
+      ],
+      "author": [
+        "Freddy Danilo"
+      ],
+      "meanings": [
+        "Banca, barraca ou pequeno mercado de rua onde se vendem frutas, legumes, peixe e produtos básicos do dia a dia."
+      ],
+      "englishMeanings": [
+        "Roadside stall or small neighborhood market selling fruit, vegetables, fish, and everyday staples."
+      ],
+      "description": "Do quimbundu kitanda; palavra angolana que se espalhou por todo o espaço lusófono.",
+      "examples": [
+        {
+          "angolan": "Vai à quitanda da esquina comprar tomate, cebola e jindungo.",
+          "portuguese": "Vai à banca da esquina comprar tomate, cebola e malagueta.",
+          "english": "Go to the corner stall to buy tomatoes, onions, and chili."
+        }
+      ],
+      "isSensitive": false,
+      "synonyms": [
+        "Banca",
+        "Mercado",
+        "kitandeira"
+      ],
+      "antonyms": []
+    },
+    {
       "word": "Rabão",
       "syllables": "ra-bão",
       "audio": "",
@@ -21967,6 +23825,38 @@
         "Inteligente",
         "Espertalhão"
       ]
+    },
+    {
+      "word": "Rebita",
+      "syllables": "re-bi-ta",
+      "audio": "",
+      "partOfSpeech": [
+        "Substantivo"
+      ],
+      "author": [
+        "Freddy Danilo"
+      ],
+      "meanings": [
+        "Dança de salão tradicional de Luanda, dançada em roda e a pares sob a orientação de um chefe de roda."
+      ],
+      "englishMeanings": [
+        "Traditional Luanda ballroom dance performed in a circle by couples guided by a dance leader."
+      ],
+      "description": "Com raízes no século XIX e declarada Património Cultural Imaterial Nacional de Angola, combina elegância de salão com o balanço africano.",
+      "examples": [
+        {
+          "angolan": "Os grupos de rebita encantaram o público com os seus trajes elegantes no Carnaval.",
+          "portuguese": "Os grupos de dança tradicional de salão encantaram o público com os seus trajes elegantes no Carnaval.",
+          "english": "The rebita dance groups delighted the crowd with their elegant outfits at Carnival."
+        }
+      ],
+      "isSensitive": false,
+      "synonyms": [
+        "Semba",
+        "Kazukuta",
+        "Kilapanga"
+      ],
+      "antonyms": []
     },
     {
       "word": "Rede",
@@ -22591,6 +24481,37 @@
       ]
     },
     {
+      "word": "Samakaka",
+      "syllables": "sa-ma-ka-ka",
+      "audio": "",
+      "partOfSpeech": [
+        "Substantivo"
+      ],
+      "author": [
+        "Freddy Danilo"
+      ],
+      "meanings": [
+        "Pano tradicional angolano de padrões geométricos vibrantes em vermelho, preto, branco e amarelo, símbolo da identidade cultural do país."
+      ],
+      "englishMeanings": [
+        "Traditional Angolan printed fabric with vibrant geometric patterns in red, black, white, and yellow, a symbol of national identity."
+      ],
+      "description": "Originário dos povos do sul de Angola (como os Mumuílas, na Huíla), hoje é amplamente usado em moda, cerimónias e eventos culturais.",
+      "examples": [
+        {
+          "angolan": "Ela levou um vestido feito de samakaka para o casamento.",
+          "portuguese": "Ela levou um vestido feito de tecido tradicional angolano para o casamento.",
+          "english": "She wore a dress made of samakaka fabric to the wedding."
+        }
+      ],
+      "isSensitive": false,
+      "synonyms": [
+        "Pano tradicional",
+        "Tecido angolano"
+      ],
+      "antonyms": []
+    },
+    {
       "word": "Sambapito",
       "syllables": "sam-ba-pi-to",
       "audio": "",
@@ -22642,6 +24563,40 @@
       "antonyms": [
         "Coisa boa",
         "Ouro"
+      ]
+    },
+    {
+      "word": "Sanzala",
+      "syllables": "san-za-la",
+      "audio": "",
+      "partOfSpeech": [
+        "Substantivo"
+      ],
+      "author": [
+        "Freddy Danilo"
+      ],
+      "meanings": [
+        "Aldeia ou povoação rural tradicional em Angola, composta por habitações familiares e espaços de convívio comunitário."
+      ],
+      "englishMeanings": [
+        "Traditional rural village or settlement in Angola made up of family homes and communal spaces."
+      ],
+      "description": "Do quimbundu; designa as aldeias do interior de Angola, preservando laços familiares e tradições comunitárias.",
+      "examples": [
+        {
+          "angolan": "Nas férias fomos visitar os nossos avós na sanzala.",
+          "portuguese": "Nas férias fomos visitar os nossos avós na aldeia.",
+          "english": "During the holidays we went to visit our grandparents in the village."
+        }
+      ],
+      "isSensitive": false,
+      "synonyms": [
+        "Aldeia",
+        "Ombala",
+        "Cubata"
+      ],
+      "antonyms": [
+        "Cidade"
       ]
     },
     {
@@ -22891,6 +24846,38 @@
       ]
     },
     {
+      "word": "Semba",
+      "syllables": "sem-ba",
+      "audio": "",
+      "partOfSpeech": [
+        "Substantivo"
+      ],
+      "author": [
+        "Freddy Danilo"
+      ],
+      "meanings": [
+        "Género musical e dança urbana tradicional de Angola, de ritmo alegre e dançado a pares, considerado a matriz da kizomba."
+      ],
+      "englishMeanings": [
+        "Traditional Angolan urban music and partner dance genre with an upbeat rhythm, considered the forerunner of kizomba."
+      ],
+      "description": "Nascido em Luanda a partir da massemba (umbigada), o semba é um dos maiores símbolos musicais de Angola no mundo.",
+      "examples": [
+        {
+          "angolan": "Quando toca um bom semba do Bonga, ninguém fica sentado.",
+          "portuguese": "Quando toca um bom semba do Bonga, ninguém fica sentado.",
+          "english": "When a good Bonga semba plays, nobody stays seated."
+        }
+      ],
+      "isSensitive": false,
+      "synonyms": [
+        "kizomba",
+        "Rebita",
+        "Kazukuta"
+      ],
+      "antonyms": []
+    },
+    {
       "word": "Sereia",
       "syllables": "se-rei-a",
       "audio": "sereia.mp3",
@@ -23071,6 +25058,38 @@
       "synonyms": [
         "Ejacular",
         "Vir-se"
+      ],
+      "antonyms": []
+    },
+    {
+      "word": "Soba",
+      "syllables": "so-ba",
+      "audio": "",
+      "partOfSpeech": [
+        "Substantivo"
+      ],
+      "author": [
+        "Freddy Danilo"
+      ],
+      "meanings": [
+        "Chefe tradicional e autoridade comunitária de uma aldeia ou região em Angola, guardião dos costumes e mediador de conflitos."
+      ],
+      "englishMeanings": [
+        "Traditional chief and community authority of an Angolan village or region, guardian of customs and mediator of disputes."
+      ],
+      "description": "Figura de grande respeito na sociedade angolana, reconhecida pelo papel histórico na liderança das comunidades e resolução de makas.",
+      "examples": [
+        {
+          "angolan": "Antes de começar a obra na comuna, a equipa foi cumprimentar o soba.",
+          "portuguese": "Antes de começar a obra na comuna, a equipa foi cumprimentar o chefe tradicional.",
+          "english": "Before starting the project in the commune, the team went to greet the traditional chief."
+        }
+      ],
+      "isSensitive": false,
+      "synonyms": [
+        "Autoridade tradicional",
+        "Mais velho",
+        "kota"
       ],
       "antonyms": []
     },
@@ -23689,6 +25708,40 @@
       "antonyms": []
     },
     {
+      "word": "Tamos juntos",
+      "syllables": "ta-mos jun-tos",
+      "audio": "",
+      "partOfSpeech": [
+        "Expressão idiomática"
+      ],
+      "author": [
+        "Freddy Danilo"
+      ],
+      "meanings": [
+        "Expressão de camaradagem, apoio mútuo, sintonia ou despedida afetuosa ('conta comigo')."
+      ],
+      "englishMeanings": [
+        "Expression of camaraderie, mutual support, agreement, or a warm farewell ('we are in this together')."
+      ],
+      "description": "Uma das expressões de amizade e despedida mais usadas entre jovens e amigos em Angola.",
+      "examples": [
+        {
+          "angolan": "Obrigado pela força, mano, tamos juntos sempre!",
+          "portuguese": "Obrigado pelo apoio, amigo, estamos sempre unidos!",
+          "english": "Thanks for the support, bro, we are always in this together!"
+        }
+      ],
+      "isSensitive": false,
+      "synonyms": [
+        "Estamos juntos",
+        "kamba",
+        "Sussa"
+      ],
+      "antonyms": [
+        "Cada um por si"
+      ]
+    },
+    {
       "word": "Tamu",
       "syllables": "ta-mu",
       "audio": "tamu.mp3",
@@ -23921,6 +25974,37 @@
         "Mostrar",
         "Expor"
       ]
+    },
+    {
+      "word": "Tarraxinha",
+      "syllables": "tar-ra-xi-nha",
+      "audio": "",
+      "partOfSpeech": [
+        "Substantivo"
+      ],
+      "author": [
+        "Freddy Danilo"
+      ],
+      "meanings": [
+        "Estilo musical e dança derivada da kizomba, de ritmo lento e envolvente, marcada por movimentos suaves de anca e grande proximidade entre o par."
+      ],
+      "englishMeanings": [
+        "Music and dance style derived from kizomba, defined by a slow beat, subtle hip movements, and close partner connection."
+      ],
+      "description": "Nascida em Angola a partir da kizomba, a tarraxinha ganhou pistas de dança em toda a lusofonia e na Europa.",
+      "examples": [
+        {
+          "angolan": "A pista ficou cheia assim que o DJ colocou uma tarraxinha.",
+          "portuguese": "A pista ficou cheia assim que o DJ colocou uma música lenta derivada da kizomba.",
+          "english": "The dance floor filled up as soon as the DJ played a tarraxinha track."
+        }
+      ],
+      "isSensitive": false,
+      "synonyms": [
+        "kizomba",
+        "Semba"
+      ],
+      "antonyms": []
     },
     {
       "word": "Tarú",
@@ -25307,6 +27391,38 @@
       "antonyms": []
     },
     {
+      "word": "Txi",
+      "syllables": "txi",
+      "audio": "",
+      "partOfSpeech": [
+        "Interjeição"
+      ],
+      "author": [
+        "Freddy Danilo"
+      ],
+      "meanings": [
+        "Exclamação de espanto, admiração ou surpresa intensa perante algo impressionante ou inesperado."
+      ],
+      "englishMeanings": [
+        "Exclamation of awe, admiration, or intense surprise at something impressive or unexpected."
+      ],
+      "description": "Frequentemente alongada na fala ('txiii!') para dar ainda mais impacto à reação.",
+      "examples": [
+        {
+          "angolan": "Txi! Esse carro novo está mesmo bonito!",
+          "portuguese": "Uau! Este carro novo está mesmo bonito!",
+          "english": "Wow! That new car looks really sharp!"
+        }
+      ],
+      "isSensitive": false,
+      "synonyms": [
+        "Eish",
+        "Epá",
+        "Auá"
+      ],
+      "antonyms": []
+    },
+    {
       "word": "Txobolar",
       "syllables": "txo-bo-lar",
       "audio": "txobolar.mp3",
@@ -25414,6 +27530,38 @@
       "examples": [],
       "isSensitive": false,
       "synonyms": [],
+      "antonyms": []
+    },
+    {
+      "word": "Umbundu",
+      "syllables": "um-bun-du",
+      "audio": "",
+      "partOfSpeech": [
+        "Substantivo"
+      ],
+      "author": [
+        "Freddy Danilo"
+      ],
+      "meanings": [
+        "Língua nacional de Angola de origem banta, falada pelo povo Ovimbundu sobretudo no planalto central (Huambo, Bié e Benguela)."
+      ],
+      "englishMeanings": [
+        "Bantu national language of Angola spoken by the Ovimbundu people, mainly across the central highlands (Huambo, Bié, and Benguela)."
+      ],
+      "description": "É a língua nacional mais falada em Angola e influenciou profundamente o vocabulário do português angolano.",
+      "examples": [
+        {
+          "angolan": "Na casa dos meus tios no Huambo fala-se português e umbundu todos os dias.",
+          "portuguese": "Na casa dos meus tios no Huambo fala-se português e a língua nacional umbundu todos os dias.",
+          "english": "At my aunt and uncle's house in Huambo, Portuguese and Umbundu are spoken every day."
+        }
+      ],
+      "isSensitive": false,
+      "synonyms": [
+        "kimbundo",
+        "Kikongo",
+        "Chokwe"
+      ],
       "antonyms": []
     },
     {
@@ -26462,6 +28610,37 @@
       "antonyms": []
     },
     {
+      "word": "Xinguilamento",
+      "syllables": "xin-gui-la-men-to",
+      "audio": "",
+      "partOfSpeech": [
+        "Substantivo"
+      ],
+      "author": [
+        "Freddy Danilo"
+      ],
+      "meanings": [
+        "Transe ritualístico tradicional angolano em que uma pessoa entra em comunhão espiritual com antepassados para aconselhamento, harmonia ou cura."
+      ],
+      "englishMeanings": [
+        "Traditional Angolan ritual trance in which a person communes with ancestral spirits seeking guidance, harmony, or healing."
+      ],
+      "description": "Prática cultural ancestral profundamente associada aos Axiluanda (Ilha de Luanda) e à espiritualidade tradicional bantu.",
+      "examples": [
+        {
+          "angolan": "O xinguilamento faz parte das cerimónias tradicionais mais antigas da Ilha de Luanda.",
+          "portuguese": "Este transe ritualístico tradicional faz parte das cerimónias mais antigas da Ilha de Luanda.",
+          "english": "Xinguilamento is part of the oldest traditional ceremonies of Ilha de Luanda."
+        }
+      ],
+      "isSensitive": false,
+      "synonyms": [
+        "Transe tradicional",
+        "Cerimónia ancestral"
+      ],
+      "antonyms": []
+    },
+    {
       "word": "Xinguilar",
       "syllables": "xin-gui-lar",
       "audio": "xinguilar.mp3",
@@ -27144,7 +29323,8 @@
       "synonyms": [
         "Abusar",
         "Brincar",
-        "Gozar"
+        "Gozar",
+        "Estigar"
       ],
       "antonyms": [
         "Elogiar",
@@ -27183,6 +29363,71 @@
       "antonyms": []
     },
     {
+      "word": "Zunga",
+      "syllables": "zun-ga",
+      "audio": "",
+      "partOfSpeech": [
+        "Substantivo"
+      ],
+      "author": [
+        "Freddy Danilo"
+      ],
+      "meanings": [
+        "Comércio ambulante feito a pé pelas ruas, mercados e paragens, transportando mercadoria geralmente em bacias à cabeça."
+      ],
+      "englishMeanings": [
+        "Street peddling carried out on foot through neighborhoods, markets, and bus stops, usually with goods balanced in basins on the head."
+      ],
+      "description": "Do quimbundu kuzunga (circular, andar à volta); é uma das forças mais visíveis da economia informal angolana.",
+      "examples": [
+        {
+          "angolan": "Ela começou na zunga e hoje já tem a sua própria bancada no mercado.",
+          "portuguese": "Ela começou na venda ambulante e hoje já tem a sua própria bancada no mercado.",
+          "english": "She started out in street vending and today already has her own stall at the market."
+        }
+      ],
+      "isSensitive": false,
+      "synonyms": [
+        "Venda ambulante",
+        "Zungueira",
+        "zungueiro"
+      ],
+      "antonyms": []
+    },
+    {
+      "word": "Zungueira",
+      "syllables": "zun-guei-ra",
+      "audio": "",
+      "partOfSpeech": [
+        "Substantivo"
+      ],
+      "author": [
+        "Freddy Danilo"
+      ],
+      "meanings": [
+        "Mulher que trabalha na venda ambulante de rua em Angola, transportando produtos à cabeça enquanto percorre os bairros."
+      ],
+      "englishMeanings": [
+        "Angolan female street vendor who walks through neighborhoods selling goods carried in a basin on her head."
+      ],
+      "description": "Figura icónica do dia a dia urbano de Angola, símbolo de resiliência, trabalho árduo e sustento familiar.",
+      "examples": [
+        {
+          "angolan": "A zungueira passou logo cedo com jinguba e paracuca fresca.",
+          "portuguese": "A vendedora ambulante passou logo cedo com amendoim e amendoim caramelizado fresco.",
+          "english": "The street vendor passed by early in the morning with fresh peanuts and paracuca."
+        }
+      ],
+      "isSensitive": false,
+      "synonyms": [
+        "Vendedora ambulante",
+        "zungueiro",
+        "kitandeira",
+        "Zunga"
+      ],
+      "antonyms": []
+    },
+    {
       "word": "zungueiro",
       "syllables": "zun-guei-ro",
       "audio": "zungueiro.mp3",
@@ -27209,7 +29454,9 @@
       "isSensitive": false,
       "synonyms": [
         "Vendedor ambulante",
-        "Comerciante informal"
+        "Comerciante informal",
+        "Zungueira",
+        "Zunga"
       ],
       "antonyms": []
     }
