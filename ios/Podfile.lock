@@ -10,7 +10,7 @@ PODS:
   - EXJSONUtils (58.0.1)
   - EXManifests (58.0.1):
     - ExpoModulesCore
-  - Expo (58.1.0):
+  - Expo (58.1.5):
     - ExpoModulesCore
     - ExpoModulesJSI
     - hermes-engine
@@ -37,13 +37,13 @@ PODS:
     - ReactCommon/turbomodule/core
     - ReactNativeDependencies
     - Yoga
-  - expo-dev-client (58.0.22):
+  - expo-dev-client (58.0.23):
     - EXManifests
     - expo-dev-launcher
     - expo-dev-menu
     - expo-dev-menu-interface
     - EXUpdatesInterface
-  - expo-dev-launcher (58.1.0):
+  - expo-dev-launcher (58.1.1):
     - EXManifests
     - expo-dev-menu
     - expo-dev-menu-interface
@@ -137,7 +137,7 @@ PODS:
     - ExpoModulesCore
   - ExpoDomWebView (58.0.2):
     - ExpoModulesCore
-  - ExpoFileSystem (58.0.15):
+  - ExpoFileSystem (58.0.18):
     - ExpoModulesCore
   - ExpoFont (58.0.12):
     - ExpoModulesCore
@@ -147,13 +147,13 @@ PODS:
     - ExpoModulesCore
   - ExpoKeepAwake (58.0.4):
     - ExpoModulesCore
-  - ExpoLinking (58.0.17):
+  - ExpoLinking (58.0.18):
     - ExpoModulesCore
   - ExpoLocalization (58.0.5):
     - ExpoModulesCore
-  - ExpoLogBox (58.0.15):
+  - ExpoLogBox (58.0.16):
     - React-Core
-  - ExpoModulesCore (58.2.0):
+  - ExpoModulesCore (58.2.4):
     - ExpoModulesJSI
     - hermes-engine
     - RCTRequired
@@ -181,24 +181,24 @@ PODS:
   - ExpoModulesJSI (58.0.24):
     - React-Core
     - ReactCommon
-  - ExpoModulesWorklets (58.2.0):
+  - ExpoModulesWorklets (58.2.4):
     - ExpoModulesCore
     - ExpoModulesJSI
-  - ExpoModulesWorkletsAdapter (58.2.0):
+  - ExpoModulesWorkletsAdapter (58.2.4):
     - ExpoModulesCore
     - ExpoModulesJSI
     - ExpoModulesWorklets
     - RNWorklets
   - ExpoNetwork (58.0.6):
     - ExpoModulesCore
-  - ExpoNotifications (58.1.10):
+  - ExpoNotifications (58.1.12):
     - ExpoModulesCore
-  - ExpoRouter (58.0.33):
+  - ExpoRouter (58.0.35):
     - ExpoModulesCore
     - RNScreens
-  - ExpoSplashScreen (58.0.15):
+  - ExpoSplashScreen (58.0.16):
     - ExpoModulesCore
-  - ExpoStatusBar (58.0.5):
+  - ExpoStatusBar (58.0.6):
     - ExpoModulesCore
   - ExpoStoreReview (58.0.3):
     - ExpoModulesCore
@@ -207,7 +207,7 @@ PODS:
   - ExpoTrackingTransparency (58.1.0):
     - ExpoModulesCore
   - EXStructuredHeaders (58.0.1)
-  - EXUpdates (58.0.23):
+  - EXUpdates (58.0.25):
     - EASClient
     - EXManifests
     - ExpoModulesCore
@@ -240,18 +240,24 @@ PODS:
     - ExpoModulesCore
   - fast_float (8.0.0):
     - ReactNativeDependencies
+  - FBAudienceNetwork (6.22.1)
   - FBLazyVector (0.88.1):
     - React-Core-prebuilt
   - fmt (12.1.0):
     - ReactNativeDependencies
   - glog (0.3.5):
     - ReactNativeDependencies
-  - Google-Mobile-Ads-SDK (13.10.0):
+  - Google-Mobile-Ads-SDK (13.13.0):
     - GoogleUserMessagingPlatform (>= 1.1)
+  - GoogleMobileAdsMediationFacebook (6.22.1.0):
+    - FBAudienceNetwork (= 6.22.1)
+    - Google-Mobile-Ads-SDK (~> 13.3)
   - GoogleUserMessagingPlatform (3.1.0)
   - hermes-engine (260318099.0.5):
     - hermes-engine/Pre-built (= 260318099.0.5)
   - hermes-engine/Pre-built (260318099.0.5)
+  - MetaAudienceNetworkBridge (1.0.0):
+    - ExpoModulesCore
   - MMKVCore (2.4.0)
   - NitroMmkv (4.3.2):
     - hermes-engine
@@ -2198,8 +2204,8 @@ PODS:
     - ReactNativeDependencies
     - RNWorklets (>= 0.8.0)
     - Yoga
-  - RNGoogleMobileAds (17.4.0):
-    - Google-Mobile-Ads-SDK (= 13.10.0)
+  - RNGoogleMobileAds (17.6.1):
+    - Google-Mobile-Ads-SDK (= 13.13.0)
     - GoogleUserMessagingPlatform (= 3.1.0)
     - hermes-engine
     - RCTRequired
@@ -2522,7 +2528,7 @@ DEPENDENCIES:
   - ExpoFont (from `../node_modules/expo-font/ios/ExpoFont.podspec`)
   - ExpoGlassEffect (from `../node_modules/expo-glass-effect/ios`)
   - ExpoImage (from `../node_modules/expo-image/ios/ExpoImage.podspec`)
-  - ExpoKeepAwake (from `../node_modules/expo/node_modules/expo-keep-awake/ios`)
+  - ExpoKeepAwake (from `../node_modules/expo-keep-awake/ios`)
   - ExpoLinking (from `../node_modules/expo-linking/ios`)
   - ExpoLocalization (from `../node_modules/expo-localization/ios`)
   - "ExpoLogBox (from `../node_modules/@expo/log-box`)"
@@ -2545,7 +2551,9 @@ DEPENDENCIES:
   - FBLazyVector (from `build/rncore-facades/FBLazyVector`)
   - fmt (from `build/rndeps-facades/fmt`)
   - glog (from `build/rndeps-facades/glog`)
+  - GoogleMobileAdsMediationFacebook (~> 6.22)
   - hermes-engine (from `../node_modules/react-native/sdks/hermes-engine/hermes-engine.podspec`)
+  - MetaAudienceNetworkBridge (from `../modules/meta-audience-network-bridge/ios`)
   - NitroMmkv (from `../node_modules/react-native-mmkv`)
   - NitroModules (from `../node_modules/react-native-nitro-modules`)
   - RCT-Folly (from `build/rndeps-facades/RCT-Folly`)
@@ -2641,7 +2649,9 @@ DEPENDENCIES:
 
 SPEC REPOS:
   trunk:
+    - FBAudienceNetwork
     - Google-Mobile-Ads-SDK
+    - GoogleMobileAdsMediationFacebook
     - GoogleUserMessagingPlatform
     - MMKVCore
     - ReachabilitySwift
@@ -2688,7 +2698,7 @@ EXTERNAL SOURCES:
   ExpoImage:
     :podspec: "../node_modules/expo-image/ios/ExpoImage.podspec"
   ExpoKeepAwake:
-    :path: "../node_modules/expo/node_modules/expo-keep-awake/ios"
+    :path: "../node_modules/expo-keep-awake/ios"
   ExpoLinking:
     :path: "../node_modules/expo-linking/ios"
   ExpoLocalization:
@@ -2736,6 +2746,8 @@ EXTERNAL SOURCES:
   hermes-engine:
     :podspec: "../node_modules/react-native/sdks/hermes-engine/hermes-engine.podspec"
     :tag: hermes-v260318099.0.5
+  MetaAudienceNetworkBridge:
+    :path: "../modules/meta-audience-network-bridge/ios"
   NitroMmkv:
     :path: "../node_modules/react-native-mmkv"
   NitroModules:
@@ -2926,9 +2938,9 @@ SPEC CHECKSUMS:
   EXConstants: aeda76f4be923fc719522ae162dd0b8c6483f9cc
   EXJSONUtils: d59bf6b18639752631a81818559b2675a46f99e2
   EXManifests: b0b83ad894166f7e080b18814c5e73aed46e366e
-  Expo: 58f7b09c8b550a1417b8bdeeba7dcdd4056d5338
-  expo-dev-client: d4efe3277e9ba7753e85ba0e8da02782097f68d8
-  expo-dev-launcher: b2eaf685d66abfe2c9b703c6a045c9754975cdad
+  Expo: 2909677351b7b382c3cc9400720555abee052616
+  expo-dev-client: ce9f9837b54c4bd13554de27cf4ceb05ad5ede11
+  expo-dev-launcher: 769991be90f011a872864693b6571f500819c301
   expo-dev-menu: b86208e4963fbcd1be7360969e5398fc79db4f37
   expo-dev-menu-interface: a0ae020737b9f6de39689628181ffd572881cca9
   ExpoApplication: c83355b2f69f996b5d26b64fef39228e7f1e1208
@@ -2936,36 +2948,39 @@ SPEC CHECKSUMS:
   ExpoAudio: 04b22b00783fe443c15121138f827b808fdf8c71
   ExpoBlur: 66054b2033e8520e11c59e528bef3f2c9d78baf7
   ExpoDomWebView: b2a6d681b9d34c23b1f584321386ca8da1d36afb
-  ExpoFileSystem: 9ac4a5737d52190423b9408a80d30ae27a3026c8
+  ExpoFileSystem: feac76dac29caf748a085e5a2c2e461ceb9a5daa
   ExpoFont: daea737a2e3742f9a946f2884518e70dd37011f3
   ExpoGlassEffect: 08d1ca0dd20c907c4248522627461872e6bdc0a9
-  ExpoImage: 69b777ce0fc32071c656d0a949c17c616d0575bd
+  ExpoImage: c2026e9c0270d1c4783c0a06b01927b5c8821e5b
   ExpoKeepAwake: 3dc7cce59bdc13796f772ac54d3af1ca6b6954cd
-  ExpoLinking: 62836d27eef5815b20abaebfa7683b18a32bafd1
+  ExpoLinking: 10bc4c58ca74c1a356172e456b30821238c4849e
   ExpoLocalization: ed930f5d68e7b3c2073a04787358839e1a8e1680
-  ExpoLogBox: 9bfba7bb99c806b678703e6c62323f3c4785e706
-  ExpoModulesCore: 0c4323febe50bdbfe0dfb926906fcc52f5bc0867
+  ExpoLogBox: c7e2e4bca00b75284c188d39c6c3b951ea3430c0
+  ExpoModulesCore: 1f6e74c5ff35a867806fdd2537f71345b292ddef
   ExpoModulesJSI: bb7cee52e0461934e852c23383c36a5d11168c00
-  ExpoModulesWorklets: 09e4b95feaa83a1539a5d3b7b7d468562e1fafbd
-  ExpoModulesWorkletsAdapter: fc5c582c653bf4a4bb127071579aeea14383ed2b
+  ExpoModulesWorklets: b642e3cb4ceb059c0b86af5856445b25d0e289df
+  ExpoModulesWorkletsAdapter: bd8b8934d74749e0855a3d9dfe5d61128e0d6543
   ExpoNetwork: cfb7231304e44a4962719a17cc1fbc1f6bf31b56
-  ExpoNotifications: 4592dff05e4ac191784186917c0e6beee3eec43c
-  ExpoRouter: 5c647d3dcd79d921709d8e3334de3a01a40ca6a3
-  ExpoSplashScreen: 8faa4bb34aa5deee97b024ac1060167cf2b25305
-  ExpoStatusBar: 38eff05a54229c9a388cb56cef29117b8dc77eb1
+  ExpoNotifications: 893ced405549d508c8682ce6175c5d9eaee18e66
+  ExpoRouter: 5c4e6a5462dbeb0f6abe2e6e9760d10551611a5e
+  ExpoSplashScreen: e24fefe6038ee8e0211f70ece60a2e12a2e93dff
+  ExpoStatusBar: 2c483956629695fe37c84629ba590c7e5025a8b0
   ExpoStoreReview: 70299dc7a36228eb985a8bbd3f65307a8a519c31
   ExpoSystemUI: bfbae2409cccd81019ac00a8f57a8724f0534cfd
   ExpoTrackingTransparency: ae0c9d01d0bf79cbe00911990488bd7aec37f662
   EXStructuredHeaders: d38b81fb2ff838c15bf28135deb247e76293d2b9
-  EXUpdates: c83741ef6dba6f95c220e2e0a16ab11fbcdc8d7d
+  EXUpdates: d48b80818bc4c7a97ab2fb4f418efc27ba44c2cc
   EXUpdatesInterface: 1c6a522d0eb0485f4de3fa55d0316288763b3f10
   fast_float: 7c925d1cebf8328d4018d061f49377e9f887e3b4
+  FBAudienceNetwork: 983cf7f3fcb37c3cf22125fe7ed74adf61c5ecce
   FBLazyVector: 07cb4c5b92110c132f2bb73b908e87f35cbe0a19
   fmt: ba0886e864ebb21d14c98b2e12e164b8002f5b93
   glog: 3cf7cb46f743c4bc758ae3e6d9c15bd1b4cfd6d4
-  Google-Mobile-Ads-SDK: 8e764c4990ef82c2727fd32e0c4143817b443603
+  Google-Mobile-Ads-SDK: 868e0a62cf09e990ce7ac0a593072857a1ba83a3
+  GoogleMobileAdsMediationFacebook: a48700800d2c3a7fe4fb51d8dca14dc564b49c45
   GoogleUserMessagingPlatform: befe603da6501006420c206222acd449bba45a9c
   hermes-engine: 79484fc4e58f328d01b9339ef899ca633d3702ee
+  MetaAudienceNetworkBridge: b533f76d914b898860e8e2beb3c97d83864dedf4
   MMKVCore: 3d16ce9f7d411e135020915fde98a056859a1efa
   NitroMmkv: 9d26ccadb2dd41ac74f6ca921fe2c3d74c9c40e0
   NitroModules: 7bf29af7ff79c45abd39262df30a18b23dd5b04a
@@ -3052,7 +3067,7 @@ SPEC CHECKSUMS:
   RNFBAnalytics: 43ba7bf5d6d2aad60d4cbd34bb264834f491547b
   RNFBApp: 5cb761c89ac207e6ddab1f5387104d54f9352e1e
   RNGestureHandler: ddbdf3f293a498368803f8181ff157271ac05c48
-  RNGoogleMobileAds: 5181ebad29f3ff283253f3b80bf51f296a1ed7b5
+  RNGoogleMobileAds: bec105a611d379da6d10e6ff12de5653d6227a9b
   RNReanimated: 5c641cc430b7255eae87c8039204eb0f816ea1b8
   RNScreens: e4c2c2aa9576604868c0b250096c295a487e1d9e
   RNSVG: c3f9498aa208ae99a217dd3d698251677b224890
@@ -3060,6 +3075,6 @@ SPEC CHECKSUMS:
   SocketRocket: 37aec555668fb852ec12e3c0de59a86ca58f0871
   Yoga: d1c536142c5ff8ec8cd856ab2a7c227a1d875c8e
 
-PODFILE CHECKSUM: b13680f7e570d9a2a1198e297ed57e281a2814f4
+PODFILE CHECKSUM: 4d490f5d8a164407d7b01196d0c99b89006b3ac6
 
 COCOAPODS: 1.17.0
