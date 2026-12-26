@@ -8,6 +8,7 @@ import {
 } from "@react-native-firebase/analytics";
 
 import type { AnalyticsEventMap, AnalyticsEventName } from "./events";
+import { CrashlyticsService } from "../crashlytics";
 
 /** GA4 rejects parameter names longer than this. */
 const MAX_PARAM_NAME_LENGTH = 40;
@@ -150,6 +151,8 @@ function setProperties(properties: Record<string, string | null>): void {
  */
 function recordError(context: string, error: unknown, fatal = false): void {
   const description = error instanceof Error ? error.message : String(error);
+
+  CrashlyticsService.recordNonFatal(error, context);
 
   log("app_exception", {
     description: description || "unknown error",

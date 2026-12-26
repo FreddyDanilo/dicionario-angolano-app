@@ -130,6 +130,7 @@
       "./plugins/android-gradle-properties.js",
       "./plugins/with-admob-meta-mediation.js",
       "@react-native-firebase/app",
+      "@react-native-firebase/crashlytics",
       "expo-router",
       [
         "react-native-google-mobile-ads",

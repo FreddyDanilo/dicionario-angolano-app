@@ -1,6 +1,8 @@
 import { Component, type ErrorInfo, type ReactNode } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
+import { CrashlyticsService } from "@/services/crashlytics";
+
 interface ErrorBoundaryProps {
   /** Subtree protected by this boundary. */
   children: ReactNode;
@@ -36,6 +38,9 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
     if (__DEV__) {
       console.error("[ErrorBoundary]", error, errorInfo.componentStack);
     }
+    CrashlyticsService.recordNonFatal(error, "ErrorBoundary", {
+      componentStack: (errorInfo.componentStack ?? "unknown").slice(0, 500),
+    });
   }
 
   private handleReset = (): void => {

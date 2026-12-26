@@ -1,6 +1,7 @@
 import * as SplashScreen from "expo-splash-screen";
 
 import { AnalyticsService } from "@/services/analytics";
+import { CrashlyticsService } from "@/services/crashlytics";
 import { clearAppCache } from "@/services/cache-cleanup";
 import {
   handleInitialNotification,
@@ -61,6 +62,7 @@ export const initializeLocalServices = async (options?: {
   skipNotifications?: boolean;
 }): Promise<void> => {
   try {
+    void CrashlyticsService.init();
     clearAppCache();
     await updateUserStreak();
     await hideSplashScreen();
