@@ -9,8 +9,8 @@ import appConfig from "../app.json";
  * also detects unannounced edits, but the date is what the user reads.
  */
 export const CURRENT_LEGAL_VERSIONS = {
-  termsDate: "2026-11-13",
-  privacyDate: "2026-11-13",
+  termsDate: "2026-12-26",
+  privacyDate: "2026-12-26",
 } as const;
 
 /**

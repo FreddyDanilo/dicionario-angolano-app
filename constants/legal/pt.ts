@@ -1,7 +1,10 @@
+import { OPERATOR_INFO } from "../company-info";
 import type { LegalDocumentContent } from "./types";
 
-/** Official website, repeated in the documents so the module stays import-free. */
+/** Official website, repeated in the documents so the module stays self-contained. */
 const WEBSITE = "https://dicionarioangolano.com/";
+const CONTACT_EMAIL = OPERATOR_INFO.supportEmail;
+const ANPC_SAL_URL = OPERATOR_INFO.anpcSalUrl;
 
 /**
  * Portuguese version of the Terms of Use.
@@ -30,7 +33,7 @@ export const TERMS_PT: LegalDocumentContent = {
     { type: "heading", text: "1. Identificação e contacto" },
     {
       type: "paragraph",
-      text: "A Aplicação é desenvolvida e operada por Freddy Danilo Campos João, desenvolvedor independente, com residência em Angola (o «Desenvolvedor»). Contacto de suporte e de privacidade: support@freddydanilo.com.",
+      text: `A Aplicação é desenvolvida e operada pelo operador registado na União Europeia (Roménia) identificado no final deste documento (o «Desenvolvedor» ou «Operador»). Contacto oficial de suporte e privacidade: ${CONTACT_EMAIL}.`,
     },
     { type: "link", text: "Website oficial", url: WEBSITE },
     { type: "heading", text: "2. Aceitação, âmbito e capacidade" },
@@ -92,7 +95,7 @@ export const TERMS_PT: LegalDocumentContent = {
     { type: "heading", text: "8. Anúncios e consentimento" },
     {
       type: "paragraph",
-      text: "A Aplicação é suportada por publicidade fornecida pelo Google AdMob. Os anúncios podem ser personalizados ou não personalizados, conforme a escolha do utilizador no ecrã de consentimento. O utilizador pode rever ou alterar essa escolha em qualquer momento através de «Privacidade e dados», no menu da Aplicação.",
+      text: "A Aplicação é suportada por publicidade fornecida pelo Google AdMob e respetivos parceiros de mediação publicitária (incluindo a Meta Audience Network). Os anúncios podem ser personalizados ou não personalizados, conforme a escolha do utilizador no ecrã de consentimento. O utilizador pode rever ou alterar essa escolha em qualquer momento através de «Privacidade e dados», no menu da Aplicação.",
     },
     {
       type: "paragraph",
@@ -140,16 +143,16 @@ export const TERMS_PT: LegalDocumentContent = {
     { type: "heading", text: "16. Lei aplicável, foro e resolução de litígios" },
     {
       type: "paragraph",
-      text: "Estes Termos regem-se pela lei angolana. Os litígios serão resolvidos nos tribunais competentes de Luanda, sem prejuízo dos direitos imperativos do consumidor no país de residência. Antes de qualquer via judicial, o utilizador deve contactar o Desenvolvedor para tentar uma resolução amigável.",
+      text: `Estes Termos regem-se pela lei da Roménia (sede do Operador na União Europeia), sem prejuízo das normas imperativas de proteção do consumidor aplicáveis no país de residência do utilizador, designadamente em Angola e no Espaço Económico Europeu. Antes de qualquer via judicial, o utilizador deve contactar o Operador em ${CONTACT_EMAIL} para tentar uma resolução amigável.`,
     },
     {
       type: "paragraph",
-      text: "Os consumidores residentes na União Europeia podem recorrer às entidades de resolução alternativa de litígios competentes e à plataforma europeia de resolução de litígios em linha.",
+      text: "Os consumidores residentes na União Europeia podem igualmente recorrer à Resolução Alternativa de Litígios (SAL) da Autoridade Nacional de Proteção do Consumidor da Roménia (ANPC) ou às entidades de resolução alternativa de litígios do seu país de residência.",
     },
     {
       type: "link",
-      text: "Plataforma europeia de resolução de litígios em linha",
-      url: "https://ec.europa.eu/consumers/odr",
+      text: "ANPC — Resolução Alternativa de Litígios (SAL)",
+      url: ANPC_SAL_URL,
     },
     { type: "heading", text: "17. Disposições gerais" },
     {
@@ -164,12 +167,12 @@ export const TERMS_PT: LegalDocumentContent = {
     { type: "heading", text: "19. Contacto e suporte" },
     {
       type: "paragraph",
-      text: "O suporte da Aplicação é prestado pelo Desenvolvedor. Para questões sobre estes Termos, escreva para support@freddydanilo.com.",
+      text: `O suporte da Aplicação é prestado pelo Operador. Para questões sobre estes Termos, escreva para ${CONTACT_EMAIL}.`,
     },
     { type: "heading", text: "20. Versão e histórico" },
     {
       type: "paragraph",
-      text: "Versão atual: 13 de novembro de 2026. As versões anteriores estão disponíveis no website ou mediante pedido, e o histórico de alterações é mantido pelo Desenvolvedor.",
+      text: "Versão atual: 26 de dezembro de 2026. As versões anteriores estão disponíveis no website ou mediante pedido, e o histórico de alterações é mantido pelo Operador.",
     },
   ],
 };
@@ -191,7 +194,7 @@ export const PRIVACY_PT: LegalDocumentContent = {
     { type: "heading", text: "1. Responsável pelo tratamento e contacto" },
     {
       type: "paragraph",
-      text: "O responsável pelo tratamento é Freddy Danilo Campos João, desenvolvedor independente, com residência em Angola. Contacto para questões de privacidade e exercício de direitos: support@freddydanilo.com.",
+      text: `O responsável pelo tratamento é o operador registado na União Europeia (Roménia) identificado no final desta Política. Contacto oficial para questões de privacidade e exercício de direitos: ${CONTACT_EMAIL}.`,
     },
     { type: "heading", text: "2. Âmbito e definições" },
     {
@@ -205,8 +208,8 @@ export const PRIVACY_PT: LegalDocumentContent = {
         "Favoritos, histórico de palavras e idioma - finalidade: funcionamento da Aplicação; base legal: execução do serviço; guardados apenas no dispositivo.",
         "Aceitação dos documentos legais (datas, versão da app e momento) - finalidade: cumprimento legal e prova de consentimento; base legal: obrigação legal e interesse legítimo; guardado apenas no dispositivo.",
         "Eventos de utilização (abertura da app, ecrãs, palavras consultadas, termos de pesquisa, favoritos, partilhas, idioma) - finalidade: análise de uso e melhoria do conteúdo; base legal: consentimento; destinatário: Google Firebase Analytics.",
-        "Identificadores (ID de publicidade/IDFA, ID de instalação) e dados técnicos (modelo, sistema, idioma) - finalidade: publicidade e analytics; base legal: consentimento; destinatários: Google AdMob e Firebase.",
-        "Dados de anúncios (impressões, cliques, receita) - finalidade: entrega e medição de publicidade; base legal: consentimento; destinatário: Google e parceiros de mediação.",
+        "Identificadores (ID de publicidade/IDFA, ID de instalação) e dados técnicos (modelo, sistema, idioma) - finalidade: publicidade e analytics; base legal: consentimento; destinatários: Google AdMob, Meta Audience Network e Firebase.",
+        "Dados de anúncios (impressões, cliques, receita) - finalidade: entrega e medição de publicidade; base legal: consentimento; destinatário: Google e parceiros de mediação (incluindo Meta Audience Network).",
         "Dados técnicos de atualização (versão, plataforma, IP, ID de instalação) - finalidade: entrega de atualizações over-the-air; base legal: execução do serviço; destinatário: Expo (EAS).",
         "Erros capturados pela Aplicação (mensagem e contexto) - finalidade: estabilidade e correção de defeitos; base legal: interesse legítimo; destinatário: Firebase Analytics.",
       ],
@@ -232,7 +235,7 @@ export const PRIVACY_PT: LegalDocumentContent = {
     { type: "heading", text: "6. Publicidade e personalização" },
     {
       type: "paragraph",
-      text: "A Aplicação mostra anúncios do Google AdMob. Antes de qualquer pedido de anúncio, é apresentado o formulário de consentimento do Google (UMP). No iOS, pode também ser pedida autorização para rastreio (App Tracking Transparency) para que os anúncios possam ser personalizados.",
+      text: "A Aplicação mostra anúncios através do Google AdMob e dos seus parceiros de mediação publicitária, incluindo a Meta Audience Network (Meta Platforms, Inc. / Meta Platforms Ireland Limited). Antes de qualquer pedido de anúncio, é apresentado o formulário de consentimento do Google (UMP). No iOS, pode também ser pedida autorização para rastreio (App Tracking Transparency — ATT), cujo estado é transmitido à Meta Audience Network para que os anúncios possam ser personalizados apenas quando autorizados.",
     },
     {
       type: "list",
@@ -256,7 +259,7 @@ export const PRIVACY_PT: LegalDocumentContent = {
     { type: "heading", text: "8. Atualizações e verificações técnicas" },
     {
       type: "paragraph",
-      text: "A Aplicação usa o Expo Updates para receber atualizações over-the-air. Nesse âmbito, são enviados para servidores da Expo (EAS) dados técnicos como versão da aplicação, plataforma, identificador de instalação e endereço IP, necessários para entregar a atualização correta. A obtenção e as atualizações através das lojas são também sujeitas às políticas da Apple e da Google, que podem recolher dados técnicos próprios.",
+      text: "A Aplicação usa o Expo Updates para receber atualizações over-the-air, enviando para servidores da Expo (EAS) dados técnicos como versão da aplicação, plataforma, identificador de instalação e endereço IP. Para verificar a conectividade real antes de pedir anúncios, a Aplicação pode ainda efetuar pedidos técnicos (HTTP HEAD) a domínios de diagnóstico da Google, Cloudflare e Apple, expondo o endereço IP a esses prestadores. A obtenção e as atualizações através das lojas são também sujeitas às políticas da Apple e da Google.",
     },
     { type: "heading", text: "9. Partilha e subprocessadores" },
     {
@@ -266,15 +269,27 @@ export const PRIVACY_PT: LegalDocumentContent = {
     {
       type: "list",
       items: [
-        "Google (AdMob, Firebase Analytics), para publicidade e estatísticas de utilização.",
+        "Google (AdMob, Firebase Analytics), para publicidade, verificação de conectividade e estatísticas de utilização.",
+        "Meta Platforms (Meta Audience Network), enquanto parceiro de mediação publicitária via Google AdMob.",
+        "Cloudflare, para pedidos técnicos de verificação de conectividade (apenas endereço IP).",
         "Expo (EAS Update), para entrega de atualizações over-the-air.",
-        "Apple e Google, enquanto lojas de aplicações, para distribuição, atualizações e relatórios agregados.",
+        "Apple e Google, enquanto lojas de aplicações, verificação de conectividade, distribuição, atualizações e relatórios agregados.",
       ],
     },
     {
       type: "link",
       text: "Política de Privacidade do Google",
       url: "https://policies.google.com/privacy",
+    },
+    {
+      type: "link",
+      text: "Política de Privacidade da Meta (Audience Network)",
+      url: "https://www.facebook.com/privacy/policy/",
+    },
+    {
+      type: "link",
+      text: "Política de Privacidade da Cloudflare",
+      url: "https://www.cloudflare.com/privacypolicy/",
     },
     {
       type: "link",
@@ -309,11 +324,16 @@ export const PRIVACY_PT: LegalDocumentContent = {
     {
       type: "list",
       items: [
-        "Para exercer direitos, escreva para support@freddydanilo.com; respondemos no prazo de 30 dias.",
+        `Para exercer direitos, escreva para ${CONTACT_EMAIL}; respondemos no prazo de 30 dias.`,
         "Para revogar o consentimento de anúncios, use «Privacidade e dados» na Aplicação.",
         "Para apagar os dados locais, elimine os itens no histórico/favoritos ou desinstale a Aplicação.",
-        "Pode apresentar reclamação à Agência de Proteção de Dados de Angola (APD) ou à autoridade de controlo do seu país.",
+        "Pode apresentar reclamação à Autoridade Nacional de Supervisão do Tratamento de Dados Pessoais da Roménia (ANSPDCP — dataprotection.ro), à Agência de Proteção de Dados de Angola (APD — apd.ao) ou à autoridade de controlo do seu país.",
       ],
+    },
+    {
+      type: "link",
+      text: "ANSPDCP — Autoridade de Proteção de Dados da Roménia",
+      url: "https://www.dataprotection.ro/",
     },
     {
       type: "link",
@@ -338,11 +358,11 @@ export const PRIVACY_PT: LegalDocumentContent = {
     { type: "heading", text: "17. Alterações, versão e contacto" },
     {
       type: "paragraph",
-      text: "Esta Política pode ser atualizada. Quando a alteração for material, o utilizador será informado na Aplicação e será pedida nova aceitação no arranque seguinte. A data da última atualização é apresentada no início do documento.",
+      text: "Esta Política pode ser atualizada para refletir alterações na Aplicação, nos prestadores utilizados ou na lei aplicável. Alterações materiais serão comunicadas na Aplicação e, sempre que exigido por lei, voltaremos a solicitar o seu consentimento. A data da última atualização é apresentada no início do documento.",
     },
     {
       type: "paragraph",
-      text: "Versão atual: 13 de novembro de 2026. Para questões sobre esta Política, escreva para support@freddydanilo.com.",
+      text: `Versão atual: 26 de dezembro de 2026. Para questões sobre esta Política, escreva para ${CONTACT_EMAIL}.`,
     },
   ],
 };

@@ -1,5 +1,6 @@
 import { Linking, StyleSheet, Text, View } from "react-native";
 
+import { OperatorLegalCard } from "@/components/features/legal/operator-legal-card";
 import { FONT_FAMILY } from "@/fonts";
 import { tailwindColors } from "@/constants/tailwind-colors";
 import { SpringPressable } from "@/components/ui/spring-pressable";
@@ -8,6 +9,8 @@ import type { LegalBlock } from "@/constants/legal/types";
 interface LegalDocumentProps {
   /** Blocks rendered in order. */
   blocks: LegalBlock[];
+  /** Whether to display the operator identification card below the document. */
+  showOperatorCard?: boolean;
 }
 
 /**
@@ -19,9 +22,13 @@ interface LegalDocumentProps {
  *
  * @param props Component props.
  * @param props.blocks Blocks rendered in order.
+ * @param props.showOperatorCard Whether to render the operator legal card.
  * @returns The rendered document blocks.
  */
-export function LegalDocument({ blocks }: LegalDocumentProps) {
+export function LegalDocument({
+  blocks,
+  showOperatorCard = true,
+}: LegalDocumentProps) {
   return (
     <View style={styles.container}>
       {blocks.map((block, index) => {
@@ -79,6 +86,7 @@ export function LegalDocument({ blocks }: LegalDocumentProps) {
             return null;
         }
       })}
+      {showOperatorCard ? <OperatorLegalCard /> : null}
     </View>
   );
 }

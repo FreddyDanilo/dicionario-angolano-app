@@ -1,7 +1,10 @@
+import { OPERATOR_INFO } from "../company-info";
 import type { LegalDocumentContent } from "./types";
 
-/** Official website, repeated in the documents so the module stays import-free. */
+/** Official website, repeated in the documents so the module stays self-contained. */
 const WEBSITE = "https://dicionarioangolano.com/";
+const CONTACT_EMAIL = OPERATOR_INFO.supportEmail;
+const ANPC_SAL_URL = OPERATOR_INFO.anpcSalUrl;
 
 /**
  * English version of the Terms of Use.
@@ -30,7 +33,7 @@ export const TERMS_EN: LegalDocumentContent = {
     { type: "heading", text: "1. Identification and contact" },
     {
       type: "paragraph",
-      text: "The App is developed and operated by Freddy Danilo Campos João, an independent developer residing in Angola (the \"Developer\"). Support and privacy contact: support@freddydanilo.com.",
+      text: `The App is developed and operated by the European Union (Romania) registered operator identified at the bottom of this document (the "Developer" or "Operator"). Official support and privacy contact: ${CONTACT_EMAIL}.`,
     },
     { type: "link", text: "Official website", url: WEBSITE },
     { type: "heading", text: "2. Acceptance, scope and capacity" },
@@ -92,7 +95,7 @@ export const TERMS_EN: LegalDocumentContent = {
     { type: "heading", text: "8. Ads and consent" },
     {
       type: "paragraph",
-      text: "The App is supported by advertising provided by Google AdMob. Ads may be personalised or non-personalised, depending on your choice in the consent screen. You can review or change that choice at any time through \"Privacy and data\" in the App menu.",
+      text: "The App is supported by advertising provided by Google AdMob and its mediation partners (including Meta Audience Network). Ads may be personalised or non-personalised, depending on your choice in the consent screen. You can review or change that choice at any time through \"Privacy and data\" in the App menu.",
     },
     {
       type: "paragraph",
@@ -140,16 +143,16 @@ export const TERMS_EN: LegalDocumentContent = {
     { type: "heading", text: "16. Governing law, jurisdiction and disputes" },
     {
       type: "paragraph",
-      text: "These Terms are governed by Angolan law. Disputes will be resolved by the competent courts of Luanda, without prejudice to mandatory consumer rights in your country of residence. Before any court action, please contact the Developer to try to resolve the matter amicably.",
+      text: `These Terms are governed by the laws of Romania (where the Operator is established in the European Union), without prejudice to mandatory consumer protection laws in your country of residence, including Angola and the European Economic Area. Before any court action, please contact the Operator at ${CONTACT_EMAIL} to try to resolve the matter amicably.`,
     },
     {
       type: "paragraph",
-      text: "Consumers residing in the European Union may use the competent alternative dispute resolution bodies and the European online dispute resolution platform.",
+      text: "Consumers residing in the European Union may also use the Alternative Dispute Resolution (SAL) procedure of Romania's National Authority for Consumer Protection (ANPC) or the alternative dispute resolution bodies in their country of residence.",
     },
     {
       type: "link",
-      text: "European online dispute resolution platform",
-      url: "https://ec.europa.eu/consumers/odr",
+      text: "ANPC — Alternative Dispute Resolution (SAL)",
+      url: ANPC_SAL_URL,
     },
     { type: "heading", text: "17. General provisions" },
     {
@@ -164,12 +167,12 @@ export const TERMS_EN: LegalDocumentContent = {
     { type: "heading", text: "19. Contact and support" },
     {
       type: "paragraph",
-      text: "Support for the App is provided by the Developer. For questions about these Terms, write to support@freddydanilo.com.",
+      text: `Support for the App is provided by the Operator. For questions about these Terms, write to ${CONTACT_EMAIL}.`,
     },
     { type: "heading", text: "20. Version and history" },
     {
       type: "paragraph",
-      text: "Current version: 13 November 2026. Previous versions are available on the website or on request, and the change history is kept by the Developer.",
+      text: "Current version: 26 December 2026. Previous versions are available on the website or on request, and the change history is kept by the Operator.",
     },
   ],
 };
@@ -191,7 +194,7 @@ export const PRIVACY_EN: LegalDocumentContent = {
     { type: "heading", text: "1. Data controller and contact" },
     {
       type: "paragraph",
-      text: "The controller is Freddy Danilo Campos João, an independent developer residing in Angola. Privacy contact and rights requests: support@freddydanilo.com.",
+      text: `The data controller is the European Union (Romania) registered operator identified at the bottom of this Policy. Official privacy contact and rights requests: ${CONTACT_EMAIL}.`,
     },
     { type: "heading", text: "2. Scope and definitions" },
     {
@@ -205,8 +208,8 @@ export const PRIVACY_EN: LegalDocumentContent = {
         "Favourites, word history and language - purpose: running the App; legal basis: performance of the service; stored only on the device.",
         "Legal acceptance record (document dates, app version and time) - purpose: legal compliance and proof of consent; legal basis: legal obligation and legitimate interest; stored only on the device.",
         "Usage events (app open, screens, words viewed, search terms, favourites, shares, language) - purpose: usage analysis and content improvement; legal basis: consent; recipient: Google Firebase Analytics.",
-        "Identifiers (advertising ID/IDFA, installation ID) and technical data (model, OS, language) - purpose: advertising and analytics; legal basis: consent; recipients: Google AdMob and Firebase.",
-        "Ad data (impressions, clicks, revenue) - purpose: ad delivery and measurement; legal basis: consent; recipient: Google and mediation partners.",
+        "Identifiers (advertising ID/IDFA, installation ID) and technical data (model, OS, language) - purpose: advertising and analytics; legal basis: consent; recipients: Google AdMob, Meta Audience Network and Firebase.",
+        "Ad data (impressions, clicks, revenue) - purpose: ad delivery and measurement; legal basis: consent; recipient: Google and mediation partners (including Meta Audience Network).",
         "Update technical data (version, platform, IP, installation ID) - purpose: over-the-air updates; legal basis: performance of the service; recipient: Expo (EAS).",
         "Errors captured by the App (message and context) - purpose: stability and defect fixing; legal basis: legitimate interest; recipient: Firebase Analytics.",
       ],
@@ -232,7 +235,7 @@ export const PRIVACY_EN: LegalDocumentContent = {
     { type: "heading", text: "6. Ads and personalisation" },
     {
       type: "paragraph",
-      text: "The App shows ads from Google AdMob. Before any ad request, Google's consent form (UMP) is presented. On iOS, you may also be asked for tracking permission (App Tracking Transparency) so ads can be personalised.",
+      text: "The App shows ads via Google AdMob and its mediation partners, including Meta Audience Network (Meta Platforms, Inc. / Meta Platforms Ireland Limited). Before any ad request, Google's consent form (UMP) is presented. On iOS, you may also be asked for tracking permission (App Tracking Transparency — ATT), whose status is passed to Meta Audience Network so ads are personalised only when authorised.",
     },
     {
       type: "list",
@@ -256,7 +259,7 @@ export const PRIVACY_EN: LegalDocumentContent = {
     { type: "heading", text: "8. Updates and technical checks" },
     {
       type: "paragraph",
-      text: "The App uses Expo Updates to receive over-the-air updates. In that context, technical data such as app version, platform, installation identifier and IP address are sent to Expo (EAS) servers, as needed to deliver the correct update. Obtaining and updating the App through the stores is also subject to Apple's and Google's policies, which may collect their own technical data.",
+      text: "The App uses Expo Updates to receive over-the-air updates, sending technical data such as app version, platform, installation identifier and IP address to Expo (EAS) servers. To verify real internet connectivity before requesting ads, the App may also perform technical HTTP HEAD probes against diagnostic endpoints operated by Google, Cloudflare and Apple, exposing your IP address to those providers. Obtaining and updating the App through the stores is also subject to Apple's and Google's policies.",
     },
     { type: "heading", text: "9. Sharing and subprocessors" },
     {
@@ -266,15 +269,27 @@ export const PRIVACY_EN: LegalDocumentContent = {
     {
       type: "list",
       items: [
-        "Google (AdMob, Firebase Analytics), for advertising and usage statistics.",
+        "Google (AdMob, Firebase Analytics), for advertising, connectivity checks and usage statistics.",
+        "Meta Platforms (Meta Audience Network), as an advertising mediation partner via Google AdMob.",
+        "Cloudflare, for technical connectivity check probes (IP address only).",
         "Expo (EAS Update), for over-the-air update delivery.",
-        "Apple and Google, as app stores, for distribution, updates and aggregated reports.",
+        "Apple and Google, as app stores, connectivity checks, distribution, updates and aggregated reports.",
       ],
     },
     {
       type: "link",
       text: "Google Privacy Policy",
       url: "https://policies.google.com/privacy",
+    },
+    {
+      type: "link",
+      text: "Meta Privacy Policy (Audience Network)",
+      url: "https://www.facebook.com/privacy/policy/",
+    },
+    {
+      type: "link",
+      text: "Cloudflare Privacy Policy",
+      url: "https://www.cloudflare.com/privacypolicy/",
     },
     {
       type: "link",
@@ -309,11 +324,16 @@ export const PRIVACY_EN: LegalDocumentContent = {
     {
       type: "list",
       items: [
-        "To exercise your rights, write to support@freddydanilo.com; we reply within 30 days.",
+        `To exercise your rights, write to ${CONTACT_EMAIL}; we reply within 30 days.`,
         "To withdraw ad consent, use \"Privacy and data\" in the App.",
         "To delete local data, remove items from history/favourites or uninstall the App.",
-        "You may lodge a complaint with Angola's Data Protection Agency (APD) or your local supervisory authority.",
+        "You may lodge a complaint with Romania's National Supervisory Authority for Personal Data Processing (ANSPDCP — dataprotection.ro), Angola's Data Protection Agency (APD — apd.ao), or your local supervisory authority.",
       ],
+    },
+    {
+      type: "link",
+      text: "ANSPDCP — Romanian Data Protection Authority",
+      url: "https://www.dataprotection.ro/",
     },
     {
       type: "link",
@@ -338,11 +358,11 @@ export const PRIVACY_EN: LegalDocumentContent = {
     { type: "heading", text: "17. Changes, version and contact" },
     {
       type: "paragraph",
-      text: "This Policy may be updated. When a change is material, you will be informed in the App and asked to accept the new version on the next launch. The last update date is shown at the top of the document.",
+      text: "This Policy may be updated to reflect changes in the App, our service providers or applicable law. Material changes will be communicated in the App and, whenever required by law, we will ask for your consent again. The last update date is shown at the top of the document.",
     },
     {
       type: "paragraph",
-      text: "Current version: 13 November 2026. For questions about this Policy, write to support@freddydanilo.com.",
+      text: `Current version: 26 December 2026. For questions about this Policy, write to ${CONTACT_EMAIL}.`,
     },
   ],
 };
