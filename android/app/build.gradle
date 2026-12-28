@@ -92,8 +92,8 @@ android {
         applicationId 'com.freddudo.dicionariodeportuguesangola'
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 116
-        versionName "11.2.6"
+        versionCode 117
+        versionName "11.2.7"
 
         buildConfigField "String", "REACT_NATIVE_RELEASE_LEVEL", "\"${findProperty('reactNativeReleaseLevel') ?: 'stable'}\""
     }
