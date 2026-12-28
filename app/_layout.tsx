@@ -3,6 +3,7 @@ import "react-native-gesture-handler";
 import { ErrorBoundary } from "@/components/error-boundary";
 import { CustomHeader } from "@/components/layout/custom-header";
 import { CustomSplashScreen } from "@/components/layout/splash-screen";
+import { AttPrePromptGate } from "@/components/features/legal/att-preprompt-modal";
 import { LegalConsentGate } from "@/components/features/legal/legal-consent-modal";
 import { AdsProvider } from "@/context/ads-context";
 import { AppProvider } from "@/context/app-context";
@@ -122,6 +123,7 @@ export default function Layout() {
                     </ScreenBlurProvider>
 
                     <LegalConsentGate />
+                    <AttPrePromptGate />
 
                     {!isSplashAnimationFinished && (
                       <CustomSplashScreen onFinish={handleSplashFinish} />

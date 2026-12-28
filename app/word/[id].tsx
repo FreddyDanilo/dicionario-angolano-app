@@ -10,6 +10,7 @@ import { WordTabBar } from "@/components/features/word/tab-bar";
 import { WordTabContent } from "@/components/features/word/tab-content";
 import { SpringPressable } from "@/components/ui/spring-pressable";
 import { AdaptiveBannerAd } from "@/components/ui/adaptive-banner-ad";
+import { NativeWordAdCard } from "@/components/ui/native-word-ad-card";
 import { tailwindColors } from "@/constants/tailwind-colors";
 import { useLanguage } from "@/context/language-context";
 import type { AppScreenOptions } from "@/types/navigation";
@@ -114,10 +115,21 @@ export default function Word() {
       >
         <View style={styles.contentArea}>
           <WordTabContent activeTab={activeTab} word={word} />
+          <View style={styles.footerAd}>
+            <NativeWordAdCard
+              screen="word_detail"
+              word={word.word}
+              category={word.partOfSpeech?.[0]}
+            />
+          </View>
         </View>
         <View style={{ height: 20 + insets.bottom }} />
       </ScrollView>
-      <AdaptiveBannerAd screen="word_detail" />
+      <AdaptiveBannerAd
+        screen="word_detail"
+        word={word.word}
+        category={word.partOfSpeech?.[0]}
+      />
     </View>
   );
 }
@@ -176,5 +188,8 @@ const styles = StyleSheet.create({
   },
   contentArea: {
     paddingHorizontal: 20,
+  },
+  footerAd: {
+    marginTop: 28,
   },
 });

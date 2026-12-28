@@ -5,6 +5,7 @@ import { useAppSetup } from "./use-app-setup";
 const mockCheckConsent = jest.fn();
 const mockInitializeAdsSdk = jest.fn();
 const mockInitializeLocalServices = jest.fn();
+const mockInitializeNotifications = jest.fn();
 const mockLogAppOpenEvent = jest.fn();
 
 jest.mock("@/helpers/consent", () => ({
@@ -39,7 +40,7 @@ jest.mock("@/services/app-update", () => ({
 
 jest.mock("@/services/app-initialization", () => ({
   initializeLocalServices: () => mockInitializeLocalServices(),
-  initializeNotifications: jest.fn(() => Promise.resolve()),
+  initializeNotifications: () => mockInitializeNotifications(),
   logAppOpenEvent: () => mockLogAppOpenEvent(),
 }));
 
@@ -58,6 +59,7 @@ describe("useAppSetup", () => {
     jest.clearAllMocks();
     jest.useFakeTimers();
     mockInitializeLocalServices.mockResolvedValue(undefined);
+    mockInitializeNotifications.mockResolvedValue(undefined);
     mockLogAppOpenEvent.mockResolvedValue(undefined);
     mockCheckConsent.mockResolvedValue(allowedConsent);
     mockInitializeAdsSdk.mockResolvedValue(true);
@@ -120,5 +122,31 @@ describe("useAppSetup", () => {
       );
     });
     expect(mockLogAppOpenEvent).not.toHaveBeenCalled();
+  });
+
+  it("initializes notifications strictly after consent and ads SDK (UMP/ATT)", async () => {
+    const order: string[] = [];
+    mockCheckConsent.mockImplementation(() => {
+      order.push("consent");
+      return Promise.resolve(allowedConsent);
+    });
+    mockInitializeAdsSdk.mockImplementation(() => {
+      order.push("ads_sdk");
+      return Promise.resolve(true);
+    });
+    mockInitializeNotifications.mockImplementation(() => {
+      order.push("notifications");
+      return Promise.resolve();
+    });
+
+    await renderHook(() => useAppSetup(true, null, setIsAdSdkReady, setConsent));
+
+    jest.advanceTimersByTime(0);
+
+    await waitFor(() => {
+      expect(mockInitializeNotifications).toHaveBeenCalledTimes(1);
+    });
+
+    expect(order).toEqual(["consent", "ads_sdk", "notifications"]);
   });
 });

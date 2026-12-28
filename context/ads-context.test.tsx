@@ -1,7 +1,11 @@
 import { act, render, renderHook } from "@testing-library/react-native";
 import { Text } from "react-native";
 
-import { AdsProvider, useAds } from "./ads-context";
+import {
+  AdsProvider,
+  MAX_INTERSTITIALS_PER_SESSION,
+  useAds,
+} from "./ads-context";
 
 jest.mock("@/services/analytics", () => ({
   AnalyticsService: {
@@ -255,5 +259,55 @@ describe("Context/AdsContext", () => {
     await renderHook(() => useAds(), { wrapper: AdsProvider });
 
     expect(networkService.markAdDeliveryHealthy).toHaveBeenCalled();
+  });
+
+  it("enforces the per-session interstitial cap and stops preloading once reached", async () => {
+    jest.useFakeTimers();
+    try {
+      setNetwork(true);
+      ad.status = "loaded";
+
+      const { result } = await renderHook(() => useAds(), {
+        wrapper: AdsProvider,
+      });
+
+      for (let i = 0; i < MAX_INTERSTITIALS_PER_SESSION; i++) {
+        let shown = false;
+        await act(() => {
+          shown = result.current.playInterstitial();
+        });
+        expect(shown).toBe(true);
+
+        await act(async () => {
+          await jest.advanceTimersByTimeAsync(61_000);
+        });
+      }
+
+      expect(ad.show).toHaveBeenCalledTimes(MAX_INTERSTITIALS_PER_SESSION);
+
+      let blockedPlay = true;
+      await act(() => {
+        blockedPlay = result.current.playInterstitial();
+      });
+      expect(blockedPlay).toBe(false);
+      expect(analytics.AnalyticsService.logEvent).toHaveBeenCalledWith(
+        "interstitial_skipped_session_cap",
+        {
+          shown_count: MAX_INTERSTITIALS_PER_SESSION,
+          cap: MAX_INTERSTITIALS_PER_SESSION,
+        }
+      );
+
+      ad.status = "idle";
+      ad.load.mockClear();
+      let blockedPrepare = true;
+      await act(() => {
+        blockedPrepare = result.current.prepareInterstitial();
+      });
+      expect(blockedPrepare).toBe(false);
+      expect(ad.load).not.toHaveBeenCalled();
+    } finally {
+      jest.useRealTimers();
+    }
   });
 });

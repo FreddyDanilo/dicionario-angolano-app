@@ -1,5 +1,5 @@
 import { Platform } from "react-native";
-import { TestIds } from "react-native-google-mobile-ads";
+import { TestIds, type RequestOptions } from "react-native-google-mobile-ads";
 
 const parseUnitIds = (raw: string | undefined): string[] =>
   (raw || "")
@@ -13,6 +13,79 @@ const IOS_INTERSTITIAL_IDS = parseUnitIds(
 const ANDROID_INTERSTITIAL_IDS = parseUnitIds(
   process.env.EXPO_PUBLIC_ADMOB_ANDROID_INTERSTITIAL_ID,
 );
+
+/**
+ * Default lexical and cultural keywords sent with every ad request to improve
+ * contextual relevance and eCPM across Angola and Portuguese-speaking markets.
+ */
+export const DEFAULT_AD_KEYWORDS = [
+  "dicionário",
+  "angola",
+  "português",
+  "educação",
+  "idioma",
+  "cultura angolana",
+  "calão",
+  "kimbundu",
+  "estudo",
+  "palavras",
+] as const;
+
+/** Default canonical website URL used as `contentUrl` for general screens. */
+export const DEFAULT_AD_CONTENT_URL = "https://dicionarioangolano.com/pt";
+
+/** Contextual inputs used to build AdMob `RequestOptions`. */
+export interface AdContextOptions {
+  /** Whether personalized ads are allowed by UMP consent and user preference. */
+  personalizedAdsAllowed: boolean;
+  /** Optional dictionary headword currently being viewed. */
+  word?: string;
+  /** Optional grammatical class or thematic category for the current screen. */
+  category?: string;
+  /** Optional extra keywords to append to the default lexical set. */
+  extraKeywords?: string[];
+}
+
+/**
+ * Builds the canonical web `contentUrl` for a dictionary word or falls back to
+ * the Portuguese homepage when no word is provided.
+ *
+ * @param word Optional dictionary headword.
+ * @returns Canonical URL suitable for AdMob `RequestOptions.contentUrl`.
+ */
+export const buildWordContentUrl = (word?: string): string => {
+  const trimmed = word?.trim();
+  if (!trimmed) return DEFAULT_AD_CONTENT_URL;
+  return `https://dicionarioangolano.com/pt/word/${encodeURIComponent(trimmed)}`;
+};
+
+/**
+ * Builds contextual `RequestOptions` shared by Banner, Native, and Interstitial
+ * ad requests.
+ *
+ * @param options Contextual targeting and consent options.
+ * @returns Ready-to-use Google Mobile Ads `RequestOptions`.
+ */
+export const buildAdRequestOptions = ({
+  personalizedAdsAllowed,
+  word,
+  category,
+  extraKeywords,
+}: AdContextOptions): RequestOptions => {
+  const dynamicKeywords = [
+    word?.trim(),
+    category?.trim(),
+    ...(extraKeywords ?? []).map((item) => item.trim()),
+  ].filter((item): item is string => Boolean(item));
+
+  const keywords = Array.from(new Set([...DEFAULT_AD_KEYWORDS, ...dynamicKeywords]));
+
+  return {
+    requestNonPersonalizedAdsOnly: !personalizedAdsAllowed,
+    keywords,
+    contentUrl: buildWordContentUrl(word),
+  };
+};
 
 /**
  * Ad unit identifiers available on each platform.
@@ -49,7 +122,7 @@ const AD_UNIT_IDS = {
  * Returns Google's test unit in development builds or whenever no production
  * ad unit ids are configured. Never throws.
  *
- * @param index - Rotation index; it wraps around the available units.
+ * @param index Rotation index; it wraps around the available units.
  * @returns A platform ad unit id or Google's official test id.
  */
 export const getInterstitialAdUnitId = (index = 0) => {
@@ -59,6 +132,12 @@ export const getInterstitialAdUnitId = (index = 0) => {
   return ids[index % ids.length];
 };
 
+/**
+ * Returns the adaptive banner ad unit id for a rotation index.
+ *
+ * @param index Rotation index; it wraps around the available units.
+ * @returns A platform banner ad unit id or Google's official test id.
+ */
 export const getBannerAdUnitId = (index = 0) => {
   if (__DEV__) return TestIds.ADAPTIVE_BANNER;
   const ids = AD_UNIT_IDS.BANNER;
@@ -66,6 +145,12 @@ export const getBannerAdUnitId = (index = 0) => {
   return ids[index % ids.length];
 };
 
+/**
+ * Returns the native ad unit id for a rotation index.
+ *
+ * @param index Rotation index; it wraps around the available units.
+ * @returns A platform native ad unit id or Google's official test id.
+ */
 export const getNativeAdUnitId = (index = 0) => {
   if (__DEV__) return TestIds.NATIVE;
   const ids = AD_UNIT_IDS.NATIVE;

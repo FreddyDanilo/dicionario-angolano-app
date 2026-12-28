@@ -35,6 +35,18 @@ jest.mock("@/services/privacy-preferences", () => ({
   getAdsPersonalizationPreference: jest.fn(() => null),
 }));
 
+jest.mock("@/services/storage-kv", () => ({
+  storage: {
+    getBoolean: jest.fn(() => false),
+    set: jest.fn(),
+    remove: jest.fn(),
+  },
+}));
+
+jest.mock("@/modules/meta-audience-network-bridge", () => ({
+  setMetaAdvertiserTrackingEnabled: jest.fn(() => true),
+}));
+
 jest.mock("@react-native-firebase/analytics", () => ({
   getAnalytics: jest.fn(() => ({ app: "test" })),
   setAnalyticsCollectionEnabled: jest.fn().mockResolvedValue(undefined),

@@ -132,9 +132,12 @@ export const pt = {
   searchHeaderSynonyms: "Sinônimos",
   searchHeaderMeanings: "Significados",
   searchHeaderEnglish: "Inglês",
-
-
-
+  attPrePromptTitle: "Ajude a manter o dicionário gratuito",
+  attPrePromptBody:
+    "O Dicionário Angolano é 100% gratuito graças aos anúncios. No ecrã seguinte, pode escolher se permite que os anúncios sejam mais relevantes para si neste telefone.",
+  attPrePromptNote:
+    "A sua escolha não altera o acesso às palavras e pode ser mudada a qualquer momento nas definições do iOS.",
+  attPrePromptContinue: "Continuar",
 };
 /**
  * Shape of a translation table.

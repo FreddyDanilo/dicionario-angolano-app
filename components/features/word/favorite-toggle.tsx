@@ -1,4 +1,3 @@
-import { useAds } from "@/context/ads-context";
 import { tailwindColors } from "@/constants/tailwind-colors";
 import { useFavorites } from "@/context/favorites-context";
 import { AnalyticsService } from "@/services/analytics";
@@ -12,14 +11,14 @@ interface Props {
 /**
  * Heart button that adds or removes the word from favorites.
  *
- * Reads the current state from the favorites store, shows a spinner while the
- * store loads, and plays an interstitial ad after each toggle attempt.
+ * Reads the current state from the favorites store and shows a spinner while
+ * the store loads.
  *
- * @param word - Word whose favorite state is toggled.
+ * @param props Component props.
+ * @param props.word Word whose favorite state is toggled.
  */
 export function FavoriteWord({ word }: Props) {
   const { isFavorite, toggleFavorite, isLoading } = useFavorites();
-  const { playInterstitial } = useAds();
   const isFav = isFavorite(word);
   const handleToggleFavorite = useCallback(async () => {
     let added = false;
@@ -34,9 +33,7 @@ export function FavoriteWord({ word }: Props) {
       added ? "add_to_favorites" : "remove_from_favorites",
       { word }
     );
-
-    playInterstitial();
-  }, [word, toggleFavorite, playInterstitial]);
+  }, [word, toggleFavorite]);
   return (
     <View style={styles.wrapper}>
       <SpringPressable

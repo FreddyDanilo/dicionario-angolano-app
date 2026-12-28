@@ -9,7 +9,10 @@ import mobileAds, {
 } from "react-native-google-mobile-ads";
 
 import { AnalyticsService } from "@/services/analytics";
-import { ensureTrackingPermission } from "@/helpers/att";
+import {
+  ensureTrackingPermission,
+  syncMetaAdvertiserTracking,
+} from "@/helpers/att";
 import {
   getAdsPersonalizationPreference,
   getAnalyticsPreference,
@@ -80,7 +83,8 @@ async function requestTrackingAfterConsentForm(): Promise<void> {
   } catch {
     /** UMP could not answer; asking ATT is still allowed. */
   }
-  await ensureTrackingPermission();
+  const status = await ensureTrackingPermission();
+  syncMetaAdvertiserTracking(status);
 }
 
 /**

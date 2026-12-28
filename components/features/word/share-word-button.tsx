@@ -1,4 +1,3 @@
-import { useAds } from "@/context/ads-context";
 import { Share2 } from "lucide-react-native";
 import { Share } from "react-native";
 import { Word } from "@/types/word";
@@ -13,13 +12,12 @@ interface Props {
  * Share button that opens the native share sheet with a link to the word's
  * web page.
  *
- * The message is localized through `t.shareWordMessage`, and an interstitial
- * ad plays after a successful share.
+ * The message is localized through `t.shareWordMessage`.
  *
- * @param word - Word to share.
+ * @param props Component props.
+ * @param props.word Word to share.
  */
 export function ShareWordButton({ word }: Props) {
-  const { playInterstitial } = useAds();
   const { t } = useLanguage();
   const means = word.meanings?.join(", ");
   const handleShareClick = async () => {
@@ -32,7 +30,6 @@ export function ShareWordButton({ word }: Props) {
         content_type: "word",
         item_id: word.word,
       });
-      playInterstitial();
     } catch (error) {
       AnalyticsService.recordError("word_share", error);
     }

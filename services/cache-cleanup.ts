@@ -12,6 +12,9 @@ const PRESERVED_DIRS = new Set(["ExponentExperienceData"]);
  * `Paths.cache` and register them with CoreText on iOS. Deleting them leaves a
  * live CoreText handle pointing to a missing file, causing all glyphs to render
  * as `?` tofu boxes.
+ *
+ * @param name Entry filename in the cache directory.
+ * @returns `true` when the entry must be preserved.
  */
 export function isPreservedCacheEntry(name: string): boolean {
   const lower = name.toLowerCase();

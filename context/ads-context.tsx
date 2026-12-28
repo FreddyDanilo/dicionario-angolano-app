@@ -11,7 +11,7 @@ import {
 import { Platform } from "react-native";
 import { useInterstitialAd } from "react-native-google-mobile-ads";
 
-import { getInterstitialAdUnitId } from "@/constants/ads";
+import { buildAdRequestOptions, getInterstitialAdUnitId } from "@/constants/ads";
 import { useMonetization } from "@/context/monetization-context";
 import { useNetworkStatus } from "@/hooks/use-network-status";
 import { AnalyticsService } from "@/services/analytics";
@@ -28,6 +28,9 @@ const AD_EXPIRATION_TIME = 50 * 60 * 1000;
 
 /** How often (ms) the remaining cooldown is recomputed. */
 const COOLDOWN_TICK = 1_000;
+
+/** Maximum number of interstitials shown within a single app session. */
+export const MAX_INTERSTITIALS_PER_SESSION = 6;
 
 /** Cooldown (ms) before an ad failure triggers another connectivity probe. */
 const ERROR_RECHECK_COOLDOWN_MS = 15_000;
@@ -95,8 +98,11 @@ export const AdsProvider = ({ children }: { children: ReactNode }) => {
 
   const [retryCount, setRetryCount] = useState(0);
   const [lastInterstitialShowTime, setLastInterstitialShowTime] = useState(0);
+  const [sessionShownCount, setSessionShownCount] = useState(0);
   const [now, setNow] = useState(() => Date.now());
 
+  /** Synchronous mirror of `sessionShownCount` to enforce the cap within the same tick. */
+  const sessionShownCountRef = useRef(0);
   /** Timestamp (ms) at which the current creative finished loading. */
   const loadTimeRef = useRef(0);
   /** Guards callbacks that outlive the component. */
@@ -109,7 +115,7 @@ export const AdsProvider = ({ children }: { children: ReactNode }) => {
   const adUnitId = useMemo(() => getInterstitialAdUnitId(retryCount), [retryCount]);
 
   const requestOptions = useMemo(
-    () => ({ requestNonPersonalizedAdsOnly: !personalizedAdsAllowed }),
+    () => buildAdRequestOptions({ personalizedAdsAllowed }),
     [personalizedAdsAllowed]
   );
 
@@ -167,10 +173,12 @@ export const AdsProvider = ({ children }: { children: ReactNode }) => {
     AnalyticsService.logEvent("ad_impression", {
       value: revenue.value,
       currency: revenue.currency,
+      precision: revenue.precision,
       ad_format: "interstitial",
+      ad_unit_id: adUnitId,
       ad_platform: Platform.OS,
     });
-  }, [revenue]);
+  }, [revenue, adUnitId]);
 
   /** Records a fresh fill as proof that connectivity and delivery work. */
   useEffect(() => {
@@ -213,6 +221,9 @@ export const AdsProvider = ({ children }: { children: ReactNode }) => {
    */
   const prepareInterstitial = useCallback((): boolean => {
     if (!isMountedRef.current || !isAdSdkReady || !canRequestAds || !isOnlineNow) {
+      return false;
+    }
+    if (sessionShownCountRef.current >= MAX_INTERSTITIALS_PER_SESSION) {
       return false;
     }
     if (status === "loading" || status === "loaded" || status === "showing") {
@@ -279,6 +290,13 @@ export const AdsProvider = ({ children }: { children: ReactNode }) => {
 
   const playInterstitial = useCallback((): boolean => {
     if (!isMountedRef.current || !canRequestAds) return false;
+    if (sessionShownCountRef.current >= MAX_INTERSTITIALS_PER_SESSION) {
+      AnalyticsService.logEvent("interstitial_skipped_session_cap", {
+        shown_count: sessionShownCountRef.current,
+        cap: MAX_INTERSTITIALS_PER_SESSION,
+      });
+      return false;
+    }
     if (adCooldownRemaining > 0) {
       AnalyticsService.logEvent("interstitial_skipped_cooldown", {
         remaining_ms: adCooldownRemaining,
@@ -291,6 +309,9 @@ export const AdsProvider = ({ children }: { children: ReactNode }) => {
     if (status === "loaded" && !isExpired) {
       show();
       AnalyticsService.logEvent("interstitial_shown", { ad_unit: adUnitId });
+
+      sessionShownCountRef.current += 1;
+      setSessionShownCount(sessionShownCountRef.current);
 
       const timestamp = Date.now();
       setLastInterstitialShowTime(timestamp);
@@ -325,7 +346,10 @@ export const AdsProvider = ({ children }: { children: ReactNode }) => {
       prepareInterstitial,
       playInterstitial,
       isInterstitialLoading: status === "loading",
-      isInterstitialReady: status === "loaded" && adCooldownRemaining === 0,
+      isInterstitialReady:
+        status === "loaded" &&
+        adCooldownRemaining === 0 &&
+        sessionShownCount < MAX_INTERSTITIALS_PER_SESSION,
       isInterstitialClosed: status === "closed",
       lastInterstitialShowTime,
       minInterstitialInterval: MIN_INTERVAL_BETWEEN_INTERSTITIALS,
@@ -337,6 +361,7 @@ export const AdsProvider = ({ children }: { children: ReactNode }) => {
       prepareInterstitial,
       playInterstitial,
       status,
+      sessionShownCount,
       lastInterstitialShowTime,
       retryCount,
       adCooldownRemaining,

@@ -87,7 +87,9 @@ export interface AnalyticsEventMap {
   ad_impression: {
     value: number;
     currency: string;
+    precision?: number;
     ad_format: "interstitial" | "banner" | "native";
+    ad_unit_id?: string;
     ad_platform: string;
   };
 
@@ -100,6 +102,18 @@ export interface AnalyticsEventMap {
   interstitial_skipped_cooldown: {
     remaining_ms: number;
   };
+
+  /** An interstitial opportunity was skipped because the session cap was reached. */
+  interstitial_skipped_session_cap: {
+    shown_count: number;
+    cap: number;
+  };
+
+  /** The iOS ATT pre-prompt modal was shown before the system ATT dialog. */
+  att_preprompt_shown: Record<string, never>;
+
+  /** The user continued from the iOS ATT pre-prompt modal to the system dialog. */
+  att_preprompt_continued: Record<string, never>;
 
   /** An adaptive banner ad loaded successfully. */
   ad_banner_loaded: {

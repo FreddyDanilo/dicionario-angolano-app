@@ -133,7 +133,10 @@ export const en: Translations = {
   searchHeaderSynonyms: "Synonyms",
   searchHeaderMeanings: "Meanings",
   searchHeaderEnglish: "English",
-
-
-
+  attPrePromptTitle: "Help keep the dictionary free",
+  attPrePromptBody:
+    "Dicionário Angolano is 100% free thanks to ads. On the next screen, you can choose whether to allow more relevant ads on your device.",
+  attPrePromptNote:
+    "Your choice never limits access to any words and can be changed anytime in iOS Settings.",
+  attPrePromptContinue: "Continue",
 };

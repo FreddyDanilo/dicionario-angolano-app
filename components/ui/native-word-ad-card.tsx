@@ -1,32 +1,45 @@
-import { getNativeAdUnitId } from "@/constants/ads";
 import { tailwindColors } from "@/constants/tailwind-colors";
 import { useAds } from "@/context/ads-context";
 import { useLanguage } from "@/context/language-context";
 import { useMonetization } from "@/context/monetization-context";
 import { AnalyticsService } from "@/services/analytics";
-import { memo, useEffect, useState } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { nativeAdPool } from "@/services/native-ad-pool";
+import { memo, useEffect, useRef, useState } from "react";
+import { Platform, StyleSheet, Text, View } from "react-native";
 import {
   NativeAd,
+  NativeAdEventType,
   NativeAdView,
   NativeAsset,
   NativeAssetType,
   NativeMediaView,
 } from "react-native-google-mobile-ads";
 
-interface NativeWordAdCardProps {
+/** Props for {@link NativeWordAdCard}. */
+export interface NativeWordAdCardProps {
+  /** Logical screen identifier used for analytics and testIDs. */
   screen: string;
+  /** Optional dictionary headword for contextual `contentUrl` and `keywords`. */
+  word?: string;
+  /** Optional category or grammatical class for contextual `keywords`. */
+  category?: string;
 }
 
 /**
- * Policy-compliant Native Ad card blended into the Dicionário Angolano word list.
+ * Policy-compliant Native Ad card blended into the Dicionário Angolano word
+ * list and word detail footer.
  *
- * - Never loads while offline or before AdMob SDK + consent are ready.
- * - Uses 16:9 NativeMediaView for high AdMob + Meta Bidding eCPM.
+ * - Draws from {@link nativeAdPool} and releases fresh instances back on
+ *   unmount, avoiding wasted requests during `FlashList` recycling or search.
+ * - Keeps `screen` out of the acquisition effect dependencies so switching
+ *   between `"home"` and `"search"` never destroys a loaded creative.
+ * - Reports impression-level revenue (`NativeAdEventType.PAID`) to GA4.
  * - Collapses cleanly to zero height on no-fill or error.
  */
 export const NativeWordAdCard = memo(function NativeWordAdCard({
   screen,
+  word,
+  category,
 }: NativeWordAdCardProps) {
   const { isAdSdkReady, consent } = useMonetization();
   const { isOffline } = useAds();
@@ -34,56 +47,124 @@ export const NativeWordAdCard = memo(function NativeWordAdCard({
   const [nativeAd, setNativeAd] = useState<NativeAd | null>(null);
   const [failed, setFailed] = useState(false);
 
+  const screenRef = useRef(screen);
+  useEffect(() => {
+    screenRef.current = screen;
+  }, [screen]);
+
+  const wordRef = useRef(word);
+  const categoryRef = useRef(category);
+  useEffect(() => {
+    wordRef.current = word;
+    categoryRef.current = category;
+  }, [word, category]);
+
+  /** Reset failure state when connectivity returns. */
+  const wasOfflineRef = useRef(isOffline);
+  useEffect(() => {
+    const wasOffline = wasOfflineRef.current;
+    wasOfflineRef.current = isOffline;
+    if (wasOffline && !isOffline && failed) {
+      setFailed(false);
+    }
+  }, [isOffline, failed]);
+
   const canLoad = isAdSdkReady && consent.canRequestAds && !isOffline && !failed;
+  const personalized = consent.personalizedAdsAllowed;
 
   useEffect(() => {
     if (!canLoad) return;
 
-    const unitId = getNativeAdUnitId(0);
-    if (!unitId) return;
-
     let cancelled = false;
-    let loadedAd: NativeAd | null = null;
+    let acquiredAd: NativeAd | null = null;
+    const acquiredAt = Date.now();
 
-    NativeAd.createForAdRequest(unitId, {
-      requestNonPersonalizedAdsOnly: !consent.personalizedAdsAllowed,
-    })
+    void nativeAdPool
+      .acquire({
+        personalizedAdsAllowed: personalized,
+        word: wordRef.current,
+        category: categoryRef.current,
+      })
       .then((ad) => {
         if (cancelled) {
-          ad.destroy();
+          if (ad) {
+            nativeAdPool.release(ad, personalized, acquiredAt);
+          }
           return;
         }
-        loadedAd = ad;
+
+        if (!ad) {
+          setFailed(true);
+          AnalyticsService.logEvent("ad_native_failed", {
+            screen: screenRef.current,
+          });
+          return;
+        }
+
+        acquiredAd = ad;
         setNativeAd(ad);
-        AnalyticsService.logEvent("ad_native_loaded", { screen });
+        AnalyticsService.logEvent("ad_native_loaded", {
+          screen: screenRef.current,
+        });
       })
       .catch((error: unknown) => {
         if (cancelled) return;
         setFailed(true);
         AnalyticsService.logEvent("ad_native_failed", {
-          screen,
+          screen: screenRef.current,
           code: (error as { code?: string | number } | undefined)?.code,
         });
       });
 
     return () => {
       cancelled = true;
-      if (loadedAd) {
-        loadedAd.destroy();
+      if (acquiredAd) {
+        nativeAdPool.release(acquiredAd, personalized, acquiredAt);
       }
     };
-  }, [canLoad, consent.personalizedAdsAllowed, screen]);
+  }, [canLoad, personalized]);
+
+  /** Forward impression-level revenue from the active NativeAd to GA4. */
+  useEffect(() => {
+    if (!nativeAd || typeof nativeAd.addAdEventListener !== "function") {
+      return undefined;
+    }
+
+    const subscription = nativeAd.addAdEventListener(
+      NativeAdEventType.PAID,
+      (paid) => {
+        AnalyticsService.logEvent("ad_impression", {
+          value: paid.value,
+          currency: paid.currency,
+          precision: paid.precision,
+          ad_format: "native",
+          ad_unit_id: nativeAd.adUnitId,
+          ad_platform: Platform.OS,
+        });
+      }
+    );
+
+    return () => {
+      subscription?.remove();
+    };
+  }, [nativeAd]);
 
   if (!canLoad || !nativeAd) {
     return null;
   }
 
   return (
-    <NativeAdView nativeAd={nativeAd} style={styles.card} testID={`native-word-ad-${screen}`}>
+    <NativeAdView
+      nativeAd={nativeAd}
+      style={styles.card}
+      testID={`native-word-ad-${screen}`}
+    >
       <View style={styles.mediaWrap}>
         <NativeMediaView style={styles.media} resizeMode="cover" />
         <View style={styles.adBadge}>
-          <Text style={styles.adBadgeText}>{locale === "en" ? "Ad" : "Anúncio"}</Text>
+          <Text style={styles.adBadgeText}>
+            {locale === "en" ? "Ad" : "Anúncio"}
+          </Text>
         </View>
       </View>
 

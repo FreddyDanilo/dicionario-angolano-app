@@ -58,8 +58,6 @@ export const useAppSetup = (
       await legalConsentGateSettled();
       if (!mounted) return;
 
-      void initializeNotifications();
-
       const resolution = await checkConsent();
       if (!mounted) return;
 
@@ -76,12 +74,13 @@ export const useAppSetup = (
         void afterInteractions().then(async () => {
           if (!mounted) return;
           const ready = await initializeAdsSdk();
-          if (mounted) {
-            setIsAdSdkReady(ready);
-          }
+          if (!mounted) return;
+          setIsAdSdkReady(ready);
+          void initializeNotifications();
         });
       } else {
         setIsAdSdkReady(false);
+        void initializeNotifications();
       }
 
       if (!__DEV__) {

@@ -13,6 +13,7 @@
  * - Relevance scoring so exact and phonetic matches always rank first.
  */
 
+/** Minimal shape of a dictionary entry indexed for PT-AO search. */
 export interface SearchableWordEntry {
   word: string;
   meanings: string[];
@@ -21,6 +22,7 @@ export interface SearchableWordEntry {
   antonyms?: string[];
 }
 
+/** Pre-normalized dictionary entry stored in the in-memory search index. */
 export interface IndexedWord<T extends SearchableWordEntry> {
   item: T;
   stripped: string;
@@ -48,12 +50,14 @@ export interface IndexedWord<T extends SearchableWordEntry> {
   }[];
 }
 
+/** Ranked match found in synonyms, Portuguese meanings, or English glosses. */
 export interface SecondaryMatch<T extends SearchableWordEntry> {
   item: T;
   text: string;
   score: number;
 }
 
+/** Grouped search results returned by {@link searchAngolanDictionary}. */
 export interface DictionarySearchResult<T extends SearchableWordEntry> {
   words: T[];
   synonyms: SecondaryMatch<T>[];
@@ -61,7 +65,12 @@ export interface DictionarySearchResult<T extends SearchableWordEntry> {
   englishMeanings: SecondaryMatch<T>[];
 }
 
-/** Strips diacritics, lowercases, and collapses whitespace. */
+/**
+ * Strips diacritics, lowercases, and collapses whitespace.
+ *
+ * @param value Input text to normalize.
+ * @returns Normalized ASCII-folded lowercase string.
+ */
 export function stripAccents(value: string): string {
   return value
     .normalize("NFD")
@@ -72,7 +81,12 @@ export function stripAccents(value: string): string {
     .trim();
 }
 
-/** Splits a normalized string into alphanumeric tokens. */
+/**
+ * Splits a normalized string into alphanumeric tokens.
+ *
+ * @param stripped Normalized string produced by {@link stripAccents}.
+ * @returns Non-empty alphanumeric tokens.
+ */
 function tokenize(stripped: string): string[] {
   return stripped
     .split(/[^a-z0-9]+/)
@@ -82,6 +96,9 @@ function tokenize(stripped: string): string[] {
 /**
  * Produces a canonical PT-AO phonetic key so spelling variations across
  * Kimbundu/Umbundu/Kikongo orthography and Portuguese all map to the same key.
+ *
+ * @param value Raw word or phrase to encode.
+ * @returns Canonical phonetic key.
  */
 export function toAngolanPhoneticKey(value: string): string {
   let s = stripAccents(value);
@@ -114,7 +131,12 @@ export function toAngolanPhoneticKey(value: string): string {
   return s.trim();
 }
 
-/** Removes simple plural suffixes from a single token. */
+/**
+ * Removes simple plural suffixes from a single token.
+ *
+ * @param token Normalized word token.
+ * @returns Singularized token.
+ */
 function singularizeToken(token: string): string {
   if (token.length < 4) return token;
   if (token.endsWith("oes") || token.endsWith("aes")) return `${token.slice(0, -3)}ao`;
@@ -128,6 +150,9 @@ function singularizeToken(token: string): string {
 
 /**
  * Generates candidate base stems (singulars and verb infinitives) for a stripped query.
+ *
+ * @param stripped Normalized query string.
+ * @returns Candidate base stems.
  */
 export function extractAngolanStems(stripped: string): string[] {
   const stems = new Set<string>();
@@ -169,6 +194,11 @@ export function extractAngolanStems(stripped: string): string[] {
 /**
  * Bounded Damerau-Levenshtein distance (supports insertions, deletions,
  * substitutions, and adjacent transpositions). Returns `maxDist + 1` on early exit.
+ *
+ * @param a First string.
+ * @param b Second string.
+ * @param maxDist Maximum edit distance before aborting.
+ * @returns Edit distance, or `maxDist + 1` when exceeding `maxDist`.
  */
 export function damerauLevenshtein(a: string, b: string, maxDist: number): number {
   const lenA = a.length;
@@ -206,7 +236,12 @@ export function damerauLevenshtein(a: string, b: string, maxDist: number): numbe
   return dp[lenA][lenB];
 }
 
-/** Builds a pre-normalized in-memory search index for all dictionary entries. */
+/**
+ * Builds a pre-normalized in-memory search index for all dictionary entries.
+ *
+ * @param words Dictionary entries to index.
+ * @returns Array of pre-normalized indexed entries.
+ */
 export function buildAngolanSearchIndex<T extends SearchableWordEntry>(
   words: readonly T[],
 ): IndexedWord<T>[] {
@@ -308,6 +343,10 @@ function scoreWordEntry<T extends SearchableWordEntry>(
 /**
  * Executes a ranked, PT-AO-aware search across words, synonyms, Portuguese meanings,
  * and English meanings.
+ *
+ * @param index Pre-built search index.
+ * @param rawQuery User search query.
+ * @returns Ranked search results grouped by match category.
  */
 export function searchAngolanDictionary<T extends SearchableWordEntry>(
   index: readonly IndexedWord<T>[],

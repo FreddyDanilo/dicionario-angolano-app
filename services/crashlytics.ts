@@ -20,7 +20,13 @@ function getInstance() {
   }
 }
 
-/** Normalizes any thrown value into an `Error` instance. */
+/**
+ * Normalizes any thrown value into an `Error` instance.
+ *
+ * @param error Unknown thrown value.
+ * @param fallbackMessage Message used when `error` cannot be stringified.
+ * @returns Normalized `Error` instance.
+ */
 function toError(error: unknown, fallbackMessage: string): Error {
   if (error instanceof Error) return error;
   if (typeof error === "string" && error.length > 0) return new Error(error);
@@ -58,7 +64,11 @@ export const CrashlyticsService = {
     }
   },
 
-  /** Associates a pseudonymous user ID (or clears it). */
+  /**
+   * Associates a pseudonymous user ID (or clears it).
+   *
+   * @param uid Pseudonymous user identifier, or `null` to clear.
+   */
   setUser: async (uid: string | null): Promise<void> => {
     const instance = getInstance();
     if (!instance) return;
@@ -69,7 +79,11 @@ export const CrashlyticsService = {
     }
   },
 
-  /** Appends a lightweight breadcrumb message attached to the next crash report. */
+  /**
+   * Appends a lightweight breadcrumb message attached to the next crash report.
+   *
+   * @param message Breadcrumb text to record.
+   */
   logBreadcrumb: (message: string): void => {
     const instance = getInstance();
     if (!instance || !message) return;
@@ -80,7 +94,13 @@ export const CrashlyticsService = {
     }
   },
 
-  /** Records a non-fatal exception with optional context label and custom attributes. */
+  /**
+   * Records a non-fatal exception with optional context label and custom attributes.
+   *
+   * @param error Unknown error value to record.
+   * @param context Optional context label.
+   * @param attributes Optional custom key-value attributes.
+   */
   recordNonFatal: (
     error: unknown,
     context?: string,
