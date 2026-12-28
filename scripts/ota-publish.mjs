@@ -82,7 +82,7 @@ function checkRuntimeVersionSync() {
   const stringsPath = join(ROOT, "android/app/src/main/res/values/strings.xml");
   if (existsSync(stringsPath)) {
     const match = readFileSync(stringsPath, "utf8").match(
-      /<string name="expo_runtime_version">([^<]+)<\/string>/
+      /<string name="expo_runtime_version"[^>]*>([^<]+)<\/string>/
     );
     if (match?.[1] !== expected) {
       issues.push(`strings.xml: expo_runtime_version (${match?.[1] ?? "ausente"}) != ${expected}`);
