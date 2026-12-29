@@ -13,7 +13,12 @@ import { useInterstitialAd } from "react-native-google-mobile-ads";
 
 import { buildAdRequestOptions, getInterstitialAdUnitId } from "@/constants/ads";
 import { useMonetization } from "@/context/monetization-context";
+import { useAppOpenAd } from "@/hooks/use-app-open-ad";
 import { useNetworkStatus } from "@/hooks/use-network-status";
+import {
+  getAdFreeUntil,
+  subscribeAdFreeSession,
+} from "@/services/ad-free-session";
 import { AnalyticsService } from "@/services/analytics";
 import { markAdDeliveryHealthy } from "@/services/network-status";
 
@@ -66,6 +71,10 @@ interface AdsContextType {
   adCooldownRemaining: number;
   /** Whether the device is known to be offline; ad requests are paused. */
   isOffline: boolean;
+  /** Whether the user is currently in a rewarded 1-hour ad-free session. */
+  isAdFreeActive: boolean;
+  /** Remaining milliseconds in the current ad-free session (`0` when inactive). */
+  adFreeRemainingMs: number;
 }
 
 /**
@@ -99,7 +108,13 @@ export const AdsProvider = ({ children }: { children: ReactNode }) => {
   const [retryCount, setRetryCount] = useState(0);
   const [lastInterstitialShowTime, setLastInterstitialShowTime] = useState(0);
   const [sessionShownCount, setSessionShownCount] = useState(0);
+  const [adFreeUntil, setAdFreeUntil] = useState<number>(() => getAdFreeUntil());
   const [now, setNow] = useState(() => Date.now());
+
+  const adFreeRemainingMs = Math.max(0, adFreeUntil - now);
+  const isAdFreeActive = adFreeRemainingMs > 0;
+
+  useAppOpenAd({ isAdFreeActive });
 
   /** Synchronous mirror of `sessionShownCount` to enforce the cap within the same tick. */
   const sessionShownCountRef = useRef(0);
@@ -146,6 +161,29 @@ export const AdsProvider = ({ children }: { children: ReactNode }) => {
       isMountedRef.current = false;
     };
   }, []);
+
+  /** Subscribe to rewarded ad-free session updates. */
+  useEffect(() => {
+    return subscribeAdFreeSession((until) => {
+      setAdFreeUntil(until);
+      setNow(Date.now());
+    });
+  }, []);
+
+  /** Keep remaining ad-free time fresh and clear automatically on expiry. */
+  useEffect(() => {
+    if (adFreeUntil <= Date.now()) return;
+
+    const interval = setInterval(() => {
+      const current = Date.now();
+      setNow(current);
+      if (current >= adFreeUntil) {
+        clearInterval(interval);
+      }
+    }, 15_000);
+
+    return () => clearInterval(interval);
+  }, [adFreeUntil]);
 
   /** Reports load failures once per status, with the retry count. */
   const lastFailedStatus = useRef<string | null>(null);
@@ -220,7 +258,13 @@ export const AdsProvider = ({ children }: { children: ReactNode }) => {
    * No-op when offline, unconsented, already loading/loaded, or inside cooldown.
    */
   const prepareInterstitial = useCallback((): boolean => {
-    if (!isMountedRef.current || !isAdSdkReady || !canRequestAds || !isOnlineNow) {
+    if (
+      !isMountedRef.current ||
+      !isAdSdkReady ||
+      !canRequestAds ||
+      !isOnlineNow ||
+      isAdFreeActive
+    ) {
       return false;
     }
     if (sessionShownCountRef.current >= MAX_INTERSTITIALS_PER_SESSION) {
@@ -232,7 +276,7 @@ export const AdsProvider = ({ children }: { children: ReactNode }) => {
     load();
     AnalyticsService.logEvent("interstitial_prepared", { trigger: "word_browse" });
     return true;
-  }, [isAdSdkReady, canRequestAds, isOnlineNow, status, load]);
+  }, [isAdSdkReady, canRequestAds, isOnlineNow, isAdFreeActive, status, load]);
 
   /**
    * Retries a failed load with backoff, only while online.
@@ -242,7 +286,7 @@ export const AdsProvider = ({ children }: { children: ReactNode }) => {
    */
   useEffect(() => {
     if (status !== "error" && status !== "no-fill") return;
-    if (!isOnlineNow) return;
+    if (!isOnlineNow || isAdFreeActive) return;
     if (retryCount >= RETRY_DELAYS.length) return;
 
     const delay = RETRY_DELAYS[Math.min(retryCount, RETRY_DELAYS.length - 1)];
@@ -254,21 +298,21 @@ export const AdsProvider = ({ children }: { children: ReactNode }) => {
     }, delay);
 
     return () => clearTimeout(timeout);
-  }, [status, retryCount, isOnlineNow, load]);
+  }, [status, retryCount, isOnlineNow, isAdFreeActive, load]);
 
   /** Restarts the backoff and retries as soon as connectivity returns. */
   useEffect(() => {
     const wasOnline = wasOnlineRef.current;
     wasOnlineRef.current = isOnlineNow;
 
-    if (!isOnlineNow || wasOnline) return;
+    if (!isOnlineNow || wasOnline || isAdFreeActive) return;
 
     setRetryCount(0);
 
     if (status === "error" || status === "no-fill") {
       load();
     }
-  }, [isOnlineNow, status, load]);
+  }, [isOnlineNow, isAdFreeActive, status, load]);
 
   /**
    * Replaces a loaded-but-expired creative once connectivity is available.
@@ -277,19 +321,19 @@ export const AdsProvider = ({ children }: { children: ReactNode }) => {
    * backgrounded) and a reconnect, without requesting anything offline.
    */
   useEffect(() => {
-    if (!isOnlineNow || !canRequestAds) return;
+    if (!isOnlineNow || !canRequestAds || isAdFreeActive) return;
     if (status !== "loaded") return;
     if (Date.now() - loadTimeRef.current <= AD_EXPIRATION_TIME) return;
 
     reload();
-  }, [isOnlineNow, canRequestAds, status, reload]);
+  }, [isOnlineNow, canRequestAds, isAdFreeActive, status, reload]);
 
   const adCooldownRemaining = lastInterstitialShowTime
     ? Math.max(0, lastInterstitialShowTime + MIN_INTERVAL_BETWEEN_INTERSTITIALS - now)
     : 0;
 
   const playInterstitial = useCallback((): boolean => {
-    if (!isMountedRef.current || !canRequestAds) return false;
+    if (!isMountedRef.current || !canRequestAds || isAdFreeActive) return false;
     if (sessionShownCountRef.current >= MAX_INTERSTITIALS_PER_SESSION) {
       AnalyticsService.logEvent("interstitial_skipped_session_cap", {
         shown_count: sessionShownCountRef.current,
@@ -332,6 +376,7 @@ export const AdsProvider = ({ children }: { children: ReactNode }) => {
     return false;
   }, [
     canRequestAds,
+    isAdFreeActive,
     adCooldownRemaining,
     status,
     load,
@@ -347,6 +392,7 @@ export const AdsProvider = ({ children }: { children: ReactNode }) => {
       playInterstitial,
       isInterstitialLoading: status === "loading",
       isInterstitialReady:
+        !isAdFreeActive &&
         status === "loaded" &&
         adCooldownRemaining === 0 &&
         sessionShownCount < MAX_INTERSTITIALS_PER_SESSION,
@@ -356,6 +402,8 @@ export const AdsProvider = ({ children }: { children: ReactNode }) => {
       interstitialLoadFailed: status === "error" && retryCount >= RETRY_DELAYS.length,
       adCooldownRemaining,
       isOffline: isOnline === false,
+      isAdFreeActive,
+      adFreeRemainingMs,
     }),
     [
       prepareInterstitial,
@@ -366,6 +414,8 @@ export const AdsProvider = ({ children }: { children: ReactNode }) => {
       retryCount,
       adCooldownRemaining,
       isOnline,
+      isAdFreeActive,
+      adFreeRemainingMs,
     ]
   );
 

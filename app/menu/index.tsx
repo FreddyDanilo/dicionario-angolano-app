@@ -20,15 +20,19 @@ import {
   ExternalLink,
   FileText,
   Globe,
+  GraduationCap,
   Info,
   Lock,
+  PlayCircle,
   Search,
   ShieldCheck,
+  Sparkles,
   Star,
 } from "lucide-react-native";
 import { MenuRow } from "@/components/ui/menu-row";
 import { MenuAccordion } from "@/components/ui/menu-accordion";
 import { useLanguage } from "@/context/language-context";
+import { useRewardedAdFree } from "@/hooks/use-rewarded-ad-free";
 const openLink = (link: string): void => {
   void Linking.openURL(link).catch(() => {});
 };
@@ -46,6 +50,14 @@ export default function Menu() {
   const insets = useSafeAreaInsets();
   const [expandedSection, setExpandedSection] = useState<string | null>(null);
   const { t } = useLanguage();
+  const {
+    isRewardedAvailable,
+    isAdFreeActive,
+    adFreeRemainingMs,
+    isLoading: isRewardedLoading,
+    watchAdForAdFree,
+  } = useRewardedAdFree();
+  const remainingMinutes = Math.max(1, Math.ceil(adFreeRemainingMs / 60_000));
   const toggleSection = (section: string) => {
     LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
     setExpandedSection(expandedSection === section ? null : section);
@@ -73,6 +85,36 @@ export default function Menu() {
           <Text style={styles.largeTitle}>{t.settingsTitle}</Text>
         </View>
         <View style={styles.container}>
+          <View style={styles.card}>
+            <MenuRow
+              icon={GraduationCap}
+              title={t.menuExercises}
+              rightIcon={ChevronRight}
+              onPress={() => router.navigate("/exercises")}
+            />
+            {isAdFreeActive ? (
+              <>
+                <View style={styles.separator} />
+                <MenuRow
+                  icon={Sparkles}
+                  title={t.menuAdFreeActive}
+                  rightText={t.menuAdFreeRemaining(remainingMinutes)}
+                />
+              </>
+            ) : isRewardedAvailable ? (
+              <>
+                <View style={styles.separator} />
+                <MenuRow
+                  icon={PlayCircle}
+                  title={isRewardedLoading ? t.menuAdFreeLoading : t.menuAdFreeTitle}
+                  rightIcon={ChevronRight}
+                  onPress={() => {
+                    watchAdForAdFree();
+                  }}
+                />
+              </>
+            ) : null}
+          </View>
           <View style={styles.card}>
             <MenuAccordion
               icon={BookOpen}

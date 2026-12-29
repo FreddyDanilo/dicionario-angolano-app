@@ -52,7 +52,7 @@ export const AdaptiveBannerAd = memo(function AdaptiveBannerAd({
   style,
 }: AdaptiveBannerAdProps) {
   const { isAdSdkReady, consent } = useMonetization();
-  const { isOffline } = useAds();
+  const { isOffline, isAdFreeActive } = useAds();
   const insets = useSafeAreaInsets();
   const keyboardVisible = useKeyboardVisible();
 
@@ -147,6 +147,7 @@ export const AdaptiveBannerAd = memo(function AdaptiveBannerAd({
     !isAdSdkReady ||
     !consent.canRequestAds ||
     isOffline ||
+    isAdFreeActive ||
     (hideOnKeyboard && keyboardVisible) ||
     hiddenUntilRetry ||
     !unitId

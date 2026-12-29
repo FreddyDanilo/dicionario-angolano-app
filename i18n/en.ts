@@ -139,4 +139,31 @@ export const en: Translations = {
   attPrePromptNote:
     "Your choice never limits access to any words and can be changed anytime in iOS Settings.",
   attPrePromptContinue: "Continue",
+  menuExercises: "Vocabulary quiz",
+  menuAdFreeTitle: "Watch 1 ad to use 1h ad-free",
+  menuAdFreeActive: "Ad-free mode active",
+  menuAdFreeRemaining: (minutes: number) =>
+    `${minutes} min left`,
+  menuAdFreeLoading: "Loading ad...",
+  exercisesTitle: "Exercises",
+  exercisesSubtitle: "Test your knowledge of Angolan Portuguese.",
+  exercisesQuestionPrompt: (word: string) => `What does "${word}" mean?`,
+  exercisesProgress: (current: number, total: number) =>
+    `Question ${current} of ${total}`,
+  exercisesScore: (score: number, total: number) => `Score: ${score}/${total}`,
+  exercisesCorrectFeedback: "Correct! Great answer.",
+  exercisesWrongFeedback: (meaning: string) => `Incorrect. Meaning: ${meaning}`,
+  exercisesHintButton: "Hint (watch 1 ad)",
+  exercisesHintLoading: "Loading hint...",
+  exercisesHintUsed: "2 wrong options removed",
+  exercisesNextQuestion: "Next question",
+  exercisesFinishRound: "See results",
+  exercisesResultTitle: "Round complete",
+  exercisesResultScore: (score: number, total: number) =>
+    `You got ${score} out of ${total} words right.`,
+  exercisesResultPerfect: "Excellent! You know Angolan vocabulary well.",
+  exercisesResultGood: "Well done! Keep practicing.",
+  exercisesResultKeepPracticing: "Good effort! Try another round to improve.",
+  exercisesNewRound: "New round",
+  exercisesEmpty: "Could not generate questions right now.",
 };

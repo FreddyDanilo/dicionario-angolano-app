@@ -14,6 +14,20 @@ const ANDROID_INTERSTITIAL_IDS = parseUnitIds(
   process.env.EXPO_PUBLIC_ADMOB_ANDROID_INTERSTITIAL_ID,
 );
 
+const IOS_APP_OPEN_ID = (
+  process.env.EXPO_PUBLIC_ADMOB_IOS_APP_OPEN_ID ?? ""
+).trim();
+const ANDROID_APP_OPEN_ID = (
+  process.env.EXPO_PUBLIC_ADMOB_ANDROID_APP_OPEN_ID ?? ""
+).trim();
+
+const IOS_REWARDED_ID = (
+  process.env.EXPO_PUBLIC_ADMOB_IOS_REWARDED_ID ?? ""
+).trim();
+const ANDROID_REWARDED_ID = (
+  process.env.EXPO_PUBLIC_ADMOB_ANDROID_REWARDED_ID ?? ""
+).trim();
+
 /**
  * Default lexical and cultural keywords sent with every ad request to improve
  * contextual relevance and eCPM across Angola and Portuguese-speaking markets.
@@ -156,4 +170,36 @@ export const getNativeAdUnitId = (index = 0) => {
   const ids = AD_UNIT_IDS.NATIVE;
   if (!ids || ids.length === 0) return TestIds.NATIVE;
   return ids[index % ids.length];
+};
+
+/**
+ * Returns the App Open ad unit id for the current platform, or `null` when
+ * unconfigured in production so no ad request is ever made.
+ *
+ * @returns Platform App Open ad unit id, Google's test id in dev, or `null`.
+ */
+export const getAppOpenAdUnitId = (): string | null => {
+  if (__DEV__) return TestIds.APP_OPEN;
+  const id = Platform.select({
+    ios: IOS_APP_OPEN_ID,
+    android: ANDROID_APP_OPEN_ID,
+    default: "",
+  });
+  return id || null;
+};
+
+/**
+ * Returns the Rewarded ad unit id for the current platform, or `null` when
+ * unconfigured in production so rewarded UI stays completely hidden.
+ *
+ * @returns Platform Rewarded ad unit id, Google's test id in dev, or `null`.
+ */
+export const getRewardedAdUnitId = (): string | null => {
+  if (__DEV__) return TestIds.REWARDED;
+  const id = Platform.select({
+    ios: IOS_REWARDED_ID,
+    android: ANDROID_REWARDED_ID,
+    default: "",
+  });
+  return id || null;
 };

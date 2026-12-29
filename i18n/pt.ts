@@ -138,6 +138,33 @@ export const pt = {
   attPrePromptNote:
     "A sua escolha não altera o acesso às palavras e pode ser mudada a qualquer momento nas definições do iOS.",
   attPrePromptContinue: "Continuar",
+  menuExercises: "Exercícios de vocabulário",
+  menuAdFreeTitle: "Assistir a 1 anúncio para usar 1h sem anúncios",
+  menuAdFreeActive: "Modo sem anúncios ativo",
+  menuAdFreeRemaining: (minutes: number) =>
+    `${minutes} min restante${minutes !== 1 ? "s" : ""}`,
+  menuAdFreeLoading: "A carregar anúncio...",
+  exercisesTitle: "Exercícios",
+  exercisesSubtitle: "Testa os teus conhecimentos de português angolano.",
+  exercisesQuestionPrompt: (word: string) => `Qual o significado de "${word}"?`,
+  exercisesProgress: (current: number, total: number) =>
+    `Pergunta ${current} de ${total}`,
+  exercisesScore: (score: number, total: number) => `Pontuação: ${score}/${total}`,
+  exercisesCorrectFeedback: "Correto! Boa resposta.",
+  exercisesWrongFeedback: (meaning: string) => `Incorreto. Significado: ${meaning}`,
+  exercisesHintButton: "Dica (ver 1 anúncio)",
+  exercisesHintLoading: "A carregar dica...",
+  exercisesHintUsed: "2 opções erradas removidas",
+  exercisesNextQuestion: "Próxima pergunta",
+  exercisesFinishRound: "Ver resultado",
+  exercisesResultTitle: "Rodada concluída",
+  exercisesResultScore: (score: number, total: number) =>
+    `Acertaste ${score} de ${total} palavras.`,
+  exercisesResultPerfect: "Excelente! Dominas o vocabulário angolano.",
+  exercisesResultGood: "Muito bem! Continua a praticar.",
+  exercisesResultKeepPracticing: "Bom esforço! Tenta mais uma rodada para melhorar.",
+  exercisesNewRound: "Nova rodada",
+  exercisesEmpty: "Não foi possível gerar perguntas neste momento.",
 };
 /**
  * Shape of a translation table.

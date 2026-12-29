@@ -26,6 +26,15 @@ jest.mock("@/hooks/use-network-status", () => ({
   useNetworkStatus: jest.fn(),
 }));
 
+jest.mock("@/hooks/use-app-open-ad", () => ({
+  useAppOpenAd: jest.fn(),
+}));
+
+jest.mock("@/services/ad-free-session", () => ({
+  getAdFreeUntil: jest.fn(() => 0),
+  subscribeAdFreeSession: jest.fn(() => jest.fn()),
+}));
+
 jest.mock("react-native-google-mobile-ads", () => ({
   TestIds: { INTERSTITIAL: "test-interstitial" },
   useInterstitialAd: jest.fn(),
@@ -38,6 +47,7 @@ jest.mock("@/context/monetization-context", () => ({
 const analytics = jest.requireMock("@/services/analytics");
 const networkService = jest.requireMock("@/services/network-status");
 const networkHook = jest.requireMock("@/hooks/use-network-status");
+const adFreeSession = jest.requireMock("@/services/ad-free-session");
 const adsModule = jest.requireMock("react-native-google-mobile-ads");
 const monetization = jest.requireMock("@/context/monetization-context");
 
@@ -78,6 +88,8 @@ const DummyComponent = () => <Text>Ads Ready</Text>;
 describe("Context/AdsContext", () => {
   beforeEach(() => {
     jest.clearAllMocks();
+    adFreeSession.getAdFreeUntil.mockReturnValue(0);
+    adFreeSession.subscribeAdFreeSession.mockImplementation(() => jest.fn());
     setNetwork(true);
 
     monetization.useMonetization.mockReturnValue({
@@ -309,5 +321,31 @@ describe("Context/AdsContext", () => {
     } finally {
       jest.useRealTimers();
     }
+  });
+
+  it("pauses interstitial preloading and playback while 1h ad-free mode is active", async () => {
+    setNetwork(true);
+    ad.status = "loaded";
+    adFreeSession.getAdFreeUntil.mockReturnValue(Date.now() + 60 * 60 * 1000);
+
+    const { result } = await renderHook(() => useAds(), { wrapper: AdsProvider });
+
+    expect(result.current.isAdFreeActive).toBe(true);
+    expect(result.current.isInterstitialReady).toBe(false);
+
+    let shown = true;
+    await act(() => {
+      shown = result.current.playInterstitial();
+    });
+    expect(shown).toBe(false);
+    expect(ad.show).not.toHaveBeenCalled();
+
+    ad.status = "idle";
+    let prepared = true;
+    await act(() => {
+      prepared = result.current.prepareInterstitial();
+    });
+    expect(prepared).toBe(false);
+    expect(ad.load).not.toHaveBeenCalled();
   });
 });

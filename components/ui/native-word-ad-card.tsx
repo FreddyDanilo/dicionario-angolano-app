@@ -42,7 +42,7 @@ export const NativeWordAdCard = memo(function NativeWordAdCard({
   category,
 }: NativeWordAdCardProps) {
   const { isAdSdkReady, consent } = useMonetization();
-  const { isOffline } = useAds();
+  const { isOffline, isAdFreeActive } = useAds();
   const { locale } = useLanguage();
   const [nativeAd, setNativeAd] = useState<NativeAd | null>(null);
   const [failed, setFailed] = useState(false);
@@ -69,7 +69,12 @@ export const NativeWordAdCard = memo(function NativeWordAdCard({
     }
   }, [isOffline, failed]);
 
-  const canLoad = isAdSdkReady && consent.canRequestAds && !isOffline && !failed;
+  const canLoad =
+    isAdSdkReady &&
+    consent.canRequestAds &&
+    !isOffline &&
+    !isAdFreeActive &&
+    !failed;
   const personalized = consent.personalizedAdsAllowed;
 
   useEffect(() => {

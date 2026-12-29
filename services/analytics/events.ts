@@ -88,10 +88,41 @@ export interface AnalyticsEventMap {
     value: number;
     currency: string;
     precision?: number;
-    ad_format: "interstitial" | "banner" | "native";
+    ad_format: "interstitial" | "banner" | "native" | "app_open" | "rewarded";
     ad_unit_id?: string;
     ad_platform: string;
   };
+
+  /** A conservative App Open ad was presented on foreground resume. */
+  app_open_ad_shown: {
+    ad_unit: string | null;
+    background_seconds: number;
+  };
+
+  /** The user earned a rewarded 1-hour ad-free session. */
+  ad_free_session_granted: {
+    duration_minutes: number;
+  };
+
+  /** The user answered a vocabulary quiz question. */
+  quiz_answer: {
+    word: string;
+    correct: boolean;
+  };
+
+  /** The user watched a rewarded ad to eliminate 2 wrong quiz options. */
+  quiz_hint_used: {
+    word: string;
+  };
+
+  /** The user completed a vocabulary quiz round. */
+  quiz_round_completed: {
+    score: number;
+    total: number;
+  };
+
+  /** The user started a new vocabulary quiz round. */
+  quiz_round_started: Record<string, never>;
 
   /** An interstitial preload was requested on demand during active browsing. */
   interstitial_prepared: {
