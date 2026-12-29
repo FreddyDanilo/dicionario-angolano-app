@@ -2,8 +2,8 @@
   "expo": {
     "name": "Dicionário angolano",
     "slug": "dicionario-de-portugues-angola",
-    "version": "11.2.7",
-    "runtimeVersion": "11.2.7",
+    "version": "11.2.8",
+    "runtimeVersion": "11.2.8",
     "orientation": "portrait",
     "icon": "./assets/images/logo.png",
     "scheme": "dicionarioangolano",
@@ -81,14 +81,14 @@
           }
         ]
       },
-      "buildNumber": "44"
+      "buildNumber": "45"
     },
     "android": {
       "adaptiveIcon": {
         "foregroundImage": "./assets/images/logo.png",
         "backgroundColor": "#ffffff"
       },
-      "versionCode": 117,
+      "versionCode": 118,
       "package": "com.freddudo.dicionariodeportuguesangola",
       "googleServicesFile": "./google-services.json",
       "permissions": [
