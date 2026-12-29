@@ -149,18 +149,19 @@ export const NativeWordAdCard = memo(function NativeWordAdCard({
     };
   }, [nativeAd]);
 
-  if (!canLoad || !nativeAd) {
+  if (!canLoad || !nativeAd || !nativeAd.headline?.trim()) {
     return null;
   }
 
   return (
     <NativeAdView
       nativeAd={nativeAd}
+      collapsable={false}
       style={styles.card}
       testID={`native-word-ad-${screen}`}
     >
-      <View style={styles.mediaWrap}>
-        <NativeMediaView style={styles.media} resizeMode="cover" />
+      <View style={styles.mediaWrap} collapsable={false}>
+        <NativeMediaView style={styles.media} resizeMode="cover" collapsable={false} />
         <View style={styles.adBadge}>
           <Text style={styles.adBadgeText}>
             {locale === "en" ? "Ad" : "Anúncio"}
@@ -168,7 +169,7 @@ export const NativeWordAdCard = memo(function NativeWordAdCard({
         </View>
       </View>
 
-      <View style={styles.body}>
+      <View style={styles.body} collapsable={false}>
         <NativeAsset assetType={NativeAssetType.HEADLINE}>
           <Text style={styles.headline} numberOfLines={2}>
             {nativeAd.headline}
@@ -185,7 +186,7 @@ export const NativeWordAdCard = memo(function NativeWordAdCard({
 
         {nativeAd.callToAction ? (
           <NativeAsset assetType={NativeAssetType.CALL_TO_ACTION}>
-            <View style={styles.ctaButton}>
+            <View style={styles.ctaButton} collapsable={false}>
               <Text style={styles.ctaText} numberOfLines={1}>
                 {nativeAd.callToAction}
               </Text>
