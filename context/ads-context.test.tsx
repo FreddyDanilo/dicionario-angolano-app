@@ -15,6 +15,12 @@ jest.mock("@/services/analytics", () => ({
     setEnabled: jest.fn(),
     isEnabled: jest.fn(() => false),
     logScreen: jest.fn(),
+    logAdGateBlocked: jest.fn(),
+    logAdRequest: jest.fn(),
+    logAdLoaded: jest.fn(),
+    logAdLoadFailed: jest.fn(),
+    logAdShown: jest.fn(),
+    logAdShowFailed: jest.fn(),
   },
 }));
 
@@ -79,6 +85,7 @@ const setNetwork = (isOnline: boolean | null) => {
   networkHook.useNetworkStatus.mockReturnValue({
     isOnline,
     isOffline: isOnline === false,
+    connectionType: isOnline === false ? "none" : "wifi",
     refresh: jest.fn().mockResolvedValue(isOnline === true),
   });
 };
@@ -347,5 +354,65 @@ describe("Context/AdsContext", () => {
     });
     expect(prepared).toBe(false);
     expect(ad.load).not.toHaveBeenCalled();
+  });
+
+  it("emits canonical ad_request, ad_loaded, ad_shown, and ad_gate_blocked events", async () => {
+    setNetwork(true);
+    ad.status = "idle";
+
+    const { result, rerender } = await renderHook(() => useAds(), {
+      wrapper: AdsProvider,
+    });
+
+    await act(() => {
+      result.current.prepareInterstitial();
+    });
+
+    expect(analytics.AnalyticsService.logAdRequest).toHaveBeenCalledWith(
+      expect.objectContaining({
+        format: "interstitial",
+        surface: "word_navigation",
+        connectionType: "wifi",
+        personalized: true,
+      })
+    );
+
+    ad.status = "loaded";
+    await act(async () => {
+      await rerender({});
+    });
+
+    expect(analytics.AnalyticsService.logAdLoaded).toHaveBeenCalledWith(
+      expect.objectContaining({
+        format: "interstitial",
+        surface: "word_navigation",
+        loadOrigin: "fresh",
+      })
+    );
+
+    await act(() => {
+      result.current.playInterstitial();
+    });
+
+    expect(analytics.AnalyticsService.logAdShown).toHaveBeenCalledWith(
+      expect.objectContaining({
+        format: "interstitial",
+        surface: "word_navigation",
+        wasFallback: false,
+      })
+    );
+
+    // Calling again immediately is blocked by cooldown.
+    await act(() => {
+      result.current.playInterstitial();
+    });
+
+    expect(analytics.AnalyticsService.logAdGateBlocked).toHaveBeenCalledWith(
+      expect.objectContaining({
+        format: "interstitial",
+        surface: "word_navigation",
+        gateReason: "cooldown",
+      })
+    );
   });
 });

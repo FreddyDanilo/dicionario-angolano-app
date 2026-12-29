@@ -1,3 +1,10 @@
+import type {
+  AdConnectionType,
+  AdFailureReason,
+  AdGateReason,
+  AdTelemetryFormat,
+} from "@/utils/ad-error-classifier";
+
 /**
  * Typed catalog of every analytics event the app sends.
  *
@@ -88,9 +95,72 @@ export interface AnalyticsEventMap {
     value: number;
     currency: string;
     precision?: number;
-    ad_format: "interstitial" | "banner" | "native" | "app_open" | "rewarded";
+    ad_format: AdTelemetryFormat;
     ad_unit_id?: string;
     ad_platform: string;
+  };
+
+  /** An ad request or display was blocked by a pre-request gate (throttled 15s/key). */
+  ad_gate_blocked: {
+    ad_format: AdTelemetryFormat;
+    ad_surface: string;
+    gate_reason: AdGateReason;
+    connection_type: AdConnectionType;
+    ad_personalized: string;
+  };
+
+  /** An ad load request was dispatched to the Google Mobile Ads SDK. */
+  ad_request: {
+    ad_format: AdTelemetryFormat;
+    ad_surface: string;
+    connection_type: AdConnectionType;
+    ad_personalized: string;
+  };
+
+  /** An ad creative finished loading successfully. */
+  ad_loaded: {
+    ad_format: AdTelemetryFormat;
+    ad_surface: string;
+    latency_ms: number;
+    load_origin: "fresh" | "pool";
+    connection_type: AdConnectionType;
+  };
+
+  /** An ad load attempt failed (no-fill, network error, timeout, etc.). */
+  ad_load_failed: {
+    ad_format: AdTelemetryFormat;
+    ad_surface: string;
+    failure_reason: AdFailureReason;
+    error_code: string;
+    latency_ms: number;
+    connection_type: AdConnectionType;
+    ad_personalized: string;
+  };
+
+  /** An ad creative was displayed to the user. */
+  ad_shown: {
+    ad_format: AdTelemetryFormat;
+    ad_surface: string;
+    was_fallback: string;
+    ad_age_ms: number;
+  };
+
+  /** An ad creative threw or failed while attempting to show. */
+  ad_show_failed: {
+    ad_format: AdTelemetryFormat;
+    ad_surface: string;
+    failure_reason: AdFailureReason;
+  };
+
+  /** Tier 2 Rewarded Interstitial fallback ad was successfully shown. */
+  ad_rewarded_fallback_shown: {
+    ad_surface?: string;
+  };
+
+  /** Tier 2 Rewarded Interstitial fallback failed after Tier 1 Rewarded failed. */
+  ad_rewarded_fallback_failed: {
+    reason: string;
+    ad_surface?: string;
   };
 
   /** A conservative App Open ad was presented on foreground resume. */

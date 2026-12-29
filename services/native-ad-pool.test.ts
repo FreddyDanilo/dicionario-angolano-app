@@ -15,6 +15,19 @@ jest.mock("react-native-google-mobile-ads", () => ({
   },
 }));
 
+jest.mock("@/services/analytics", () => ({
+  AnalyticsService: {
+    logAdGateBlocked: jest.fn(),
+    logAdRequest: jest.fn(),
+    logAdLoaded: jest.fn(),
+    logAdLoadFailed: jest.fn(),
+    logAdShown: jest.fn(),
+    logAdShowFailed: jest.fn(),
+  },
+}));
+
+const analytics = jest.requireMock("@/services/analytics");
+
 const createMockNativeAd = (id: string) =>
   ({
     adUnitId: "test-native",
@@ -166,6 +179,40 @@ describe("Services/NativeAdPool", () => {
     const acquired = await pool.acquire({ personalizedAdsAllowed: false });
     expect(adPersonalized.destroy).toHaveBeenCalledTimes(1);
     expect(acquired).toBe(adNpa);
+
+    pool.dispose();
+  });
+
+  it("logs ad_load_failed instead of swallowing native load errors", async () => {
+    (NativeAd.createForAdRequest as jest.Mock).mockRejectedValueOnce({
+      code: 3,
+      message: "No fill",
+    });
+
+    const pool = new NativeAdPool(1);
+    const acquired = await pool.acquire({
+      personalizedAdsAllowed: true,
+      surface: "word_detail",
+      connectionType: "cellular",
+    });
+
+    expect(acquired).toBeNull();
+    expect(analytics.AnalyticsService.logAdRequest).toHaveBeenCalledWith(
+      expect.objectContaining({
+        format: "native",
+        surface: "native_word_detail",
+        connectionType: "cellular",
+      })
+    );
+    expect(analytics.AnalyticsService.logAdLoadFailed).toHaveBeenCalledWith(
+      expect.objectContaining({
+        format: "native",
+        surface: "native_word_detail",
+        failureReason: "no_fill",
+        errorCode: "code_3",
+        connectionType: "cellular",
+      })
+    );
 
     pool.dispose();
   });

@@ -4,6 +4,10 @@ import { useAds } from "@/context/ads-context";
 import { useMonetization } from "@/context/monetization-context";
 import { useKeyboardVisible } from "@/hooks/use-keyboard-visible";
 import { AnalyticsService } from "@/services/analytics";
+import {
+  classifyAdError,
+  resolveBannerSurface,
+} from "@/utils/ad-error-classifier";
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   Platform,
@@ -52,7 +56,11 @@ export const AdaptiveBannerAd = memo(function AdaptiveBannerAd({
   style,
 }: AdaptiveBannerAdProps) {
   const { isAdSdkReady, consent } = useMonetization();
-  const { isOffline, isAdFreeActive } = useAds();
+  const {
+    isOffline,
+    isAdFreeActive,
+    connectionType = "unknown",
+  } = useAds();
   const insets = useSafeAreaInsets();
   const keyboardVisible = useKeyboardVisible();
 
@@ -62,6 +70,9 @@ export const AdaptiveBannerAd = memo(function AdaptiveBannerAd({
 
   const retryTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const wasOfflineRef = useRef(isOffline);
+  const requestStartedAtRef = useRef<number>(0);
+
+  const surface = useMemo(() => resolveBannerSurface(screen), [screen]);
 
   const clearRetryTimer = useCallback(() => {
     if (retryTimerRef.current) {
@@ -97,18 +108,75 @@ export const AdaptiveBannerAd = memo(function AdaptiveBannerAd({
 
   const unitId = getBannerAdUnitId(0);
 
+  const shouldRenderBanner =
+    isAdSdkReady &&
+    consent.canRequestAds &&
+    !isOffline &&
+    !isAdFreeActive &&
+    !(hideOnKeyboard && keyboardVisible) &&
+    !hiddenUntilRetry &&
+    Boolean(unitId);
+
+  /** Record `ad_request` each time a banner mount/retry dispatches a fresh request. */
+  useEffect(() => {
+    if (!shouldRenderBanner) return;
+    requestStartedAtRef.current = Date.now();
+    AnalyticsService.logAdRequest({
+      format: "banner",
+      surface,
+      connectionType,
+      personalized: consent.personalizedAdsAllowed,
+    });
+  }, [
+    shouldRenderBanner,
+    attempt,
+    surface,
+    connectionType,
+    consent.personalizedAdsAllowed,
+  ]);
+
   const handleLoaded = useCallback(() => {
     clearRetryTimer();
     setRetryCount(0);
     setHiddenUntilRetry(false);
+    const latencyMs = requestStartedAtRef.current
+      ? Date.now() - requestStartedAtRef.current
+      : 0;
     AnalyticsService.logEvent("ad_banner_loaded", { screen });
-  }, [clearRetryTimer, screen]);
+    AnalyticsService.logAdLoaded({
+      format: "banner",
+      surface,
+      latencyMs,
+      loadOrigin: "fresh",
+      connectionType,
+    });
+    AnalyticsService.logAdShown({
+      format: "banner",
+      surface,
+      wasFallback: false,
+      adAgeMs: 0,
+    });
+  }, [clearRetryTimer, screen, surface, connectionType]);
 
   const handleFailed = useCallback(
     (error: unknown) => {
+      const classified = classifyAdError(error);
+      const latencyMs = requestStartedAtRef.current
+        ? Date.now() - requestStartedAtRef.current
+        : 0;
+
       AnalyticsService.logEvent("ad_banner_failed", {
         screen,
         code: (error as { code?: string | number } | undefined)?.code,
+      });
+      AnalyticsService.logAdLoadFailed({
+        format: "banner",
+        surface,
+        failureReason: classified.reason,
+        errorCode: classified.errorCode,
+        latencyMs,
+        connectionType,
+        personalized: consent.personalizedAdsAllowed,
       });
 
       setHiddenUntilRetry(true);
@@ -126,7 +194,14 @@ export const AdaptiveBannerAd = memo(function AdaptiveBannerAd({
         setHiddenUntilRetry(false);
       }, delay);
     },
-    [clearRetryTimer, retryCount, screen]
+    [
+      clearRetryTimer,
+      retryCount,
+      screen,
+      surface,
+      connectionType,
+      consent.personalizedAdsAllowed,
+    ]
   );
 
   const handlePaid = useCallback(
@@ -143,15 +218,7 @@ export const AdaptiveBannerAd = memo(function AdaptiveBannerAd({
     [unitId]
   );
 
-  if (
-    !isAdSdkReady ||
-    !consent.canRequestAds ||
-    isOffline ||
-    isAdFreeActive ||
-    (hideOnKeyboard && keyboardVisible) ||
-    hiddenUntilRetry ||
-    !unitId
-  ) {
+  if (!shouldRenderBanner) {
     return null;
   }
 

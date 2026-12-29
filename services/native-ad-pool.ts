@@ -2,6 +2,13 @@ import { AppState, type AppStateStatus } from "react-native";
 import { NativeAd } from "react-native-google-mobile-ads";
 
 import { buildAdRequestOptions, getNativeAdUnitId } from "@/constants/ads";
+import { getLastKnownConnectionType } from "@/hooks/use-network-status";
+import { AnalyticsService } from "@/services/analytics";
+import {
+  classifyAdError,
+  resolveNativeSurface,
+  type AdConnectionType,
+} from "@/utils/ad-error-classifier";
 
 /** Maximum number of ready NativeAd instances kept warm in memory. */
 export const NATIVE_AD_POOL_MAX_SIZE = 3;
@@ -20,6 +27,10 @@ export interface NativeAdPoolRequestOptions {
   word?: string;
   /** Optional category or grammatical class for contextual `keywords`. */
   category?: string;
+  /** Optional logical screen or surface identifier for ad telemetry. */
+  surface?: string;
+  /** Optional canonical connection type override for ad telemetry. */
+  connectionType?: AdConnectionType;
 }
 
 interface PooledNativeAd {
@@ -157,11 +168,28 @@ export class NativeAdPool {
 
     const cached = this.ready.shift();
     if (cached) {
+      const surface = resolveNativeSurface(options.surface ?? "word_list");
+      const connectionType =
+        options.connectionType ?? getLastKnownConnectionType();
+      AnalyticsService.logAdLoaded({
+        format: "native",
+        surface,
+        latencyMs: 0,
+        loadOrigin: "pool",
+        connectionType,
+      });
       this.scheduleRefill(options);
       return cached.ad;
     }
 
     if (!this.isForeground()) {
+      AnalyticsService.logAdGateBlocked({
+        format: "native",
+        surface: resolveNativeSurface(options.surface ?? "word_list"),
+        gateReason: "background",
+        connectionType: options.connectionType ?? getLastKnownConnectionType(),
+        personalized: options.personalizedAdsAllowed,
+      });
       return null;
     }
 
@@ -311,17 +339,38 @@ export class NativeAdPool {
     if (!unitId) return Promise.resolve(null);
 
     const requestKey = `native-${++this.requestCounter}`;
+    const surface = resolveNativeSurface(options.surface ?? "word_list");
+    const connectionType =
+      options.connectionType ?? getLastKnownConnectionType();
+    const startedAt = Date.now();
     const requestOptions = buildAdRequestOptions({
       personalizedAdsAllowed: options.personalizedAdsAllowed,
       word: options.word,
       category: options.category,
     });
 
+    AnalyticsService.logAdRequest({
+      format: "native",
+      surface,
+      connectionType,
+      personalized: options.personalizedAdsAllowed,
+    });
+
     let rawRequest: Promise<NativeAd> | undefined;
     try {
       rawRequest = NativeAd.createForAdRequest(unitId, requestOptions);
-    } catch {
+    } catch (error: unknown) {
       this.lastFailureAt = Date.now();
+      const classified = classifyAdError(error);
+      AnalyticsService.logAdLoadFailed({
+        format: "native",
+        surface,
+        failureReason: classified.reason,
+        errorCode: classified.errorCode,
+        latencyMs: Date.now() - startedAt,
+        connectionType,
+        personalized: options.personalizedAdsAllowed,
+      });
       return Promise.resolve(null);
     }
 
@@ -331,10 +380,27 @@ export class NativeAdPool {
       .then((ad) => {
         if (!ad) {
           this.lastFailureAt = Date.now();
+          AnalyticsService.logAdLoadFailed({
+            format: "native",
+            surface,
+            failureReason: "no_fill",
+            errorCode: "no_fill",
+            latencyMs: Date.now() - startedAt,
+            connectionType,
+            personalized: options.personalizedAdsAllowed,
+          });
           return null;
         }
         const loadedAt = Date.now();
         this.lastFailureAt = 0;
+
+        AnalyticsService.logAdLoaded({
+          format: "native",
+          surface,
+          latencyMs: loadedAt - startedAt,
+          loadOrigin: "fresh",
+          connectionType,
+        });
 
         const personalizationChanged =
           this.lastPersonalization !== null &&
@@ -368,8 +434,18 @@ export class NativeAdPool {
 
         return ad;
       })
-      .catch(() => {
+      .catch((error: unknown) => {
         this.lastFailureAt = Date.now();
+        const classified = classifyAdError(error);
+        AnalyticsService.logAdLoadFailed({
+          format: "native",
+          surface,
+          failureReason: classified.reason,
+          errorCode: classified.errorCode,
+          latencyMs: Date.now() - startedAt,
+          connectionType,
+          personalized: options.personalizedAdsAllowed,
+        });
         return null;
       })
       .finally(() => {

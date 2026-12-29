@@ -111,4 +111,51 @@ describe("Service/Analytics", () => {
 
     expect(logEvent).not.toHaveBeenCalled();
   });
+
+  it("throttles ad_gate_blocked per format|surface|gateReason key for 15 seconds", () => {
+    jest.useFakeTimers();
+    try {
+      AnalyticsService.setEnabled(true);
+
+      AnalyticsService.logAdGateBlocked({
+        format: "interstitial",
+        surface: "word_navigation",
+        gateReason: "cooldown",
+        connectionType: "wifi",
+        personalized: true,
+      });
+      AnalyticsService.logAdGateBlocked({
+        format: "interstitial",
+        surface: "word_navigation",
+        gateReason: "cooldown",
+        connectionType: "wifi",
+        personalized: true,
+      });
+
+      expect(logEvent).toHaveBeenCalledTimes(1);
+
+      // Different gateReason is not throttled by the first key.
+      AnalyticsService.logAdGateBlocked({
+        format: "interstitial",
+        surface: "word_navigation",
+        gateReason: "offline",
+        connectionType: "none",
+        personalized: false,
+      });
+      expect(logEvent).toHaveBeenCalledTimes(2);
+
+      // After 15 seconds, the original key can fire again.
+      jest.advanceTimersByTime(15_000);
+      AnalyticsService.logAdGateBlocked({
+        format: "interstitial",
+        surface: "word_navigation",
+        gateReason: "cooldown",
+        connectionType: "wifi",
+        personalized: true,
+      });
+      expect(logEvent).toHaveBeenCalledTimes(3);
+    } finally {
+      jest.useRealTimers();
+    }
+  });
 });

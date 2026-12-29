@@ -28,6 +28,26 @@ const ANDROID_REWARDED_ID = (
   process.env.EXPO_PUBLIC_ADMOB_ANDROID_REWARDED_ID ?? ""
 ).trim();
 
+const DEFAULT_IOS_REWARDED_INTERSTITIAL_ID =
+  "ca-app-pub-7375529848779450/9758870554";
+const DEFAULT_ANDROID_REWARDED_INTERSTITIAL_ID =
+  "ca-app-pub-7375529848779450/8533418790";
+
+const IOS_REWARDED_INTERSTITIAL_ID = (
+  process.env.EXPO_PUBLIC_ADMOB_IOS_REWARDED_INTERSTITIAL_ID ??
+  DEFAULT_IOS_REWARDED_INTERSTITIAL_ID
+).trim();
+const ANDROID_REWARDED_INTERSTITIAL_ID = (
+  process.env.EXPO_PUBLIC_ADMOB_ANDROID_REWARDED_INTERSTITIAL_ID ??
+  DEFAULT_ANDROID_REWARDED_INTERSTITIAL_ID
+).trim();
+
+/** Maximum wait (ms) for a Tier 1 Rewarded ad before cascading to Tier 2. */
+export const REWARDED_PRIMARY_TIMEOUT_MS = 5_000;
+
+/** Maximum wait (ms) for a Tier 2 Rewarded Interstitial fallback ad. */
+export const REWARDED_FALLBACK_TIMEOUT_MS = 5_000;
+
 /**
  * Default lexical and cultural keywords sent with every ad request to improve
  * contextual relevance and eCPM across Angola and Portuguese-speaking markets.
@@ -199,6 +219,26 @@ export const getRewardedAdUnitId = (): string | null => {
   const id = Platform.select({
     ios: IOS_REWARDED_ID,
     android: ANDROID_REWARDED_ID,
+    default: "",
+  });
+  return id || null;
+};
+
+/**
+ * Returns the Rewarded Interstitial ad unit id for the current platform, used
+ * as the policy-safe Tier 2 fallback when Tier 1 Rewarded returns no-fill or
+ * times out.
+ *
+ * Reads `EXPO_PUBLIC_ADMOB_*_REWARDED_INTERSTITIAL_ID` with a safe production
+ * default so OTA updates activate immediately without a new native build.
+ *
+ * @returns Platform Rewarded Interstitial ad unit id, Google's test id in dev, or `null`.
+ */
+export const getRewardedInterstitialAdUnitId = (): string | null => {
+  if (__DEV__) return TestIds.REWARDED_INTERSTITIAL;
+  const id = Platform.select({
+    ios: IOS_REWARDED_INTERSTITIAL_ID,
+    android: ANDROID_REWARDED_INTERSTITIAL_ID,
     default: "",
   });
   return id || null;

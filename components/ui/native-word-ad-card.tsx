@@ -4,6 +4,10 @@ import { useLanguage } from "@/context/language-context";
 import { useMonetization } from "@/context/monetization-context";
 import { AnalyticsService } from "@/services/analytics";
 import { nativeAdPool } from "@/services/native-ad-pool";
+import {
+  classifyAdError,
+  resolveNativeSurface,
+} from "@/utils/ad-error-classifier";
 import { memo, useEffect, useRef, useState } from "react";
 import { Platform, StyleSheet, Text, View } from "react-native";
 import {
@@ -42,7 +46,11 @@ export const NativeWordAdCard = memo(function NativeWordAdCard({
   category,
 }: NativeWordAdCardProps) {
   const { isAdSdkReady, consent } = useMonetization();
-  const { isOffline, isAdFreeActive } = useAds();
+  const {
+    isOffline,
+    isAdFreeActive,
+    connectionType = "unknown",
+  } = useAds();
   const { locale } = useLanguage();
   const [nativeAd, setNativeAd] = useState<NativeAd | null>(null);
   const [failed, setFailed] = useState(false);
@@ -89,6 +97,8 @@ export const NativeWordAdCard = memo(function NativeWordAdCard({
         personalizedAdsAllowed: personalized,
         word: wordRef.current,
         category: categoryRef.current,
+        surface: screenRef.current,
+        connectionType,
       })
       .then((ad) => {
         if (cancelled) {
@@ -111,13 +121,31 @@ export const NativeWordAdCard = memo(function NativeWordAdCard({
         AnalyticsService.logEvent("ad_native_loaded", {
           screen: screenRef.current,
         });
+        if (ad.headline?.trim()) {
+          AnalyticsService.logAdShown({
+            format: "native",
+            surface: resolveNativeSurface(screenRef.current),
+            wasFallback: false,
+            adAgeMs: Math.max(0, Date.now() - acquiredAt),
+          });
+        }
       })
       .catch((error: unknown) => {
         if (cancelled) return;
         setFailed(true);
+        const classified = classifyAdError(error);
         AnalyticsService.logEvent("ad_native_failed", {
           screen: screenRef.current,
           code: (error as { code?: string | number } | undefined)?.code,
+        });
+        AnalyticsService.logAdLoadFailed({
+          format: "native",
+          surface: resolveNativeSurface(screenRef.current),
+          failureReason: classified.reason,
+          errorCode: classified.errorCode,
+          latencyMs: Date.now() - acquiredAt,
+          connectionType,
+          personalized,
         });
       });
 
@@ -127,7 +155,7 @@ export const NativeWordAdCard = memo(function NativeWordAdCard({
         nativeAdPool.release(acquiredAd, personalized, acquiredAt);
       }
     };
-  }, [canLoad, personalized]);
+  }, [canLoad, personalized, connectionType]);
 
   /** Forward impression-level revenue from the active NativeAd to GA4. */
   useEffect(() => {

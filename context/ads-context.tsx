@@ -21,6 +21,13 @@ import {
 } from "@/services/ad-free-session";
 import { AnalyticsService } from "@/services/analytics";
 import { markAdDeliveryHealthy } from "@/services/network-status";
+import {
+  classifyAdError,
+  type AdConnectionType,
+  type AdGateReason,
+} from "@/utils/ad-error-classifier";
+
+const INTERSTITIAL_SURFACE = "word_navigation";
 
 /** Backoff delays (ms) before each retry attempt, indexed by retry count. */
 const RETRY_DELAYS = [10_000, 30_000, 60_000, 120_000] as const;
@@ -71,6 +78,8 @@ interface AdsContextType {
   adCooldownRemaining: number;
   /** Whether the device is known to be offline; ad requests are paused. */
   isOffline: boolean;
+  /** Canonical OS network connection type for ad health telemetry. */
+  connectionType: AdConnectionType;
   /** Whether the user is currently in a rewarded 1-hour ad-free session. */
   isAdFreeActive: boolean;
   /** Remaining milliseconds in the current ad-free session (`0` when inactive). */
@@ -100,7 +109,11 @@ const AdsContext = createContext<AdsContextType | undefined>(undefined);
 export const AdsProvider = ({ children }: { children: ReactNode }) => {
   const { isAdSdkReady, consent } = useMonetization();
   const { canRequestAds, personalizedAdsAllowed } = consent;
-  const { isOnline, refresh: refreshNetwork } = useNetworkStatus();
+  const {
+    isOnline,
+    connectionType = "unknown",
+    refresh: refreshNetwork,
+  } = useNetworkStatus();
 
   /** Ad requests are only allowed once connectivity is positively confirmed. */
   const isOnlineNow = isOnline === true;
@@ -120,12 +133,16 @@ export const AdsProvider = ({ children }: { children: ReactNode }) => {
   const sessionShownCountRef = useRef(0);
   /** Timestamp (ms) at which the current creative finished loading. */
   const loadTimeRef = useRef(0);
+  /** Timestamp (ms) at which the current load request was dispatched. */
+  const requestStartedAtRef = useRef(0);
   /** Guards callbacks that outlive the component. */
   const isMountedRef = useRef(true);
   /** Tracks the last connectivity verdict so a reconnect can restart the backoff. */
   const wasOnlineRef = useRef(isOnlineNow);
   /** Timestamp (ms) of the last connectivity probe triggered by a load failure. */
   const lastErrorRecheckRef = useRef(0);
+  /** Prevents duplicate `ad_loaded` events for the same loaded state. */
+  const lastLoadedLoggedRef = useRef(false);
 
   const adUnitId = useMemo(() => getInterstitialAdUnitId(retryCount), [retryCount]);
 
@@ -134,7 +151,7 @@ export const AdsProvider = ({ children }: { children: ReactNode }) => {
     [personalizedAdsAllowed]
   );
 
-  const { status, load, show, destroy, revenue } = useInterstitialAd({
+  const { status, error, load, show, destroy, revenue } = useInterstitialAd({
     adUnitId,
     requestOptions,
     /**
@@ -144,6 +161,18 @@ export const AdsProvider = ({ children }: { children: ReactNode }) => {
     autoLoad: false,
   });
 
+  const dispatchLoad = useCallback(() => {
+    requestStartedAtRef.current = Date.now();
+    lastLoadedLoggedRef.current = false;
+    AnalyticsService.logAdRequest({
+      format: "interstitial",
+      surface: INTERSTITIAL_SURFACE,
+      connectionType,
+      personalized: personalizedAdsAllowed,
+    });
+    load();
+  }, [connectionType, personalizedAdsAllowed, load]);
+
   /**
    * Replaces the current creative with a fresh one.
    *
@@ -152,8 +181,8 @@ export const AdsProvider = ({ children }: { children: ReactNode }) => {
    */
   const reload = useCallback(() => {
     destroy();
-    load();
-  }, [destroy, load]);
+    dispatchLoad();
+  }, [destroy, dispatchLoad]);
 
   useEffect(() => {
     isMountedRef.current = true;
@@ -185,18 +214,34 @@ export const AdsProvider = ({ children }: { children: ReactNode }) => {
     return () => clearInterval(interval);
   }, [adFreeUntil]);
 
-  /** Reports load failures once per status, with the retry count. */
+  /** Reports load failures once per status, with the retry count and canonical telemetry. */
   const lastFailedStatus = useRef<string | null>(null);
   useEffect(() => {
-    if (status !== "error" && status !== "no-fill") return;
+    if (status !== "error" && status !== "no-fill") {
+      lastFailedStatus.current = null;
+      return;
+    }
     if (lastFailedStatus.current === status) return;
 
     lastFailedStatus.current = status;
+    const classified = classifyAdError(error, status);
+    const latencyMs = requestStartedAtRef.current
+      ? Date.now() - requestStartedAtRef.current
+      : 0;
     AnalyticsService.logEvent("interstitial_failed", {
       reason: status,
       retry_count: retryCount,
     });
-  }, [status, retryCount]);
+    AnalyticsService.logAdLoadFailed({
+      format: "interstitial",
+      surface: INTERSTITIAL_SURFACE,
+      failureReason: classified.reason,
+      errorCode: classified.errorCode,
+      latencyMs,
+      connectionType,
+      personalized: personalizedAdsAllowed,
+    });
+  }, [status, error, retryCount, connectionType, personalizedAdsAllowed]);
 
   /** Reports impression-level revenue once per paid event. */
   const lastRevenueKey = useRef<string | null>(null);
@@ -220,11 +265,29 @@ export const AdsProvider = ({ children }: { children: ReactNode }) => {
 
   /** Records a fresh fill as proof that connectivity and delivery work. */
   useEffect(() => {
-    if (status !== "loaded") return;
+    if (status !== "loaded") {
+      lastLoadedLoggedRef.current = false;
+      return;
+    }
 
-    loadTimeRef.current = Date.now();
+    const loadedAt = Date.now();
+    loadTimeRef.current = loadedAt;
     markAdDeliveryHealthy();
-  }, [status]);
+
+    if (!lastLoadedLoggedRef.current) {
+      lastLoadedLoggedRef.current = true;
+      const latencyMs = requestStartedAtRef.current
+        ? loadedAt - requestStartedAtRef.current
+        : 0;
+      AnalyticsService.logAdLoaded({
+        format: "interstitial",
+        surface: INTERSTITIAL_SURFACE,
+        latencyMs,
+        loadOrigin: "fresh",
+        connectionType,
+      });
+    }
+  }, [status, connectionType]);
 
   /** Re-checks connectivity after a real AdMob failure (not a routine no-fill). */
   useEffect(() => {
@@ -258,25 +321,52 @@ export const AdsProvider = ({ children }: { children: ReactNode }) => {
    * No-op when offline, unconsented, already loading/loaded, or inside cooldown.
    */
   const prepareInterstitial = useCallback((): boolean => {
-    if (
-      !isMountedRef.current ||
-      !isAdSdkReady ||
-      !canRequestAds ||
-      !isOnlineNow ||
-      isAdFreeActive
-    ) {
+    if (!isMountedRef.current) {
+      return false;
+    }
+    if (!isAdSdkReady || !canRequestAds || !isOnlineNow || isAdFreeActive) {
+      const gateReason: AdGateReason = isAdFreeActive
+        ? "ad_free_active"
+        : !isOnlineNow
+          ? "offline"
+          : !isAdSdkReady
+            ? "sdk_not_ready"
+            : "consent_pending";
+      AnalyticsService.logAdGateBlocked({
+        format: "interstitial",
+        surface: INTERSTITIAL_SURFACE,
+        gateReason,
+        connectionType,
+        personalized: personalizedAdsAllowed,
+      });
       return false;
     }
     if (sessionShownCountRef.current >= MAX_INTERSTITIALS_PER_SESSION) {
+      AnalyticsService.logAdGateBlocked({
+        format: "interstitial",
+        surface: INTERSTITIAL_SURFACE,
+        gateReason: "session_cap",
+        connectionType,
+        personalized: personalizedAdsAllowed,
+      });
       return false;
     }
     if (status === "loading" || status === "loaded" || status === "showing") {
       return false;
     }
-    load();
+    dispatchLoad();
     AnalyticsService.logEvent("interstitial_prepared", { trigger: "word_browse" });
     return true;
-  }, [isAdSdkReady, canRequestAds, isOnlineNow, isAdFreeActive, status, load]);
+  }, [
+    isAdSdkReady,
+    canRequestAds,
+    isOnlineNow,
+    isAdFreeActive,
+    status,
+    connectionType,
+    personalizedAdsAllowed,
+    dispatchLoad,
+  ]);
 
   /**
    * Retries a failed load with backoff, only while online.
@@ -294,11 +384,11 @@ export const AdsProvider = ({ children }: { children: ReactNode }) => {
       if (!isMountedRef.current) return;
 
       setRetryCount((previous) => previous + 1);
-      load();
+      dispatchLoad();
     }, delay);
 
     return () => clearTimeout(timeout);
-  }, [status, retryCount, isOnlineNow, isAdFreeActive, load]);
+  }, [status, retryCount, isOnlineNow, isAdFreeActive, dispatchLoad]);
 
   /** Restarts the backoff and retries as soon as connectivity returns. */
   useEffect(() => {
@@ -310,9 +400,9 @@ export const AdsProvider = ({ children }: { children: ReactNode }) => {
     setRetryCount(0);
 
     if (status === "error" || status === "no-fill") {
-      load();
+      dispatchLoad();
     }
-  }, [isOnlineNow, isAdFreeActive, status, load]);
+  }, [isOnlineNow, isAdFreeActive, status, dispatchLoad]);
 
   /**
    * Replaces a loaded-but-expired creative once connectivity is available.
@@ -333,57 +423,126 @@ export const AdsProvider = ({ children }: { children: ReactNode }) => {
     : 0;
 
   const playInterstitial = useCallback((): boolean => {
-    if (!isMountedRef.current || !canRequestAds || isAdFreeActive) return false;
+    if (!isMountedRef.current) return false;
+
+    if (!isAdSdkReady || !canRequestAds || isAdFreeActive) {
+      const gateReason: AdGateReason = isAdFreeActive
+        ? "ad_free_active"
+        : !isAdSdkReady
+          ? "sdk_not_ready"
+          : "consent_pending";
+      AnalyticsService.logAdGateBlocked({
+        format: "interstitial",
+        surface: INTERSTITIAL_SURFACE,
+        gateReason,
+        connectionType,
+        personalized: personalizedAdsAllowed,
+      });
+      return false;
+    }
+
     if (sessionShownCountRef.current >= MAX_INTERSTITIALS_PER_SESSION) {
       AnalyticsService.logEvent("interstitial_skipped_session_cap", {
         shown_count: sessionShownCountRef.current,
         cap: MAX_INTERSTITIALS_PER_SESSION,
       });
-      return false;
-    }
-    if (adCooldownRemaining > 0) {
-      AnalyticsService.logEvent("interstitial_skipped_cooldown", {
-        remaining_ms: adCooldownRemaining,
+      AnalyticsService.logAdGateBlocked({
+        format: "interstitial",
+        surface: INTERSTITIAL_SURFACE,
+        gateReason: "session_cap",
+        connectionType,
+        personalized: personalizedAdsAllowed,
       });
       return false;
     }
 
-    const isExpired = Date.now() - loadTimeRef.current > AD_EXPIRATION_TIME;
+    if (adCooldownRemaining > 0) {
+      AnalyticsService.logEvent("interstitial_skipped_cooldown", {
+        remaining_ms: adCooldownRemaining,
+      });
+      AnalyticsService.logAdGateBlocked({
+        format: "interstitial",
+        surface: INTERSTITIAL_SURFACE,
+        gateReason: "cooldown",
+        connectionType,
+        personalized: personalizedAdsAllowed,
+      });
+      return false;
+    }
+
+    const currentTs = Date.now();
+    const isExpired = currentTs - loadTimeRef.current > AD_EXPIRATION_TIME;
 
     if (status === "loaded" && !isExpired) {
-      show();
+      const adAgeMs = loadTimeRef.current ? currentTs - loadTimeRef.current : 0;
+      try {
+        show();
+      } catch {
+        AnalyticsService.logAdShowFailed({
+          format: "interstitial",
+          surface: INTERSTITIAL_SURFACE,
+          failureReason: "show_exception",
+        });
+        return false;
+      }
+
       AnalyticsService.logEvent("interstitial_shown", { ad_unit: adUnitId });
+      AnalyticsService.logAdShown({
+        format: "interstitial",
+        surface: INTERSTITIAL_SURFACE,
+        wasFallback: false,
+        adAgeMs,
+      });
 
       sessionShownCountRef.current += 1;
       setSessionShownCount(sessionShownCountRef.current);
 
-      const timestamp = Date.now();
-      setLastInterstitialShowTime(timestamp);
-      setNow(timestamp);
+      setLastInterstitialShowTime(currentTs);
+      setNow(currentTs);
       setRetryCount(0);
       return true;
     }
 
     /** Showing a loaded creative is safe offline; requesting one is not. */
-    if (!isOnlineNow) return false;
+    if (!isOnlineNow) {
+      AnalyticsService.logAdGateBlocked({
+        format: "interstitial",
+        surface: INTERSTITIAL_SURFACE,
+        gateReason: "offline",
+        connectionType,
+        personalized: personalizedAdsAllowed,
+      });
+      return false;
+    }
+
+    AnalyticsService.logAdGateBlocked({
+      format: "interstitial",
+      surface: INTERSTITIAL_SURFACE,
+      gateReason: status === "loaded" ? "expired" : "not_preloaded",
+      connectionType,
+      personalized: personalizedAdsAllowed,
+    });
 
     if (status === "loaded") {
       reload();
     } else {
-      load();
+      dispatchLoad();
     }
 
     return false;
   }, [
+    isAdSdkReady,
     canRequestAds,
     isAdFreeActive,
     adCooldownRemaining,
     status,
-    load,
+    dispatchLoad,
     reload,
     show,
     isOnlineNow,
     adUnitId,
+    connectionType,
+    personalizedAdsAllowed,
   ]);
 
   const contextValue = useMemo(
@@ -402,6 +561,7 @@ export const AdsProvider = ({ children }: { children: ReactNode }) => {
       interstitialLoadFailed: status === "error" && retryCount >= RETRY_DELAYS.length,
       adCooldownRemaining,
       isOffline: isOnline === false,
+      connectionType,
       isAdFreeActive,
       adFreeRemainingMs,
     }),
@@ -414,6 +574,7 @@ export const AdsProvider = ({ children }: { children: ReactNode }) => {
       retryCount,
       adCooldownRemaining,
       isOnline,
+      connectionType,
       isAdFreeActive,
       adFreeRemainingMs,
     ]

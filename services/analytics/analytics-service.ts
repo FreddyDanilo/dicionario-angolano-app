@@ -9,6 +9,13 @@ import {
 
 import type { AnalyticsEventMap, AnalyticsEventName } from "./events";
 import { CrashlyticsService } from "../crashlytics";
+import {
+  bucketLatencyMs,
+  type AdConnectionType,
+  type AdFailureReason,
+  type AdGateReason,
+  type AdTelemetryFormat,
+} from "@/utils/ad-error-classifier";
 
 /** GA4 rejects parameter names longer than this. */
 const MAX_PARAM_NAME_LENGTH = 40;
@@ -19,6 +26,9 @@ const MAX_PARAM_VALUE_LENGTH = 100;
 /** GA4 accepts at most this many parameters per event. */
 const MAX_PARAMS = 25;
 
+/** Minimum interval (ms) between duplicate `ad_gate_blocked` events per key. */
+const AD_GATE_THROTTLE_MS = 15_000;
+
 /** A parameter value the analytics SDK understands. */
 type AnalyticsParamValue = string | number | boolean;
 
@@ -27,6 +37,7 @@ type AnalyticsParams = Record<string, AnalyticsParamValue>;
 
 let collectionEnabled = false;
 let cachedAnalytics: Analytics | null = null;
+const adGateThrottleMap = new Map<string, number>();
 
 /**
  * Returns the Analytics instance, creating it once per process.
@@ -199,9 +210,167 @@ export const AnalyticsService = {
   /** Reports a caught error as `app_exception`. */
   recordError,
 
+  /**
+   * Logs when an ad request or display is blocked by a pre-request gate.
+   * Throttled 15 seconds per `format|surface|gateReason` key.
+   *
+   * @param params Gate-blocked telemetry attributes.
+   */
+  logAdGateBlocked(params: {
+    format: AdTelemetryFormat;
+    surface: string;
+    gateReason: AdGateReason;
+    connectionType?: AdConnectionType;
+    personalized?: boolean;
+  }): void {
+    const key = `${params.format}|${params.surface}|${params.gateReason}`;
+    const now = Date.now();
+    const last = adGateThrottleMap.get(key) ?? 0;
+    if (now - last < AD_GATE_THROTTLE_MS) {
+      return;
+    }
+    adGateThrottleMap.set(key, now);
+    log("ad_gate_blocked", {
+      ad_format: params.format,
+      ad_surface: params.surface,
+      gate_reason: params.gateReason,
+      connection_type: params.connectionType ?? "unknown",
+      ad_personalized: params.personalized ? "true" : "false",
+    });
+  },
+
+  /**
+   * Logs when an ad load request is dispatched to Google Mobile Ads.
+   *
+   * @param params Request telemetry attributes.
+   */
+  logAdRequest(params: {
+    format: AdTelemetryFormat;
+    surface: string;
+    connectionType?: AdConnectionType;
+    personalized?: boolean;
+  }): void {
+    log("ad_request", {
+      ad_format: params.format,
+      ad_surface: params.surface,
+      connection_type: params.connectionType ?? "unknown",
+      ad_personalized: params.personalized ? "true" : "false",
+    });
+  },
+
+  /**
+   * Logs when an ad creative finishes loading.
+   *
+   * @param params Load telemetry attributes.
+   */
+  logAdLoaded(params: {
+    format: AdTelemetryFormat;
+    surface: string;
+    latencyMs: number;
+    loadOrigin?: "fresh" | "pool";
+    connectionType?: AdConnectionType;
+  }): void {
+    log("ad_loaded", {
+      ad_format: params.format,
+      ad_surface: params.surface,
+      latency_ms: bucketLatencyMs(params.latencyMs),
+      load_origin: params.loadOrigin ?? "fresh",
+      connection_type: params.connectionType ?? "unknown",
+    });
+  },
+
+  /**
+   * Logs when an ad load attempt fails.
+   *
+   * @param params Failure telemetry attributes.
+   */
+  logAdLoadFailed(params: {
+    format: AdTelemetryFormat;
+    surface: string;
+    failureReason: AdFailureReason;
+    errorCode: string;
+    latencyMs?: number;
+    connectionType?: AdConnectionType;
+    personalized?: boolean;
+  }): void {
+    log("ad_load_failed", {
+      ad_format: params.format,
+      ad_surface: params.surface,
+      failure_reason: params.failureReason,
+      error_code: params.errorCode,
+      latency_ms: bucketLatencyMs(params.latencyMs ?? 0),
+      connection_type: params.connectionType ?? "unknown",
+      ad_personalized: params.personalized ? "true" : "false",
+    });
+  },
+
+  /**
+   * Logs when an ad creative is displayed to the user.
+   *
+   * @param params Display telemetry attributes.
+   */
+  logAdShown(params: {
+    format: AdTelemetryFormat;
+    surface: string;
+    wasFallback?: boolean;
+    adAgeMs?: number;
+  }): void {
+    log("ad_shown", {
+      ad_format: params.format,
+      ad_surface: params.surface,
+      was_fallback: params.wasFallback ? "true" : "false",
+      ad_age_ms: bucketLatencyMs(params.adAgeMs ?? 0),
+    });
+  },
+
+  /**
+   * Logs when displaying a loaded ad fails.
+   *
+   * @param params Show failure telemetry attributes.
+   */
+  logAdShowFailed(params: {
+    format: AdTelemetryFormat;
+    surface: string;
+    failureReason: AdFailureReason;
+  }): void {
+    log("ad_show_failed", {
+      ad_format: params.format,
+      ad_surface: params.surface,
+      failure_reason: params.failureReason,
+    });
+  },
+
+  /**
+   * Logs when the Tier 2 Rewarded Interstitial fallback ad is shown.
+   *
+   * @param surface Logical rewarded surface.
+   */
+  logAdRewardedFallbackShown(surface?: string): void {
+    log("ad_rewarded_fallback_shown", surface ? { ad_surface: surface } : {});
+  },
+
+  /**
+   * Logs when the Tier 2 Rewarded Interstitial fallback fails.
+   *
+   * @param reason Canonical failure reason.
+   * @param surface Logical rewarded surface.
+   */
+  logAdRewardedFallbackFailed(reason: string, surface?: string): void {
+    log("ad_rewarded_fallback_failed", {
+      reason,
+      ...(surface ? { ad_surface: surface } : {}),
+    });
+  },
+
+  /** Clears the `ad_gate_blocked` throttle map. Only meant for tests. */
+  _resetAdGateThrottleForTesting(): void {
+    adGateThrottleMap.clear();
+  },
+
   /** Clears the cached instance and the gate. Only meant for tests. */
   reset(): void {
     collectionEnabled = false;
     cachedAnalytics = null;
+    adGateThrottleMap.clear();
   },
 };

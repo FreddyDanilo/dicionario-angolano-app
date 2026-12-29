@@ -6,9 +6,25 @@ import {
   resetConnectivityCache,
   type ConnectivityResult,
 } from "@/services/network-status";
+import {
+  mapNetworkStateToConnectionType,
+  type AdConnectionType,
+} from "@/utils/ad-error-classifier";
 
 /** Debounce applied to OS network events so Wi-Fi/cellular handoffs collapse into one probe. */
 export const NETWORK_CHANGE_DEBOUNCE_MS = 800;
+
+let lastKnownConnectionType: AdConnectionType = "unknown";
+
+/**
+ * Returns the most recently observed canonical network connection type for
+ * non-React services (such as {@link NativeAdPool}).
+ *
+ * @returns Canonical connection type (`wifi`, `cellular`, `vpn`, `none`, or `unknown`).
+ */
+export function getLastKnownConnectionType(): AdConnectionType {
+  return lastKnownConnectionType;
+}
 
 /** Connectivity state exposed to consumers. */
 export interface NetworkStatus {
@@ -16,6 +32,8 @@ export interface NetworkStatus {
   isOnline: boolean | null;
   /** `true` only when the device is known to be offline. */
   isOffline: boolean;
+  /** Canonical OS connection type for ad health telemetry. */
+  connectionType: AdConnectionType;
   /**
    * Runs a fresh check and publishes the result.
    *
@@ -60,17 +78,33 @@ function loadNetworkModule(): ExpoNetworkModule | null {
  */
 export function useNetworkStatus(): NetworkStatus {
   const [isOnline, setIsOnline] = useState<boolean | null>(null);
+  const [connectionType, setConnectionType] =
+    useState<AdConnectionType>("unknown");
 
   const isMountedRef = useRef(true);
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const lastSignatureRef = useRef<string | null>(null);
 
-  const applyResult = useCallback((result: ConnectivityResult): boolean => {
+  const updateConnectionType = useCallback((next: AdConnectionType) => {
+    lastKnownConnectionType = next;
     if (isMountedRef.current) {
-      setIsOnline(result.isOnline);
+      setConnectionType(next);
     }
-    return result.isOnline;
   }, []);
+
+  const applyResult = useCallback(
+    (result: ConnectivityResult): boolean => {
+      if (isMountedRef.current) {
+        setIsOnline(result.isOnline);
+        if (!result.isOnline) {
+          lastKnownConnectionType = "none";
+          setConnectionType("none");
+        }
+      }
+      return result.isOnline;
+    },
+    []
+  );
 
   const refresh = useCallback(
     async (force = false): Promise<boolean> => {
@@ -113,6 +147,8 @@ export function useNetworkStatus(): NetworkStatus {
           const state = await network.getNetworkStateAsync();
           if (cancelled || !isMountedRef.current) return;
 
+          updateConnectionType(mapNetworkStateToConnectionType(state));
+
           if (state.isConnected === false || state.isInternetReachable === false) {
             setIsOnline(false);
             return;
@@ -129,6 +165,8 @@ export function useNetworkStatus(): NetworkStatus {
       try {
         listenerSubscription = network.addNetworkStateListener((event) => {
           if (!isMountedRef.current) return;
+
+          updateConnectionType(mapNetworkStateToConnectionType(event));
 
           const signature = `${event?.type ?? ""}|${String(
             event?.isConnected
@@ -155,7 +193,11 @@ export function useNetworkStatus(): NetworkStatus {
         /** Older binary without ExpoNetwork; probe-only mode stays active. */
       }
     } else {
-      void refresh(true);
+      void (async () => {
+        if (!cancelled && isMountedRef.current) {
+          await refresh(true);
+        }
+      })();
     }
 
     const appStateSubscription = AppState.addEventListener("change", (nextState) => {
@@ -178,11 +220,12 @@ export function useNetworkStatus(): NetworkStatus {
       listenerSubscription?.remove?.();
       appStateSubscription?.remove?.();
     };
-  }, [refresh]);
+  }, [refresh, updateConnectionType]);
 
   return {
     isOnline,
     isOffline: isOnline === false,
+    connectionType: isOnline === false ? "none" : connectionType,
     refresh,
   };
 }
