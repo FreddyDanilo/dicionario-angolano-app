@@ -30,6 +30,12 @@ const RULES = `
 # SDK. Without this rule the consent dialog fails only in release builds.
 -keep class com.google.android.gms.internal.consent_sdk.** { *; }
 
+# React Native Gesture Handler v3 (Fabric + JNI _RNGH_MODULE_ID) does not ship
+# consumer ProGuard rules; without this, -repackageclasses '' breaks moduleId
+# lookup and crashes 100% of release startups.
+-keep class com.swmansion.gesturehandler.** { *; }
+-keep class com.facebook.react.viewmanagers.RNGestureHandler** { *; }
+
 # Move obfuscated classes into the root package and strip verbose/debug logs.
 -repackageclasses ''
 -assumenosideeffects class android.util.Log {
