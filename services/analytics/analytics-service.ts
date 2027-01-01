@@ -362,6 +362,67 @@ export const AnalyticsService = {
     });
   },
 
+  logNotificationPermissionResult(
+    status: "granted" | "denied" | "provisional",
+    source: string,
+  ): void {
+    log("notification_permission_result", { status, source });
+  },
+
+  logNotificationScheduled(
+    notificationType: string,
+    scheduledHour: number,
+    identifier?: string,
+  ): void {
+    log("notification_scheduled", {
+      notification_type: notificationType,
+      scheduled_hour: scheduledHour,
+      ...(identifier ? { identifier } : {}),
+    });
+  },
+
+  logNotificationShown(
+    notificationType: string,
+    source: string,
+    isError: boolean,
+  ): void {
+    log("notification_shown", {
+      notification_type: notificationType,
+      source,
+      is_error: isError ? 1 : 0,
+    });
+  },
+
+  logNotificationClicked(params: {
+    notificationType: string;
+    deliveryKind: "scheduled" | "immediate";
+    launchState: "cold_start" | "foreground_or_background";
+    actionTaken: string;
+    scheduledHour?: number;
+    word?: string;
+  }): void {
+    log("notification_clicked", {
+      notification_type: params.notificationType,
+      delivery_kind: params.deliveryKind,
+      launch_state: params.launchState,
+      action_taken: params.actionTaken,
+      ...(typeof params.scheduledHour === "number"
+        ? { scheduled_hour: params.scheduledHour }
+        : {}),
+      ...(params.word ? { word: params.word } : {}),
+    });
+  },
+
+  logNotificationPreferenceChanged(
+    notificationType: string,
+    enabled: boolean,
+  ): void {
+    log("notification_preference_changed", {
+      notification_type: notificationType,
+      enabled: enabled ? 1 : 0,
+    });
+  },
+
   /** Clears the `ad_gate_blocked` throttle map. Only meant for tests. */
   _resetAdGateThrottleForTesting(): void {
     adGateThrottleMap.clear();

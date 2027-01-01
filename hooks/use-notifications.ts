@@ -120,6 +120,30 @@ export const useNotifications = () => {
         weekend_enabled: updated.weekendEnabled,
         streak_enabled: updated.streakEnabled,
       });
+      if (typeof newPreferences.morningEnabled === "boolean") {
+        AnalyticsService.logNotificationPreferenceChanged(
+          "daily_word",
+          newPreferences.morningEnabled,
+        );
+      }
+      if (typeof newPreferences.afternoonEnabled === "boolean") {
+        AnalyticsService.logNotificationPreferenceChanged(
+          "curiosity",
+          newPreferences.afternoonEnabled,
+        );
+      }
+      if (typeof newPreferences.weekendEnabled === "boolean") {
+        AnalyticsService.logNotificationPreferenceChanged(
+          "weekend_special",
+          newPreferences.weekendEnabled,
+        );
+      }
+      if (typeof newPreferences.streakEnabled === "boolean") {
+        AnalyticsService.logNotificationPreferenceChanged(
+          "learning_streak",
+          newPreferences.streakEnabled,
+        );
+      }
       AnalyticsService.setUserProperties({
         notifications_enabled: String(
           updated.morningEnabled ||

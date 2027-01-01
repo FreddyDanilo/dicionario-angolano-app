@@ -282,6 +282,42 @@ export interface AnalyticsEventMap {
     current_version: string;
     latest_version: string;
   };
+
+  /** System notification permission dialog result. */
+  notification_permission_result: {
+    status: "granted" | "denied" | "provisional";
+    source: string;
+  };
+
+  /** A local notification was scheduled with the OS. */
+  notification_scheduled: {
+    notification_type: string;
+    scheduled_hour: number;
+    identifier?: string;
+  };
+
+  /** An immediate local notification was displayed. */
+  notification_shown: {
+    notification_type: string;
+    source: string;
+    is_error: number;
+  };
+
+  /** A user tapped on a notification (cold start or foreground/background). */
+  notification_clicked: {
+    notification_type: string;
+    delivery_kind: "scheduled" | "immediate";
+    launch_state: "cold_start" | "foreground_or_background";
+    action_taken: string;
+    scheduled_hour?: number;
+    word?: string;
+  };
+
+  /** A user toggled a notification preference switch. */
+  notification_preference_changed: {
+    notification_type: string;
+    enabled: number;
+  };
 }
 
 /** Every event name the app is allowed to send. */

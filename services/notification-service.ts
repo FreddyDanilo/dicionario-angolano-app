@@ -175,12 +175,22 @@ const scheduleNotification = async ({
         title: content.title,
         subtitle: content.subtitle,
         body: content.body,
-        data: content.data,
+        data: {
+          ...content.data,
+          deliveryKind: "scheduled",
+          scheduledHour: hour,
+          identifier,
+        },
         categoryIdentifier: content.categoryIdentifier,
         sound: true,
       },
       trigger,
     });
+    AnalyticsService.logNotificationScheduled(
+      content.data.type,
+      hour,
+      identifier,
+    );
   } catch { }
 };
 const scheduleWeeklyNotification = async (
@@ -301,6 +311,10 @@ const getSmartNotificationContent = async (
  */
 export const setupNotifications = async () => {
   const { status } = await Notifications.requestPermissionsAsync();
+  AnalyticsService.logNotificationPermissionResult(
+    status === "granted" ? "granted" : "denied",
+    "app_setup",
+  );
   if (status !== "granted") {
     return;
   }
@@ -400,6 +414,12 @@ export const setupNotifications = async () => {
 let isAppReady = false;
 let responseSubscription: Notifications.EventSubscription | null = null;
 let receivedSubscription: Notifications.EventSubscription | null = null;
+let lastHandledNotificationId: string | null = null;
+
+/** Resets tap deduplication state (intended for unit tests). */
+export const __resetNotificationTrackingForTests = () => {
+  lastHandledNotificationId = null;
+};
 
 /**
  * Marks the UI as ready to receive notification navigations.
@@ -427,10 +447,10 @@ export const setupNotificationListeners = async () => {
     responseSubscription = Notifications.addNotificationResponseReceivedListener(
       (response) => {
         if (isAppReady) {
-          handleNotificationResponse(response).catch(() => {});
+          handleNotificationResponse(response, "foreground_or_background").catch(() => {});
         } else {
           setTimeout(() => {
-            handleNotificationResponse(response).catch(() => {});
+            handleNotificationResponse(response, "foreground_or_background").catch(() => {});
           }, 2000);
         }
       }
@@ -438,23 +458,63 @@ export const setupNotificationListeners = async () => {
     try {
       const response = await Notifications.getLastNotificationResponseAsync();
       if (response && isAppReady) {
-        await handleNotificationResponse(response);
+        await handleNotificationResponse(response, "cold_start");
       }
     } catch {}
     receivedSubscription = Notifications.addNotificationReceivedListener(() => {});
   } catch {}
 };
 const handleNotificationResponse = async (
-  response: Notifications.NotificationResponse
+  response: Notifications.NotificationResponse,
+  launchState: "cold_start" | "foreground_or_background" = "foreground_or_background",
 ) => {
   try {
+    const identifier = response.notification.request.identifier;
+    if (identifier && identifier === lastHandledNotificationId) {
+      return;
+    }
+    if (identifier) {
+      lastHandledNotificationId = identifier;
+    }
+
     const { router } = await import("expo-router");
-    const data = response.notification.request.content.data || {};
-    if (data.type && typeof data.type === "string") {
-      AnalyticsService.logEvent("notification_opened", {
-        notification_type: data.type,
-        word: data.word ? String(data.word) : undefined,
-      });
+    const data = (response.notification.request.content.data || {}) as Record<string, unknown>;
+    const notificationType =
+      typeof data.type === "string" && data.type.length > 0
+        ? data.type
+        : "unknown";
+    const deliveryKind =
+      data.deliveryKind === "immediate" ? "immediate" : "scheduled";
+    const scheduledHour =
+      typeof data.scheduledHour === "number" ? data.scheduledHour : undefined;
+    const word = data.word ? String(data.word) : undefined;
+
+    let actionTaken = "open_home";
+    if (
+      (notificationType === NotificationType.DAILY_WORD ||
+        notificationType === NotificationType.CURIOSITY ||
+        notificationType === NotificationType.WEEKEND_SPECIAL) &&
+      word
+    ) {
+      actionTaken = "open_word";
+    } else if (notificationType === NotificationType.WEEKLY_CHALLENGE) {
+      actionTaken = "open_history";
+    } else if (notificationType === NotificationType.LEARNING_STREAK) {
+      actionTaken = "open_favorites";
+    } else if (word) {
+      actionTaken = "open_word";
+    }
+
+    AnalyticsService.logNotificationClicked({
+      notificationType,
+      deliveryKind,
+      launchState,
+      actionTaken,
+      scheduledHour,
+      word,
+    });
+
+    if (typeof data.type === "string" && data.type.length > 0) {
       await updateNotificationEngagement(data.type);
     }
     switch (data.type) {
@@ -583,7 +643,7 @@ export const handleInitialNotification = async () => {
     const response = await Notifications.getLastNotificationResponseAsync();
     if (response) {
       setTimeout(() => {
-        void handleNotificationResponse(response);
+        void handleNotificationResponse(response, "cold_start");
       }, 1000);
     }
   } catch {}
