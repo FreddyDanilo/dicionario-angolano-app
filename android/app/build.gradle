@@ -95,6 +95,12 @@ android {
         versionCode 121
         versionName "11.3.1"
 
+        manifestPlaceholders = [
+            admobAppId: System.getenv("EXPO_PUBLIC_ADMOB_ANDROID_APP_ID") ?: "ca-app-pub-3940256099942544~3347511713",
+            expoUpdateUrl: System.getenv("EXPO_PROJECT_ID") ? "https://u.expo.dev/${System.getenv("EXPO_PROJECT_ID")}" : "",
+            expoUpdatesEnabled: System.getenv("EXPO_PROJECT_ID") ? "true" : "false"
+        ]
+
         buildConfigField "String", "REACT_NATIVE_RELEASE_LEVEL", "\"${findProperty('reactNativeReleaseLevel') ?: 'stable'}\""
     }
     signingConfigs {
