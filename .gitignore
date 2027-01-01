@@ -52,6 +52,7 @@ expo-env.d.ts
 # Build artifacts
 artifacts/
 .release/
+modules/*/android/build/
 
 # Internal implementation plans & docs (never committed)
 /docs/
