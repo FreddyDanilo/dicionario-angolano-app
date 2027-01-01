@@ -27,8 +27,13 @@ import { Stack } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
 import { useCallback, useEffect, useState } from "react";
+import { Platform, TurboModuleRegistry } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { SafeAreaProvider } from "react-native-safe-area-context";
+
+if (Platform.OS === "android") {
+  TurboModuleRegistry.get("RNGestureHandlerModule");
+}
 
 installGlobalErrorHandler();
 void SplashScreen.preventAutoHideAsync();
