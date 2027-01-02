@@ -13,6 +13,7 @@ import {
   logAppOpenEvent,
 } from "@/services/app-initialization";
 import { legalConsentGateSettled } from "@/services/legal-consent";
+import { syncRemoteAdsConfig } from "@/services/remote-config-sync";
 import { afterDelay, afterInteractions } from "@/utils/event-loop";
 import { useLanguage } from "@/context/language-context";
 
@@ -73,6 +74,7 @@ export const useAppSetup = (
       if (resolution.canRequestAds) {
         void afterInteractions().then(async () => {
           if (!mounted) return;
+          void syncRemoteAdsConfig();
           const ready = await initializeAdsSdk();
           if (!mounted) return;
           setIsAdSdkReady(ready);

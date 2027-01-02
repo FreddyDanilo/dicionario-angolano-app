@@ -43,6 +43,9 @@ HSPLcom/bumptech/glide/RequestManager;->**(**)**
 HSPLcom/google/firebase/FirebaseApp;->**(**)**
 HSPLcom/google/firebase/provider/FirebaseInitProvider;->**(**)**
 HSPLio/invertase/firebase/app/ReactNativeFirebaseAppInitProvider;->**(**)**
+
+HSPLcom/google/android/gms/ads/**;->**(**)**
+HSPLcom/facebook/ads/**;->**(**)**
 `;
 
 /**

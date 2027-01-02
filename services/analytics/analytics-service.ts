@@ -9,10 +9,12 @@ import {
 
 import type { AnalyticsEventMap, AnalyticsEventName } from "./events";
 import { CrashlyticsService } from "../crashlytics";
+import { Platform } from "react-native";
 import {
   bucketLatencyMs,
   type AdConnectionType,
   type AdFailureReason,
+  type AdFloorTier,
   type AdGateReason,
   type AdTelemetryFormat,
 } from "@/utils/ad-error-classifier";
@@ -337,6 +339,35 @@ export const AnalyticsService = {
       ad_format: params.format,
       ad_surface: params.surface,
       failure_reason: params.failureReason,
+    });
+  },
+
+  /**
+   * Logs impression-level revenue under the non-reserved `paid_ad_impression`
+   * event so AdMob <-> Firebase auto-linking never double-counts revenue.
+   *
+   * @param params Impression-level revenue telemetry attributes.
+   */
+  logPaidAdImpression(params: {
+    valueMicros: number;
+    currency: string;
+    format: AdTelemetryFormat;
+    surface: string;
+    adSource: string;
+    floorTier: AdFloorTier;
+    personalized: boolean;
+    adUnitId?: string;
+  }): void {
+    log("paid_ad_impression", {
+      value_micros: Math.max(0, Math.round(params.valueMicros)),
+      currency: params.currency || "USD",
+      ad_format: params.format,
+      ad_surface: params.surface,
+      ad_source: params.adSource || "unknown",
+      floor_tier: params.floorTier,
+      ad_personalized: params.personalized ? "true" : "false",
+      ...(params.adUnitId ? { ad_unit_id: params.adUnitId } : {}),
+      ad_platform: Platform.OS,
     });
   },
 

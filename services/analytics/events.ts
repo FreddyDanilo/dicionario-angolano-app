@@ -1,6 +1,7 @@
 import type {
   AdConnectionType,
   AdFailureReason,
+  AdFloorTier,
   AdGateReason,
   AdTelemetryFormat,
 } from "@/utils/ad-error-classifier";
@@ -90,12 +91,15 @@ export interface AnalyticsEventMap {
     retry_count: number;
   };
 
-  /** Impression-level revenue reported by AdMob. */
-  ad_impression: {
-    value: number;
+  /** Impression-level revenue reported by AdMob without clashing with GA4's reserved `ad_impression`. */
+  paid_ad_impression: {
+    value_micros: number;
     currency: string;
-    precision?: number;
     ad_format: AdTelemetryFormat;
+    ad_surface: string;
+    ad_source: string;
+    floor_tier: AdFloorTier;
+    ad_personalized: string;
     ad_unit_id?: string;
     ad_platform: string;
   };
@@ -161,12 +165,6 @@ export interface AnalyticsEventMap {
   ad_rewarded_fallback_failed: {
     reason: string;
     ad_surface?: string;
-  };
-
-  /** A conservative App Open ad was presented on foreground resume. */
-  app_open_ad_shown: {
-    ad_unit: string | null;
-    background_seconds: number;
   };
 
   /** The user earned a rewarded 1-hour ad-free session. */
@@ -236,6 +234,12 @@ export interface AnalyticsEventMap {
   ad_native_failed: {
     screen: string;
     code?: string | number;
+  };
+
+  /** A native ad card was clicked by the user. */
+  ad_native_clicked: {
+    screen: string;
+    slot_id?: string;
   };
 
   /** A dictionary search returned zero results. */

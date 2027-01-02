@@ -12,24 +12,27 @@ export type AdTelemetryFormat =
   | "rewarded"
   | "rewarded_interstitial"
   | "native"
-  | "banner"
-  | "app_open";
+  | "banner";
+
+/** Cascade floor tier reported in ILRD and load telemetry. */
+export type AdFloorTier = "high_floor" | "all_prices" | "fallback";
 
 /** Canonical ad placement surfaces tracked across Dicionário Angolano screens. */
 export type AdTelemetrySurface =
   | "ad_free_1h"
   | "quiz_hint"
   | "word_navigation"
+  | "exercises_completion"
   | "search_interstitial"
   | "banner_home"
   | "banner_word"
   | "banner_word_detail"
+  | "banner_exercises"
   | "banner_search"
   | "banner_favorites"
   | "banner_history"
   | "native_word_list"
   | "native_word_detail"
-  | "app_open"
   | "unknown";
 
 /** Bounded canonical reasons explaining why an ad failed to load or show. */
@@ -296,9 +299,62 @@ export function resolveNativeSurface(slotOrScreen: string): AdTelemetrySurface {
     lower === "search" ||
     lower === "word_list" ||
     lower === "words" ||
+    lower.includes("words-list") ||
     lower.includes("native_word_list")
   ) {
     return "native_word_list";
+  }
+  return "unknown";
+}
+
+/** Minimal paid-event shape accepted by {@link toValueMicros} and {@link extractAdSourceName}. */
+export interface PaidEventLike {
+  /** Revenue value in currency units (e.g. USD). */
+  value?: number | null;
+  /** Exact micros as a decimal string when supplied by the SDK. */
+  valueMicros?: string | null;
+  /** Compact response info snapshot containing loaded adapter metadata. */
+  responseInfo?: {
+    responseId?: string | null;
+    loadedAdapterResponse?: {
+      adSourceName?: string | null;
+    } | null;
+  } | null;
+}
+
+/**
+ * Converts an AdMob paid event into an integer micro-currency value
+ * (`1_000_000` micros = 1 currency unit), preferring `valueMicros` when present.
+ *
+ * @param paid Paid event payload from the GMA SDK.
+ * @returns Non-negative integer micros.
+ */
+export function toValueMicros(paid: PaidEventLike): number {
+  if (typeof paid.valueMicros === "string" && paid.valueMicros.trim().length > 0) {
+    const parsed = Number.parseInt(paid.valueMicros, 10);
+    if (Number.isFinite(parsed) && parsed >= 0) {
+      return parsed;
+    }
+  }
+  if (typeof paid.value === "number" && Number.isFinite(paid.value) && paid.value > 0) {
+    return Math.round(paid.value * 1_000_000);
+  }
+  return 0;
+}
+
+/**
+ * Extracts a sanitized mediation ad source name (e.g. `"AdMob"`, `"Meta Audience Network"`)
+ * from an AdMob `responseInfo` payload.
+ *
+ * @param responseInfo Optional response info from a paid event or loaded ad.
+ * @returns Sanitized ad source name or `"unknown"`.
+ */
+export function extractAdSourceName(
+  responseInfo: PaidEventLike["responseInfo"] | undefined
+): string {
+  const raw = responseInfo?.loadedAdapterResponse?.adSourceName;
+  if (typeof raw === "string" && raw.trim().length > 0) {
+    return raw.trim().slice(0, 40);
   }
   return "unknown";
 }
