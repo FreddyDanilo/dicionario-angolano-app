@@ -183,54 +183,69 @@ export const NativeWordAdCard = memo(function NativeWordAdCard({
 
   /** Listen to real SDK IMPRESSION, CLICKED, and PAID events on the active NativeAd. */
   useEffect(() => {
-    if (!nativeAd || typeof nativeAd.addAdEventListener !== "function") {
+    if (
+      !nativeAd ||
+      typeof nativeAd.addAdEventListener !== "function" ||
+      (nativeAd as { destroyed?: boolean }).destroyed
+    ) {
       return undefined;
     }
 
     const surface = resolveNativeSurface(screenRef.current);
 
-    const impressionSub = nativeAd.addAdEventListener(
-      NativeAdEventType.IMPRESSION,
-      () => {
-        markNativeAdImpressed(resolvedSlotId);
-        AnalyticsService.logAdShown({
-          format: "native",
-          surface,
-          wasFallback: floorTier === "all_prices",
-          adAgeMs: loadedAtRef.current
-            ? Math.max(0, Date.now() - loadedAtRef.current)
-            : 0,
-        });
-      }
-    );
+    let impressionSub: ReturnType<NativeAd["addAdEventListener"]> | undefined;
+    let clickedSub: ReturnType<NativeAd["addAdEventListener"]> | undefined;
+    let paidSub: ReturnType<NativeAd["addAdEventListener"]> | undefined;
 
-    const clickedSub = nativeAd.addAdEventListener(
-      NativeAdEventType.CLICKED,
-      () => {
-        AnalyticsService.logEvent("ad_native_clicked", {
-          screen: screenRef.current,
-          slot_id: resolvedSlotId,
-        });
-      }
-    );
+    try {
+      impressionSub = nativeAd.addAdEventListener(
+        NativeAdEventType.IMPRESSION,
+        () => {
+          markNativeAdImpressed(resolvedSlotId);
+          AnalyticsService.logAdShown({
+            format: "native",
+            surface,
+            wasFallback: floorTier === "all_prices",
+            adAgeMs: loadedAtRef.current
+              ? Math.max(0, Date.now() - loadedAtRef.current)
+              : 0,
+          });
+        }
+      );
 
-    const paidSub = nativeAd.addAdEventListener(
-      NativeAdEventType.PAID,
-      (paid) => {
-        AnalyticsService.logPaidAdImpression({
-          valueMicros: toValueMicros(paid),
-          currency: paid.currency,
-          format: "native",
-          surface,
-          adSource: extractAdSourceName(
-            paid.responseInfo ?? nativeAd.responseInfo
-          ),
-          floorTier,
-          personalized,
-          adUnitId: nativeAd.adUnitId,
-        });
-      }
-    );
+      clickedSub = nativeAd.addAdEventListener(
+        NativeAdEventType.CLICKED,
+        () => {
+          AnalyticsService.logEvent("ad_native_clicked", {
+            screen: screenRef.current,
+            slot_id: resolvedSlotId,
+          });
+        }
+      );
+
+      paidSub = nativeAd.addAdEventListener(
+        NativeAdEventType.PAID,
+        (paid) => {
+          AnalyticsService.logPaidAdImpression({
+            valueMicros: toValueMicros(paid),
+            currency: paid.currency,
+            format: "native",
+            surface,
+            adSource: extractAdSourceName(
+              paid.responseInfo ?? nativeAd.responseInfo
+            ),
+            floorTier,
+            personalized,
+            adUnitId: nativeAd.adUnitId,
+          });
+        }
+      );
+    } catch {
+      impressionSub?.remove();
+      clickedSub?.remove();
+      paidSub?.remove();
+      return undefined;
+    }
 
     return () => {
       impressionSub?.remove();
@@ -239,7 +254,12 @@ export const NativeWordAdCard = memo(function NativeWordAdCard({
     };
   }, [nativeAd, resolvedSlotId, floorTier, personalized]);
 
-  if (!canLoad || !nativeAd || !nativeAd.headline?.trim()) {
+  if (
+    !canLoad ||
+    !nativeAd ||
+    (nativeAd as { destroyed?: boolean }).destroyed ||
+    !nativeAd.headline?.trim()
+  ) {
     return null;
   }
 
