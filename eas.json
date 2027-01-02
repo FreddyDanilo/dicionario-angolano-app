@@ -1,6 +1,6 @@
 {
   "cli": {
-    "appVersionSource": "remote",
+    "appVersionSource": "local",
     "version": ">= 10.0.0"
   },
   "build": {
@@ -20,7 +20,7 @@
       }
     },
     "production": {
-      "autoIncrement": true,
+      "autoIncrement": false,
       "node": "20.19.4",
       "environment": "production",
       "channel": "production",
