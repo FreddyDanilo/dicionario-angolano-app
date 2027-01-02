@@ -26,32 +26,38 @@ const parseUnitIds = (raw: string | undefined): string[] =>
 
 /** Android Interstitial High-Floor ad unit ID (index 0). */
 export const ANDROID_INTERSTITIAL_HIGH_FLOOR_ID = (
-  process.env.EXPO_PUBLIC_ADMOB_ANDROID_INTERSTITIAL_HIGH_FLOOR_ID ?? ""
+  process.env.EXPO_PUBLIC_ADMOB_ANDROID_INTERSTITIAL_HIGH_FLOOR_ID ??
+  "ca-app-pub-7375529848779450/5605046702"
 ).trim();
 
 /** iOS Interstitial High-Floor ad unit ID (index 0). */
 export const IOS_INTERSTITIAL_HIGH_FLOOR_ID = (
-  process.env.EXPO_PUBLIC_ADMOB_IOS_INTERSTITIAL_HIGH_FLOOR_ID ?? ""
+  process.env.EXPO_PUBLIC_ADMOB_IOS_INTERSTITIAL_HIGH_FLOOR_ID ??
+  "ca-app-pub-7375529848779450/2032011080"
 ).trim();
 
 /** Android Rewarded High-Floor ad unit ID (index 0). */
 export const ANDROID_REWARDED_HIGH_FLOOR_ID = (
-  process.env.EXPO_PUBLIC_ADMOB_ANDROID_REWARDED_HIGH_FLOOR_ID ?? ""
+  process.env.EXPO_PUBLIC_ADMOB_ANDROID_REWARDED_HIGH_FLOOR_ID ??
+  "ca-app-pub-7375529848779450/1177406054"
 ).trim();
 
 /** iOS Rewarded High-Floor ad unit ID (index 0). */
 export const IOS_REWARDED_HIGH_FLOOR_ID = (
-  process.env.EXPO_PUBLIC_ADMOB_IOS_REWARDED_HIGH_FLOOR_ID ?? ""
+  process.env.EXPO_PUBLIC_ADMOB_IOS_REWARDED_HIGH_FLOOR_ID ??
+  "ca-app-pub-7375529848779450/7551242711"
 ).trim();
 
 /** Android Native High-Floor ad unit ID (index 0). */
 export const ANDROID_NATIVE_HIGH_FLOOR_ID = (
-  process.env.EXPO_PUBLIC_ADMOB_ANDROID_NATIVE_HIGH_FLOOR_ID ?? ""
+  process.env.EXPO_PUBLIC_ADMOB_ANDROID_NATIVE_HIGH_FLOOR_ID ??
+  "ca-app-pub-7375529848779450/6123921457"
 ).trim();
 
 /** iOS Native High-Floor ad unit ID (index 0). */
 export const IOS_NATIVE_HIGH_FLOOR_ID = (
-  process.env.EXPO_PUBLIC_ADMOB_IOS_NATIVE_HIGH_FLOOR_ID ?? ""
+  process.env.EXPO_PUBLIC_ADMOB_IOS_NATIVE_HIGH_FLOOR_ID ??
+  "ca-app-pub-7375529848779450/8864324381"
 ).trim();
 
 // ============================================================================
@@ -87,11 +93,17 @@ const ANDROID_INTERSTITIAL_ALL_PRICES_IDS = parseUnitIds(
     DEFAULT_ANDROID_INTERSTITIAL_ID,
 );
 
+const DEFAULT_IOS_REWARDED_ID =
+  "ca-app-pub-7375529848779450/1454380872";
+const DEFAULT_ANDROID_REWARDED_ID =
+  "ca-app-pub-7375529848779450/6515135863";
+
 const IOS_REWARDED_ALL_PRICES_ID = (
-  process.env.EXPO_PUBLIC_ADMOB_IOS_REWARDED_ID ?? ""
+  process.env.EXPO_PUBLIC_ADMOB_IOS_REWARDED_ID ?? DEFAULT_IOS_REWARDED_ID
 ).trim();
 const ANDROID_REWARDED_ALL_PRICES_ID = (
-  process.env.EXPO_PUBLIC_ADMOB_ANDROID_REWARDED_ID ?? ""
+  process.env.EXPO_PUBLIC_ADMOB_ANDROID_REWARDED_ID ??
+  DEFAULT_ANDROID_REWARDED_ID
 ).trim();
 
 const IOS_REWARDED_INTERSTITIAL_ID = (
