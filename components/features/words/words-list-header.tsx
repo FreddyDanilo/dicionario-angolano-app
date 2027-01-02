@@ -88,7 +88,9 @@ function AnimatedButton({
             fill={isFilled ? item.color : "none"} 
           />
         </Animated.View>
-        <Text style={styles.buttonText}>{item.label}</Text>
+        <Text style={styles.buttonText} numberOfLines={1}>
+          {item.label}
+        </Text>
       </Animated.View>
     </SpringPressable>
   );
@@ -159,12 +161,14 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
     flexDirection: "row",
     alignItems: "center",
+    alignSelf: "flex-start",
     gap: 8,
   },
   buttonText: {
     fontSize: 13,
     fontFamily: "SpaceGrotesk_600SemiBold",
     color: tailwindColors.gray["800"],
+    flexShrink: 0,
   },
   randomWordContainer: {
     marginTop: 20,
