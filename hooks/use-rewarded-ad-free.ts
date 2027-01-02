@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { AppState, Platform } from "react-native";
+import { AppState } from "react-native";
 import {
   useRewardedAd,
   useRewardedInterstitialAd,
@@ -7,12 +7,14 @@ import {
 
 import {
   REWARDED_FALLBACK_TIMEOUT_MS,
+  REWARDED_PRIMARY_TIMEOUT_CELLULAR_MS,
   REWARDED_PRIMARY_TIMEOUT_MS,
   buildAdRequestOptions,
-  getRewardedAdUnitId,
+  getRewardedCascadeUnitIds,
   getRewardedInterstitialAdUnitId,
 } from "@/constants/ads";
 import { useAds } from "@/context/ads-context";
+import { useLanguage } from "@/context/language-context";
 import { useMonetization } from "@/context/monetization-context";
 import { AnalyticsService } from "@/services/analytics";
 import {
@@ -21,7 +23,10 @@ import {
 } from "@/services/ad-free-session";
 import {
   classifyAdError,
+  extractAdSourceName,
+  toValueMicros,
   type AdConnectionType,
+  type AdFloorTier,
   type AdGateReason,
 } from "@/utils/ad-error-classifier";
 
@@ -52,19 +57,22 @@ export interface UseRewardedAdFreeResult {
 
 /**
  * Manages rewarded ads for the 1-hour ad-free mode and optional quiz hints,
- * with a policy-safe Tier 1 (`Rewarded`, 5s timeout) -> Tier 2
+ * with a policy-safe 2-tier High-Floor -> All-Prices cascade on Tier 1
+ * (`Rewarded`, 5s Wi-Fi / 6.5s cellular timeout) -> Tier 2
  * (`Rewarded Interstitial`, 5s timeout) automatic fallback cascade.
  *
+ * - 100% opt-in on user tap: zero speculative preloads on `/menu` or `/exercises` mount.
+ * - Never reloads after granting a 1-hour ad-free session (`isAdFreeActive === true`).
+ * - Destroys Tier 1 immediately on timeout or cancellation so no phantom background
+ *   fills degrade Show Rate.
  * - Both tiers use Google AdMob Network exclusively (no Meta Audience Network).
- * - Protects active Tier 2 attempts from stale Tier 1 errors via `stageRef`.
- * - Cancels pending show attempts immediately on unmount or app backgrounding.
- * - Reports all 6 canonical ad health events plus fallback and revenue telemetry.
  *
  * @returns Rewarded ad state and triggers.
  */
 export function useRewardedAdFree(): UseRewardedAdFreeResult {
   const { isAdSdkReady, consent } = useMonetization();
   const { canRequestAds, personalizedAdsAllowed } = consent;
+  const { locale } = useLanguage();
   const {
     isOffline,
     isAdFreeActive,
@@ -72,16 +80,28 @@ export function useRewardedAdFree(): UseRewardedAdFreeResult {
     connectionType = "unknown",
   } = useAds();
 
-  const primaryAdUnitId = useMemo(() => getRewardedAdUnitId(), []);
+  const primaryCascadeUnits = useMemo(() => getRewardedCascadeUnitIds(), []);
   const fallbackAdUnitId = useMemo(() => getRewardedInterstitialAdUnitId(), []);
+
+  const [primaryTierIndex, setPrimaryTierIndex] = useState(0);
+
+  const clampedPrimaryTier = Math.min(
+    primaryTierIndex,
+    Math.max(0, primaryCascadeUnits.length - 1)
+  );
+  const primaryAdUnitId = primaryCascadeUnits[clampedPrimaryTier] ?? null;
+  const primaryFloorTier: AdFloorTier =
+    primaryCascadeUnits.length > 1 && clampedPrimaryTier === 0
+      ? "high_floor"
+      : "all_prices";
 
   const hasAnyUnit = Boolean(primaryAdUnitId || fallbackAdUnitId);
   const isRewardedAvailable =
     hasAnyUnit && isAdSdkReady && canRequestAds && !isOffline;
 
   const requestOptions = useMemo(
-    () => buildAdRequestOptions({ personalizedAdsAllowed }),
-    [personalizedAdsAllowed]
+    () => buildAdRequestOptions({ personalizedAdsAllowed, locale }),
+    [personalizedAdsAllowed, locale]
   );
 
   const primary = useRewardedAd({
@@ -100,6 +120,7 @@ export function useRewardedAdFree(): UseRewardedAdFreeResult {
 
   const stageRef = useRef<AttemptStage>("idle");
   const pendingShowRef = useRef(false);
+  const pendingPrimaryCascadeRef = useRef(false);
   const pendingRewardCallbackRef = useRef<(() => void) | null>(null);
   const surfaceRef = useRef<"ad_free_1h" | "quiz_hint">("ad_free_1h");
   const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -133,11 +154,19 @@ export function useRewardedAdFree(): UseRewardedAdFreeResult {
 
   const cancelPending = useCallback(() => {
     clearPendingTimeout();
+    if (stageRef.current === "primary" || primary.status === "loading") {
+      primary.destroy?.();
+    }
+    if (stageRef.current === "fallback" || fallback.status === "loading") {
+      fallback.destroy?.();
+    }
     pendingShowRef.current = false;
+    pendingPrimaryCascadeRef.current = false;
     pendingRewardCallbackRef.current = null;
     stageRef.current = "idle";
+    setPrimaryTierIndex(0);
     setIsCascading(false);
-  }, [clearPendingTimeout]);
+  }, [clearPendingTimeout, primary, fallback]);
 
   /** Cancel pending attempts on unmount or when the app moves to background. */
   useEffect(() => {
@@ -181,6 +210,7 @@ export function useRewardedAdFree(): UseRewardedAdFreeResult {
   const startFallbackAttempt = useCallback(() => {
     const surface = surfaceRef.current;
     clearPendingTimeout();
+    pendingPrimaryCascadeRef.current = false;
 
     if (!fallbackAdUnitId) {
       AnalyticsService.logAdRewardedFallbackFailed("unconfigured", surface);
@@ -206,6 +236,7 @@ export function useRewardedAdFree(): UseRewardedAdFreeResult {
         ? Date.now() - fallbackRequestStartedAtRef.current
         : REWARDED_FALLBACK_TIMEOUT_MS;
 
+      fallback.destroy?.();
       AnalyticsService.logAdLoadFailed({
         format: "rewarded_interstitial",
         surface,
@@ -249,7 +280,8 @@ export function useRewardedAdFree(): UseRewardedAdFreeResult {
       AnalyticsService.logAdShown({
         format: "rewarded",
         surface,
-        wasFallback: false,
+        wasFallback:
+          primaryFloorTier === "all_prices" && primaryCascadeUnits.length > 1,
         adAgeMs,
       });
     } catch {
@@ -258,26 +290,33 @@ export function useRewardedAdFree(): UseRewardedAdFreeResult {
         surface,
         failureReason: "show_exception",
       });
+      primary.destroy?.();
       startFallbackAttempt();
     }
-  }, [primary, startFallbackAttempt]);
+  }, [primary, primaryFloorTier, primaryCascadeUnits.length, startFallbackAttempt]);
 
-  /** Warm a single Tier 1 rewarded creative while the screen is mounted and eligible. */
+  /** Trigger the All-Prices Rewarded unit immediately after High-Floor no-fill. */
+  const { load: loadPrimary, destroy: destroyPrimary } = primary;
   useEffect(() => {
-    if (!isRewardedAvailable || !primaryAdUnitId) return;
-    if (primary.status === "idle") {
-      primaryRequestStartedAtRef.current = Date.now();
-      lastPrimaryFailedStatusRef.current = null;
-      lastPrimaryLoadedRef.current = false;
-      AnalyticsService.logAdRequest({
-        format: "rewarded",
-        surface: surfaceRef.current,
-        connectionType: connectionTypeRef.current,
-        personalized: personalizedRef.current,
-      });
-      primary.load();
+    if (!pendingPrimaryCascadeRef.current) return;
+    if (stageRef.current !== "primary" || !pendingShowRef.current) {
+      pendingPrimaryCascadeRef.current = false;
+      return;
     }
-  }, [isRewardedAvailable, primaryAdUnitId, primary]);
+    if (primary.status !== "idle") return;
+
+    pendingPrimaryCascadeRef.current = false;
+    primaryRequestStartedAtRef.current = Date.now();
+    lastPrimaryFailedStatusRef.current = null;
+    lastPrimaryLoadedRef.current = false;
+    AnalyticsService.logAdRequest({
+      format: "rewarded",
+      surface: surfaceRef.current,
+      connectionType: connectionTypeRef.current,
+      personalized: personalizedRef.current,
+    });
+    loadPrimary();
+  }, [primary.status, loadPrimary, primaryTierIndex]);
 
   /** Handle Tier 1 (`rewarded`) loaded. */
   useEffect(() => {
@@ -309,7 +348,7 @@ export function useRewardedAdFree(): UseRewardedAdFreeResult {
     }
   }, [primary.status, clearPendingTimeout, showPrimaryNow]);
 
-  /** Handle Tier 1 (`rewarded`) failure/no-fill -> cascade to Tier 2 if user is waiting. */
+  /** Handle Tier 1 (`rewarded`) failure/no-fill -> cascade High Floor -> All Prices -> Tier 2. */
   useEffect(() => {
     if (primary.status !== "error" && primary.status !== "no-fill") {
       lastPrimaryFailedStatusRef.current = null;
@@ -317,7 +356,30 @@ export function useRewardedAdFree(): UseRewardedAdFreeResult {
     }
 
     const classified = classifyAdError(primary.error, primary.status);
-    const failKey = `${primary.status}:${classified.reason}:${classified.errorCode}`;
+    const failKey = `${clampedPrimaryTier}:${primary.status}:${classified.reason}:${classified.errorCode}`;
+    const isNoFill =
+      primary.status === "no-fill" ||
+      classified.reason === "no_fill" ||
+      classified.reason === "mediation_no_fill";
+
+    /** Guard: never let a stale Tier 1 error disrupt an active Tier 2 attempt. */
+    if (stageRef.current === "fallback") {
+      return;
+    }
+
+    // Cascade High-Floor Rewarded -> All-Prices Rewarded silently when user is waiting.
+    if (
+      isNoFill &&
+      pendingShowRef.current &&
+      stageRef.current === "primary" &&
+      clampedPrimaryTier + 1 < primaryCascadeUnits.length
+    ) {
+      destroyPrimary?.();
+      pendingPrimaryCascadeRef.current = true;
+      setPrimaryTierIndex(clampedPrimaryTier + 1);
+      return;
+    }
+
     if (lastPrimaryFailedStatusRef.current !== failKey) {
       lastPrimaryFailedStatusRef.current = failKey;
       const latencyMs = primaryRequestStartedAtRef.current
@@ -334,37 +396,38 @@ export function useRewardedAdFree(): UseRewardedAdFreeResult {
       });
     }
 
-    /** Guard: never let a stale Tier 1 error disrupt an active Tier 2 attempt. */
-    if (stageRef.current === "fallback") {
-      return;
-    }
-
     if (pendingShowRef.current && stageRef.current === "primary") {
+      destroyPrimary?.();
       startFallbackAttempt();
     }
-  }, [primary.status, primary.error, startFallbackAttempt]);
+  }, [
+    primary.status,
+    primary.error,
+    destroyPrimary,
+    clampedPrimaryTier,
+    primaryCascadeUnits.length,
+    startFallbackAttempt,
+  ]);
 
-  /** Handle Tier 1 (`rewarded`) closed. */
+  /**
+   * Handle Tier 1 (`rewarded`) closed.
+   *
+   * Never speculatively reloads after close (especially after granting 1h
+   * ad-free when `isAdFreeActive === true`).
+   */
   useEffect(() => {
     if (primary.status !== "closed") return;
 
     if (stageRef.current === "primary") {
-      cancelPending();
+      clearPendingTimeout();
+      pendingShowRef.current = false;
+      pendingPrimaryCascadeRef.current = false;
+      pendingRewardCallbackRef.current = null;
+      stageRef.current = "idle";
+      setPrimaryTierIndex(0);
+      setIsCascading(false);
     }
-
-    if (isRewardedAvailable && primaryAdUnitId) {
-      primaryRequestStartedAtRef.current = Date.now();
-      lastPrimaryFailedStatusRef.current = null;
-      lastPrimaryLoadedRef.current = false;
-      AnalyticsService.logAdRequest({
-        format: "rewarded",
-        surface: surfaceRef.current,
-        connectionType: connectionTypeRef.current,
-        personalized: personalizedRef.current,
-      });
-      primary.load();
-    }
-  }, [primary.status, primary, isRewardedAvailable, primaryAdUnitId, cancelPending]);
+  }, [primary.status, clearPendingTimeout]);
 
   /** Handle Tier 2 (`rewarded_interstitial`) loaded. */
   useEffect(() => {
@@ -435,9 +498,14 @@ export function useRewardedAdFree(): UseRewardedAdFreeResult {
     if (fallback.status !== "closed") return;
 
     if (stageRef.current === "fallback") {
-      cancelPending();
+      clearPendingTimeout();
+      pendingShowRef.current = false;
+      pendingRewardCallbackRef.current = null;
+      stageRef.current = "idle";
+      setPrimaryTierIndex(0);
+      setIsCascading(false);
     }
-  }, [fallback.status, cancelPending]);
+  }, [fallback.status, clearPendingTimeout]);
 
   /** Unified reward grant across Tier 1 (`rewarded`) and Tier 2 (`rewarded_interstitial`). */
   useEffect(() => {
@@ -449,7 +517,7 @@ export function useRewardedAdFree(): UseRewardedAdFreeResult {
     callback();
   }, [primary.earnedReward, fallback.earnedReward]);
 
-  /** Forward Tier 1 impression-level revenue to GA4 once per paid event. */
+  /** Forward Tier 1 impression-level revenue to GA4 under `paid_ad_impression`. */
   useEffect(() => {
     if (!primary.revenue || !primaryAdUnitId) return;
 
@@ -459,17 +527,19 @@ export function useRewardedAdFree(): UseRewardedAdFreeResult {
     if (lastPrimaryRevenueKeyRef.current === key) return;
 
     lastPrimaryRevenueKeyRef.current = key;
-    AnalyticsService.logEvent("ad_impression", {
-      value: primary.revenue.value,
+    AnalyticsService.logPaidAdImpression({
+      valueMicros: toValueMicros(primary.revenue),
       currency: primary.revenue.currency,
-      precision: primary.revenue.precision,
-      ad_format: "rewarded",
-      ad_unit_id: primaryAdUnitId,
-      ad_platform: Platform.OS,
+      format: "rewarded",
+      surface: surfaceRef.current,
+      adSource: extractAdSourceName(primary.revenue.responseInfo),
+      floorTier: primaryFloorTier,
+      personalized: personalizedRef.current,
+      adUnitId: primaryAdUnitId,
     });
-  }, [primary.revenue, primaryAdUnitId]);
+  }, [primary.revenue, primaryAdUnitId, primaryFloorTier]);
 
-  /** Forward Tier 2 impression-level revenue to GA4 once per paid event. */
+  /** Forward Tier 2 impression-level revenue to GA4 under `paid_ad_impression`. */
   useEffect(() => {
     if (!fallback.revenue || !fallbackAdUnitId) return;
 
@@ -479,13 +549,15 @@ export function useRewardedAdFree(): UseRewardedAdFreeResult {
     if (lastFallbackRevenueKeyRef.current === key) return;
 
     lastFallbackRevenueKeyRef.current = key;
-    AnalyticsService.logEvent("ad_impression", {
-      value: fallback.revenue.value,
+    AnalyticsService.logPaidAdImpression({
+      valueMicros: toValueMicros(fallback.revenue),
       currency: fallback.revenue.currency,
-      precision: fallback.revenue.precision,
-      ad_format: "rewarded_interstitial",
-      ad_unit_id: fallbackAdUnitId,
-      ad_platform: Platform.OS,
+      format: "rewarded_interstitial",
+      surface: surfaceRef.current,
+      adSource: extractAdSourceName(fallback.revenue.responseInfo),
+      floorTier: "fallback",
+      personalized: personalizedRef.current,
+      adUnitId: fallbackAdUnitId,
     });
   }, [fallback.revenue, fallbackAdUnitId]);
 
@@ -531,6 +603,11 @@ export function useRewardedAdFree(): UseRewardedAdFreeResult {
         return true;
       }
 
+      const primaryTimeoutMs =
+        connectionTypeRef.current === "cellular"
+          ? REWARDED_PRIMARY_TIMEOUT_CELLULAR_MS
+          : REWARDED_PRIMARY_TIMEOUT_MS;
+
       pendingShowRef.current = true;
       timeoutRef.current = setTimeout(() => {
         timeoutRef.current = null;
@@ -538,8 +615,10 @@ export function useRewardedAdFree(): UseRewardedAdFreeResult {
 
         const latencyMs = primaryRequestStartedAtRef.current
           ? Date.now() - primaryRequestStartedAtRef.current
-          : REWARDED_PRIMARY_TIMEOUT_MS;
+          : primaryTimeoutMs;
 
+        // Destroy Tier 1 immediately on timeout to prevent phantom background fills.
+        primary.destroy?.();
         AnalyticsService.logAdLoadFailed({
           format: "rewarded",
           surface,
@@ -550,7 +629,7 @@ export function useRewardedAdFree(): UseRewardedAdFreeResult {
           personalized: personalizedRef.current,
         });
         startFallbackAttempt();
-      }, REWARDED_PRIMARY_TIMEOUT_MS);
+      }, primaryTimeoutMs);
 
       if (primary.status !== "loading") {
         primaryRequestStartedAtRef.current = Date.now();

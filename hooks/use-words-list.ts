@@ -1,6 +1,7 @@
 import { useMemo } from "react";
 import { useApp } from "@/context/app-context";
 import { useLanguage } from "@/context/language-context";
+import { getRemoteAdsConfig } from "@/services/remote-config-sync";
 import type { Word } from "@/types/word";
 /** A dictionary word row in the words list. */
 interface WordItem {
@@ -47,12 +48,14 @@ interface HeaderItem {
   /** Stable key for the header. */
   id: string;
 }
-/** An inline native ad card injected into the word list (max 2 slots). */
+/** An inline native ad card injected into the word list (isolated slots). */
 interface NativeAdItem {
   /** Discriminant used by the list renderer. */
   type: "native_ad";
-  /** Slot identifier (1 or 2). */
+  /** Zero-based slot index (0, 1, 2). */
   slotIndex: number;
+  /** Stable slot identifier (`words-list-0`, `words-list-1`, `words-list-2`). */
+  slotId: string;
   /** Stable key for the ad slot. */
   id: string;
 }
@@ -130,17 +133,30 @@ export function useWordsList() {
       }
     }
 
-    if (baseList.length >= 5) {
+    const nativePositions = getRemoteAdsConfig().nativePositions;
+    const minItemsForFirstAd = (nativePositions[0] ?? 4) + 1;
+
+    if (baseList.length >= minItemsForFirstAd) {
+      const positionToSlotIndex = new Map<number, number>();
+      nativePositions.forEach((pos, idx) => {
+        positionToSlotIndex.set(pos, idx);
+      });
+
       const withAds: ListItem[] = [];
       let contentCount = 0;
       for (const item of baseList) {
         withAds.push(item);
         if (item.type !== "header") {
           contentCount += 1;
-          if (contentCount === 4) {
-            withAds.push({ type: "native_ad", slotIndex: 1, id: "native-ad-slot-1" });
-          } else if (contentCount === 16 && baseList.length >= 18) {
-            withAds.push({ type: "native_ad", slotIndex: 2, id: "native-ad-slot-2" });
+          const slotIndex = positionToSlotIndex.get(contentCount);
+          if (slotIndex !== undefined && baseList.length >= contentCount + 1) {
+            const slotId = `words-list-${slotIndex}`;
+            withAds.push({
+              type: "native_ad",
+              slotIndex,
+              slotId,
+              id: `native-ad-${slotId}`,
+            });
           }
         }
       }

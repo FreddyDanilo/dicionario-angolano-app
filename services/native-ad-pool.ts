@@ -1,28 +1,44 @@
 import { AppState, type AppStateStatus } from "react-native";
 import { NativeAd } from "react-native-google-mobile-ads";
 
-import { buildAdRequestOptions, getNativeAdUnitId } from "@/constants/ads";
+import { getNativeCascadeUnitIds } from "@/constants/ads";
 import { getLastKnownConnectionType } from "@/hooks/use-network-status";
 import { AnalyticsService } from "@/services/analytics";
+import { getRemoteAdsConfig } from "@/services/remote-config-sync";
 import {
   classifyAdError,
   resolveNativeSurface,
   type AdConnectionType,
+  type AdFloorTier,
 } from "@/utils/ad-error-classifier";
+import {
+  buildNativeAdRequestOptions,
+  type AdTargetingLocale,
+} from "@/utils/ad-targeting";
 
-/** Maximum number of ready NativeAd instances kept warm in memory. */
-export const NATIVE_AD_POOL_MAX_SIZE = 3;
+/** Maximum number of slot-indexed NativeAd entries retained in memory. */
+export const NATIVE_AD_POOL_MAX_SIZE = 8;
 
 /** Native ad time-to-live (50 minutes; AdMob expires creatives after 60). */
 export const NATIVE_AD_TTL_MS = 50 * 60 * 1000;
 
-/** Cooldown (ms) after a load error before allowing automatic background refill. */
-const REFILL_FAILURE_COOLDOWN_MS = 30_000;
+/** Cooldown (ms) after all cascade tiers return no-fill for a surface. */
+export const NATIVE_NO_FILL_COOLDOWN_MS = 45_000;
 
-/** Options passed when acquiring or warming up native ads from the pool. */
+/** Fast-bypass window (ms) for High Floor after 2 consecutive surface misses. */
+export const NATIVE_HIGH_FLOOR_BYPASS_MS = 30_000;
+
+/** Consecutive High-Floor misses on a surface required to trigger fast-bypass. */
+const HIGH_FLOOR_MISS_THRESHOLD = 2;
+
+/** Options passed when acquiring a slot-indexed NativeAd from the pool. */
 export interface NativeAdPoolRequestOptions {
+  /** Stable slot identifier isolating creatives across list and detail cards. */
+  slotId?: string;
   /** Whether personalized ads are allowed by UMP consent and user preference. */
   personalizedAdsAllowed: boolean;
+  /** Active interface locale (`"pt"` or `"en"`). */
+  locale?: AdTargetingLocale;
   /** Optional dictionary headword for contextual `contentUrl` and `keywords`. */
   word?: string;
   /** Optional category or grammatical class for contextual `keywords`. */
@@ -33,36 +49,59 @@ export interface NativeAdPoolRequestOptions {
   connectionType?: AdConnectionType;
 }
 
-interface PooledNativeAd {
+/** Result returned by {@link NativeAdPool.acquireSlot}. */
+export interface AcquiredNativeSlot {
+  /** Stable slot identifier. */
+  slotId: string;
+  /** Loaded NativeAd creative. */
   ad: NativeAd;
+  /** Floor tier that filled this creative. */
+  floorTier: AdFloorTier;
+  /** Timestamp (ms) when the creative finished loading. */
   loadedAt: number;
-  personalizedAdsAllowed: boolean;
+  /** Whether this result came from an existing warm slot or a fresh request. */
+  loadOrigin: "fresh" | "pool";
 }
 
-interface PendingWaiter {
-  resolve: (ad: NativeAd | null) => void;
+interface SlotEntry {
+  slotId: string;
+  ad: NativeAd;
+  loadedAt: number;
+  lastAccessAt: number;
   personalizedAdsAllowed: boolean;
+  floorTier: AdFloorTier;
+  impressedAt: number | null;
+  refCount: number;
+}
+
+interface SurfaceCascadeHealth {
+  consecutiveHighFloorMisses: number;
+  bypassHighFloorUntil: number;
+  noFillCooldownUntil: number;
 }
 
 /**
- * Persistent in-memory pool of preloaded {@link NativeAd} instances.
+ * Slot-indexed in-memory pool of {@link NativeAd} creatives with ref-counting,
+ * post-impression rotation, and a 2-tier High-Floor -> All-Prices cascade.
  *
- * Prevents wasted AdMob/Meta requests when `FlashList` recycles rows or when
- * the user types in search, while respecting a 50 minute TTL, deduplicating
- * concurrent in-flight requests, and pausing refills while backgrounded.
+ * - Zero speculative background fills (`scheduleRefill` eliminated).
+ * - Never destroys a mounted slot (`refCount > 0`).
+ * - Never recycles an already-impressed creative into another slot; rotates an
+ *   impressed slot after `nativeRefreshAfterImpressionSec` (default 45s) once unmounted.
+ * - Cascades High Floor (2.2s timeout + late-response cleanup) -> All Prices,
+ *   with a 30s fast-bypass after 2 consecutive High-Floor misses and a 45s
+ *   surface `no_fill` cooldown.
  */
 export class NativeAdPool {
   private readonly maxSize: number;
   private readonly ttlMs: number;
-  private ready: PooledNativeAd[] = [];
-  private inFlight = new Map<string, Promise<NativeAd | null>>();
-  private waiters: PendingWaiter[] = [];
+  private slots = new Map<string, SlotEntry>();
+  private inFlight = new Map<string, Promise<AcquiredNativeSlot | null>>();
+  private surfaceHealth = new Map<string, SurfaceCascadeHealth>();
   private lastPersonalization: boolean | null = null;
-  private lastFailureAt = 0;
   private appState: AppStateStatus =
     (AppState.currentState as AppStateStatus | undefined) ?? "active";
   private appStateSubscription: { remove: () => void } | null = null;
-  private requestCounter = 0;
 
   constructor(
     maxSize: number = NATIVE_AD_POOL_MAX_SIZE,
@@ -100,21 +139,17 @@ export class NativeAdPool {
     return this.appState === "active";
   }
 
-  /**
-   * Removes and destroys any cached native ads whose TTL has elapsed.
-   *
-   * @param now Current timestamp in milliseconds.
-   */
-  public pruneExpired(now: number = Date.now()): void {
-    const kept: PooledNativeAd[] = [];
-    for (const entry of this.ready) {
-      if (now - entry.loadedAt >= this.ttlMs) {
-        this.safeDestroy(entry.ad);
-      } else {
-        kept.push(entry);
-      }
+  private getSurfaceHealth(surface: string): SurfaceCascadeHealth {
+    let health = this.surfaceHealth.get(surface);
+    if (!health) {
+      health = {
+        consecutiveHighFloorMisses: 0,
+        bypassHighFloorUntil: 0,
+        noFillCooldownUntil: 0,
+      };
+      this.surfaceHealth.set(surface, health);
     }
-    this.ready = kept;
+    return health;
   }
 
   private safeDestroy(ad: NativeAd): void {
@@ -125,52 +160,147 @@ export class NativeAdPool {
     }
   }
 
+  private getRefreshAfterImpressionMs(): number {
+    return getRemoteAdsConfig().nativeRefreshAfterImpressionSec * 1000;
+  }
+
+  private isSlotExpiredOrStale(entry: SlotEntry, now: number): boolean {
+    if (now - entry.loadedAt >= this.ttlMs) {
+      return true;
+    }
+    if (
+      entry.refCount <= 0 &&
+      entry.impressedAt !== null &&
+      now - entry.impressedAt >= this.getRefreshAfterImpressionMs()
+    ) {
+      return true;
+    }
+    return false;
+  }
+
+  /**
+   * Removes and destroys any unmounted slots whose TTL or post-impression
+   * rotation window has elapsed. Mounted slots (`refCount > 0`) are never destroyed.
+   *
+   * @param now Current timestamp in milliseconds.
+   */
+  public pruneExpired(now: number = Date.now()): void {
+    for (const [slotId, entry] of this.slots.entries()) {
+      if (entry.refCount > 0) continue;
+      if (this.isSlotExpiredOrStale(entry, now)) {
+        this.slots.delete(slotId);
+        this.safeDestroy(entry.ad);
+      }
+    }
+  }
+
   private syncPersonalization(personalizedAdsAllowed: boolean): void {
     if (
       this.lastPersonalization !== null &&
       this.lastPersonalization !== personalizedAdsAllowed
     ) {
-      this.clearReady();
-    } else if (this.ready.length > 0) {
-      const kept: PooledNativeAd[] = [];
-      for (const entry of this.ready) {
-        if (entry.personalizedAdsAllowed !== personalizedAdsAllowed) {
-          this.safeDestroy(entry.ad);
-        } else {
-          kept.push(entry);
-        }
+      for (const [slotId, entry] of this.slots.entries()) {
+        if (entry.refCount > 0) continue;
+        this.slots.delete(slotId);
+        this.safeDestroy(entry.ad);
       }
-      this.ready = kept;
     }
     this.lastPersonalization = personalizedAdsAllowed;
   }
 
-  private clearReady(): void {
-    const items = this.ready;
-    this.ready = [];
-    for (const entry of items) {
+  private evictIfOverCapacity(protectedSlotId: string): void {
+    if (this.slots.size < this.maxSize) return;
+
+    let oldestUnmounted: SlotEntry | null = null;
+    for (const entry of this.slots.values()) {
+      if (entry.slotId === protectedSlotId || entry.refCount > 0) continue;
+      if (
+        !oldestUnmounted ||
+        entry.lastAccessAt < oldestUnmounted.lastAccessAt
+      ) {
+        oldestUnmounted = entry;
+      }
+    }
+
+    if (oldestUnmounted) {
+      this.slots.delete(oldestUnmounted.slotId);
+      this.safeDestroy(oldestUnmounted.ad);
+    }
+  }
+
+  /**
+   * Increments the mount reference count for `slotId` so the creative is never
+   * evicted or destroyed while rendered on screen.
+   *
+   * @param slotId Slot identifier.
+   */
+  public retainSlot(slotId: string): void {
+    const entry = this.slots.get(slotId);
+    if (entry) {
+      entry.refCount += 1;
+      entry.lastAccessAt = Date.now();
+    }
+  }
+
+  /**
+   * Decrements the mount reference count for `slotId` and prunes the slot if
+   * it has already expired or passed its post-impression rotation window.
+   *
+   * @param slotId Slot identifier.
+   */
+  public releaseSlot(slotId: string): void {
+    const entry = this.slots.get(slotId);
+    if (!entry) return;
+    entry.refCount = Math.max(0, entry.refCount - 1);
+    entry.lastAccessAt = Date.now();
+
+    if (entry.refCount === 0 && this.isSlotExpiredOrStale(entry, Date.now())) {
+      this.slots.delete(slotId);
       this.safeDestroy(entry.ad);
     }
   }
 
   /**
-   * Acquires a ready {@link NativeAd} from the pool, or awaits a deduplicated
-   * network request if the pool is currently empty.
+   * Records that a real `NativeAdEventType.IMPRESSION` fired for `slotId`.
    *
-   * @param options Consent and contextual targeting options.
-   * @returns A ready `NativeAd`, or `null` if unavailable/failed/backgrounded.
+   * Once unmounted, the slot will rotate to a fresh creative after
+   * `nativeRefreshAfterImpressionSec` (default 45s).
+   *
+   * @param slotId Slot identifier.
+   * @param impressedAt Optional timestamp override (ms).
    */
-  public async acquire(
+  public markImpressed(slotId: string, impressedAt: number = Date.now()): void {
+    const entry = this.slots.get(slotId);
+    if (entry && entry.impressedAt === null) {
+      entry.impressedAt = impressedAt;
+    }
+  }
+
+  /**
+   * Acquires a slot-indexed {@link AcquiredNativeSlot} from the pool or loads
+   * one through the 2-tier High-Floor -> All-Prices cascade.
+   *
+   * @param options Slot, consent, and contextual targeting options.
+   * @returns The acquired slot metadata and creative, or `null`.
+   */
+  public async acquireSlot(
     options: NativeAdPoolRequestOptions
-  ): Promise<NativeAd | null> {
+  ): Promise<AcquiredNativeSlot | null> {
+    const slotId = options.slotId ?? options.surface ?? "default";
+    const surface = resolveNativeSurface(options.surface ?? slotId);
+    const connectionType =
+      options.connectionType ?? getLastKnownConnectionType();
+
     this.syncPersonalization(options.personalizedAdsAllowed);
     this.pruneExpired();
 
-    const cached = this.ready.shift();
-    if (cached) {
-      const surface = resolveNativeSurface(options.surface ?? "word_list");
-      const connectionType =
-        options.connectionType ?? getLastKnownConnectionType();
+    const existing = this.slots.get(slotId);
+    if (
+      existing &&
+      existing.personalizedAdsAllowed === options.personalizedAdsAllowed &&
+      !this.isSlotExpiredOrStale(existing, Date.now())
+    ) {
+      existing.lastAccessAt = Date.now();
       AnalyticsService.logAdLoaded({
         format: "native",
         surface,
@@ -178,115 +308,280 @@ export class NativeAdPool {
         loadOrigin: "pool",
         connectionType,
       });
-      this.scheduleRefill(options);
-      return cached.ad;
+      return {
+        slotId,
+        ad: existing.ad,
+        floorTier: existing.floorTier,
+        loadedAt: existing.loadedAt,
+        loadOrigin: "pool",
+      };
     }
 
     if (!this.isForeground()) {
       AnalyticsService.logAdGateBlocked({
         format: "native",
-        surface: resolveNativeSurface(options.surface ?? "word_list"),
+        surface,
         gateReason: "background",
-        connectionType: options.connectionType ?? getLastKnownConnectionType(),
+        connectionType,
         personalized: options.personalizedAdsAllowed,
       });
       return null;
     }
 
-    /** Deduplicate: if a request is already in flight, wait for it instead of firing another. */
-    if (this.inFlight.size > 0) {
-      return new Promise<NativeAd | null>((resolve) => {
-        this.waiters.push({
-          resolve,
-          personalizedAdsAllowed: options.personalizedAdsAllowed,
-        });
+    const health = this.getSurfaceHealth(surface);
+    if (Date.now() < health.noFillCooldownUntil) {
+      AnalyticsService.logAdGateBlocked({
+        format: "native",
+        surface,
+        gateReason: "no_fill_cooldown",
+        connectionType,
+        personalized: options.personalizedAdsAllowed,
       });
+      return null;
     }
 
-    return this.loadOne(options, true);
+    const existingFlight = this.inFlight.get(slotId);
+    if (existingFlight) {
+      return existingFlight;
+    }
+
+    const promise = this.loadWithCascade(
+      slotId,
+      surface,
+      connectionType,
+      options
+    ).finally(() => {
+      this.inFlight.delete(slotId);
+    });
+
+    this.inFlight.set(slotId, promise);
+    return promise;
   }
 
   /**
-   * Returns a previously acquired {@link NativeAd} back to the pool if it is
-   * still fresh and within capacity; otherwise destroys it cleanly.
+   * Convenience wrapper returning just the {@link NativeAd} for a slot.
    *
-   * @param ad NativeAd instance released by an unmounting card.
-   * @param personalizedAdsAllowed Personalization flag used when the ad was acquired.
-   * @param loadedAt Optional original load timestamp for TTL enforcement.
+   * @param options Slot, consent, and contextual targeting options.
+   * @returns A ready `NativeAd`, or `null`.
    */
-  public release(
-    ad: NativeAd,
-    personalizedAdsAllowed: boolean,
-    loadedAt: number = Date.now()
-  ): void {
-    this.pruneExpired();
-
-    const isFresh = Date.now() - loadedAt < this.ttlMs;
-    const matchesPersonalization =
-      this.lastPersonalization === null ||
-      this.lastPersonalization === personalizedAdsAllowed;
-
-    if (!isFresh || !matchesPersonalization) {
-      this.safeDestroy(ad);
-      return;
-    }
-
-    const waiter = this.takeMatchingWaiter(personalizedAdsAllowed);
-    if (waiter) {
-      waiter.resolve(ad);
-      return;
-    }
-
-    if (this.ready.length < this.maxSize) {
-      this.ready.push({ ad, loadedAt, personalizedAdsAllowed });
-      return;
-    }
-
-    this.safeDestroy(ad);
+  public async acquire(
+    options: NativeAdPoolRequestOptions
+  ): Promise<NativeAd | null> {
+    const acquired = await this.acquireSlot(options);
+    return acquired?.ad ?? null;
   }
 
-  /**
-   * Preloads native ads in the background up to `targetCount` (capped by pool
-   * max size) when in the foreground.
-   *
-   * @param options Consent and contextual targeting options.
-   * @param targetCount Desired number of ready instances.
-   */
-  public warmUp(
+  private async requestSingleUnit(
+    unitId: string,
     options: NativeAdPoolRequestOptions,
-    targetCount: number = this.maxSize
-  ): void {
-    if (!this.isForeground()) return;
+    timeoutMs: number | null
+  ): Promise<{ ad: NativeAd | null; error: unknown; timedOut: boolean }> {
+    const requestOptions = buildNativeAdRequestOptions({
+      personalizedAdsAllowed: options.personalizedAdsAllowed,
+      locale: options.locale,
+      screen: options.surface,
+      word: options.word,
+      category: options.category,
+    });
 
-    this.syncPersonalization(options.personalizedAdsAllowed);
-    this.pruneExpired();
-
-    const cappedTarget = Math.min(targetCount, this.maxSize);
-    const totalPendingOrReady = this.ready.length + this.inFlight.size;
-    const needed = cappedTarget - totalPendingOrReady;
-    if (needed <= 0) return;
-
-    if (Date.now() - this.lastFailureAt < REFILL_FAILURE_COOLDOWN_MS) {
-      return;
+    let rawRequest: Promise<NativeAd>;
+    try {
+      rawRequest = Promise.resolve(
+        NativeAd.createForAdRequest(unitId, requestOptions)
+      );
+    } catch (error: unknown) {
+      return { ad: null, error, timedOut: false };
     }
 
-    for (let i = 0; i < needed; i++) {
-      void this.loadOne(options, false);
+    if (timeoutMs === null) {
+      try {
+        const ad = await rawRequest;
+        return { ad: ad ?? null, error: null, timedOut: false };
+      } catch (error: unknown) {
+        return { ad: null, error, timedOut: false };
+      }
+    }
+
+    let timedOut = false;
+    let timer: ReturnType<typeof setTimeout> | null = null;
+
+    const guardedRequest = rawRequest
+      .then((ad) => {
+        if (timedOut) {
+          if (ad) this.safeDestroy(ad);
+          return { ad: null, error: null, timedOut: true };
+        }
+        return { ad: ad ?? null, error: null, timedOut: false };
+      })
+      .catch((error: unknown) => ({
+        ad: null,
+        error,
+        timedOut,
+      }));
+
+    const timeoutPromise = new Promise<{
+      ad: null;
+      error: { code: string; message: string };
+      timedOut: boolean;
+    }>((resolve) => {
+      timer = setTimeout(() => {
+        timedOut = true;
+        resolve({
+          ad: null,
+          error: { code: "timeout", message: "High-floor native timeout" },
+          timedOut: true,
+        });
+      }, timeoutMs);
+    });
+
+    try {
+      return await Promise.race([guardedRequest, timeoutPromise]);
+    } finally {
+      if (timer) clearTimeout(timer);
     }
   }
 
+  private async loadWithCascade(
+    slotId: string,
+    surface: string,
+    connectionType: AdConnectionType,
+    options: NativeAdPoolRequestOptions
+  ): Promise<AcquiredNativeSlot | null> {
+    const cascadeUnits = getNativeCascadeUnitIds();
+    if (cascadeUnits.length === 0) return null;
+
+    const health = this.getSurfaceHealth(surface);
+    const hasHighFloorTier = cascadeUnits.length > 1;
+    const now = Date.now();
+    const shouldBypassHighFloor =
+      hasHighFloorTier && now < health.bypassHighFloorUntil;
+
+    const startIndex = shouldBypassHighFloor ? 1 : 0;
+    const highFloorTimeoutMs = getRemoteAdsConfig().highFloorLoadTimeoutMs;
+    let terminalNoFill = false;
+
+    for (let i = startIndex; i < cascadeUnits.length; i++) {
+      const unitId = cascadeUnits[i];
+      const floorTier: AdFloorTier =
+        hasHighFloorTier && i === 0 ? "high_floor" : "all_prices";
+      const startedAt = Date.now();
+
+      AnalyticsService.logAdRequest({
+        format: "native",
+        surface,
+        connectionType,
+        personalized: options.personalizedAdsAllowed,
+      });
+
+      const { ad, error, timedOut } = await this.requestSingleUnit(
+        unitId,
+        options,
+        floorTier === "high_floor" ? highFloorTimeoutMs : null
+      );
+
+      if (ad) {
+        const loadedAt = Date.now();
+        if (floorTier === "high_floor") {
+          health.consecutiveHighFloorMisses = 0;
+          health.bypassHighFloorUntil = 0;
+        }
+        health.noFillCooldownUntil = 0;
+
+        AnalyticsService.logAdLoaded({
+          format: "native",
+          surface,
+          latencyMs: loadedAt - startedAt,
+          loadOrigin: "fresh",
+          connectionType,
+        });
+
+        const personalizationChanged =
+          this.lastPersonalization !== null &&
+          this.lastPersonalization !== options.personalizedAdsAllowed;
+        if (personalizationChanged) {
+          this.safeDestroy(ad);
+          return null;
+        }
+
+        const existingSlot = this.slots.get(slotId);
+        if (existingSlot && existingSlot.refCount === 0) {
+          this.safeDestroy(existingSlot.ad);
+        }
+        this.evictIfOverCapacity(slotId);
+
+        this.slots.set(slotId, {
+          slotId,
+          ad,
+          loadedAt,
+          lastAccessAt: loadedAt,
+          personalizedAdsAllowed: options.personalizedAdsAllowed,
+          floorTier,
+          impressedAt: null,
+          refCount: existingSlot ? existingSlot.refCount : 0,
+        });
+
+        return {
+          slotId,
+          ad,
+          floorTier,
+          loadedAt,
+          loadOrigin: "fresh",
+        };
+      }
+
+      const classified = timedOut
+        ? { reason: "timeout" as const, errorCode: "timeout" }
+        : error
+          ? classifyAdError(error)
+          : { reason: "no_fill" as const, errorCode: "no_fill" };
+
+      if (floorTier === "high_floor") {
+        health.consecutiveHighFloorMisses += 1;
+        if (health.consecutiveHighFloorMisses >= HIGH_FLOOR_MISS_THRESHOLD) {
+          health.bypassHighFloorUntil = Date.now() + NATIVE_HIGH_FLOOR_BYPASS_MS;
+          health.consecutiveHighFloorMisses = 0;
+        }
+      }
+
+      const isFinalTier = i === cascadeUnits.length - 1;
+      if (
+        isFinalTier &&
+        (classified.reason === "no_fill" ||
+          classified.reason === "mediation_no_fill")
+      ) {
+        terminalNoFill = true;
+      }
+
+      if (isFinalTier || timedOut) {
+        AnalyticsService.logAdLoadFailed({
+          format: "native",
+          surface,
+          failureReason: classified.reason,
+          errorCode: classified.errorCode,
+          latencyMs: Date.now() - startedAt,
+          connectionType,
+          personalized: options.personalizedAdsAllowed,
+        });
+      }
+    }
+
+    if (terminalNoFill) {
+      health.noFillCooldownUntil = Date.now() + NATIVE_NO_FILL_COOLDOWN_MS;
+    }
+
+    return null;
+  }
+
   /**
-   * Destroys all cached ads and resolves any pending waiters with `null`.
+   * Destroys all cached ads and clears cascade health state.
    */
   public clear(): void {
-    this.clearReady();
-    const pending = this.waiters;
-    this.waiters = [];
-    for (const waiter of pending) {
-      waiter.resolve(null);
+    for (const entry of this.slots.values()) {
+      this.safeDestroy(entry.ad);
     }
+    this.slots.clear();
     this.inFlight.clear();
-    this.lastFailureAt = 0;
+    this.surfaceHealth.clear();
   }
 
   /**
@@ -301,170 +596,48 @@ export class NativeAdPool {
   /**
    * Returns current pool diagnostics for tests and observability.
    *
-   * @returns Counts of ready, in-flight, and waiting consumers.
+   * @returns Counts of cached slots, mounted slots, and in-flight requests.
    */
-  public getStats(): { ready: number; inFlight: number; waiters: number } {
+  public getStats(): { slots: number; mounted: number; inFlight: number } {
     this.pruneExpired();
-    return {
-      ready: this.ready.length,
-      inFlight: this.inFlight.size,
-      waiters: this.waiters.length,
-    };
-  }
-
-  private scheduleRefill(options: NativeAdPoolRequestOptions): void {
-    if (!this.isForeground()) return;
-    if (Date.now() - this.lastFailureAt < REFILL_FAILURE_COOLDOWN_MS) return;
-    if (this.ready.length + this.inFlight.size >= this.maxSize) return;
-
-    void this.loadOne(options, false);
-  }
-
-  private takeMatchingWaiter(
-    personalizedAdsAllowed: boolean
-  ): PendingWaiter | null {
-    const index = this.waiters.findIndex(
-      (w) => w.personalizedAdsAllowed === personalizedAdsAllowed
-    );
-    if (index === -1) return null;
-    const [waiter] = this.waiters.splice(index, 1);
-    return waiter ?? null;
-  }
-
-  private loadOne(
-    options: NativeAdPoolRequestOptions,
-    deliverToCaller: boolean
-  ): Promise<NativeAd | null> {
-    const unitId = getNativeAdUnitId(0);
-    if (!unitId) return Promise.resolve(null);
-
-    const requestKey = `native-${++this.requestCounter}`;
-    const surface = resolveNativeSurface(options.surface ?? "word_list");
-    const connectionType =
-      options.connectionType ?? getLastKnownConnectionType();
-    const startedAt = Date.now();
-    const requestOptions = buildAdRequestOptions({
-      personalizedAdsAllowed: options.personalizedAdsAllowed,
-      word: options.word,
-      category: options.category,
-    });
-
-    AnalyticsService.logAdRequest({
-      format: "native",
-      surface,
-      connectionType,
-      personalized: options.personalizedAdsAllowed,
-    });
-
-    let rawRequest: Promise<NativeAd> | undefined;
-    try {
-      rawRequest = NativeAd.createForAdRequest(unitId, requestOptions);
-    } catch (error: unknown) {
-      this.lastFailureAt = Date.now();
-      const classified = classifyAdError(error);
-      AnalyticsService.logAdLoadFailed({
-        format: "native",
-        surface,
-        failureReason: classified.reason,
-        errorCode: classified.errorCode,
-        latencyMs: Date.now() - startedAt,
-        connectionType,
-        personalized: options.personalizedAdsAllowed,
-      });
-      return Promise.resolve(null);
+    let mounted = 0;
+    for (const entry of this.slots.values()) {
+      if (entry.refCount > 0) mounted += 1;
     }
-
-    const requestPromise = Promise.resolve(rawRequest);
-
-    const promise = requestPromise
-      .then((ad) => {
-        if (!ad) {
-          this.lastFailureAt = Date.now();
-          AnalyticsService.logAdLoadFailed({
-            format: "native",
-            surface,
-            failureReason: "no_fill",
-            errorCode: "no_fill",
-            latencyMs: Date.now() - startedAt,
-            connectionType,
-            personalized: options.personalizedAdsAllowed,
-          });
-          return null;
-        }
-        const loadedAt = Date.now();
-        this.lastFailureAt = 0;
-
-        AnalyticsService.logAdLoaded({
-          format: "native",
-          surface,
-          latencyMs: loadedAt - startedAt,
-          loadOrigin: "fresh",
-          connectionType,
-        });
-
-        const personalizationChanged =
-          this.lastPersonalization !== null &&
-          this.lastPersonalization !== options.personalizedAdsAllowed;
-
-        if (personalizationChanged) {
-          this.safeDestroy(ad);
-          return null;
-        }
-
-        if (deliverToCaller) {
-          this.scheduleRefill(options);
-          return ad;
-        }
-
-        const waiter = this.takeMatchingWaiter(options.personalizedAdsAllowed);
-        if (waiter) {
-          waiter.resolve(ad);
-          return ad;
-        }
-
-        if (this.ready.length < this.maxSize) {
-          this.ready.push({
-            ad,
-            loadedAt,
-            personalizedAdsAllowed: options.personalizedAdsAllowed,
-          });
-        } else {
-          this.safeDestroy(ad);
-        }
-
-        return ad;
-      })
-      .catch((error: unknown) => {
-        this.lastFailureAt = Date.now();
-        const classified = classifyAdError(error);
-        AnalyticsService.logAdLoadFailed({
-          format: "native",
-          surface,
-          failureReason: classified.reason,
-          errorCode: classified.errorCode,
-          latencyMs: Date.now() - startedAt,
-          connectionType,
-          personalized: options.personalizedAdsAllowed,
-        });
-        return null;
-      })
-      .finally(() => {
-        this.inFlight.delete(requestKey);
-
-        if (this.inFlight.size === 0 && this.waiters.length > 0) {
-          const remaining = this.waiters;
-          this.waiters = [];
-          for (const waiter of remaining) {
-            const next = this.ready.shift();
-            waiter.resolve(next ? next.ad : null);
-          }
-        }
-      });
-
-    this.inFlight.set(requestKey, promise);
-    return promise;
+    return {
+      slots: this.slots.size,
+      mounted,
+      inFlight: this.inFlight.size,
+    };
   }
 }
 
 /** Shared singleton native ad pool used across feed and word detail cards. */
 export const nativeAdPool = new NativeAdPool();
+
+/**
+ * Retains a slot in {@link nativeAdPool} while its card is mounted.
+ *
+ * @param slotId Stable native ad slot identifier.
+ */
+export const retainNativeAdSlot = (slotId: string): void => {
+  nativeAdPool.retainSlot(slotId);
+};
+
+/**
+ * Releases a slot in {@link nativeAdPool} when its card unmounts.
+ *
+ * @param slotId Stable native ad slot identifier.
+ */
+export const releaseNativeAdSlot = (slotId: string): void => {
+  nativeAdPool.releaseSlot(slotId);
+};
+
+/**
+ * Marks a slot in {@link nativeAdPool} as impressed after a real SDK impression.
+ *
+ * @param slotId Stable native ad slot identifier.
+ */
+export const markNativeAdImpressed = (slotId: string): void => {
+  nativeAdPool.markImpressed(slotId);
+};

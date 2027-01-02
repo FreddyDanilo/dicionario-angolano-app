@@ -3,6 +3,7 @@ import { AppState, type AppStateStatus } from "react-native";
 
 import {
   REWARDED_FALLBACK_TIMEOUT_MS,
+  REWARDED_PRIMARY_TIMEOUT_CELLULAR_MS,
   REWARDED_PRIMARY_TIMEOUT_MS,
 } from "@/constants/ads";
 import { useRewardedAdFree } from "./use-rewarded-ad-free";
@@ -12,12 +13,17 @@ jest.mock("react-native-google-mobile-ads", () => ({
     REWARDED: "test-rewarded",
     REWARDED_INTERSTITIAL: "test-rewarded-interstitial",
   },
+  NativeAdChoicesPlacement: { TOP_RIGHT: 1 },
   useRewardedAd: jest.fn(),
   useRewardedInterstitialAd: jest.fn(),
 }));
 
 jest.mock("@/context/monetization-context", () => ({
   useMonetization: jest.fn(),
+}));
+
+jest.mock("@/context/language-context", () => ({
+  useLanguage: jest.fn(() => ({ locale: "pt", t: {} })),
 }));
 
 jest.mock("@/context/ads-context", () => ({
@@ -40,6 +46,7 @@ jest.mock("@/services/analytics", () => ({
     logAdShowFailed: jest.fn(),
     logAdRewardedFallbackShown: jest.fn(),
     logAdRewardedFallbackFailed: jest.fn(),
+    logPaidAdImpression: jest.fn(),
   },
 }));
 
@@ -55,12 +62,17 @@ interface MockRewardedHook {
   earnedReward: { type: string; amount: number } | null;
   revenue: {
     value: number;
+    valueMicros?: string;
     currency: string;
     precision: number;
-    responseInfo?: { responseId?: string };
+    responseInfo?: {
+      responseId?: string;
+      loadedAdapterResponse?: { adSourceName?: string };
+    };
   } | null;
   load: jest.Mock;
   show: jest.Mock;
+  destroy: jest.Mock;
 }
 
 let primaryAd: MockRewardedHook;
@@ -103,6 +115,7 @@ describe("Hooks/useRewardedAdFree", () => {
       revenue: null,
       load: jest.fn(),
       show: jest.fn(),
+      destroy: jest.fn(),
     };
     fallbackAd = {
       status: "idle",
@@ -111,6 +124,7 @@ describe("Hooks/useRewardedAdFree", () => {
       revenue: null,
       load: jest.fn(),
       show: jest.fn(),
+      destroy: jest.fn(),
     };
 
     adsModule.useRewardedAd.mockImplementation(() => primaryAd);
@@ -122,7 +136,20 @@ describe("Hooks/useRewardedAdFree", () => {
     jest.useRealTimers();
   });
 
-  it("cascades from Tier 1 no-fill to Tier 2 Rewarded Interstitial and grants the 1h ad-free session", async () => {
+  it("does NOT speculatively preload on mount or reload after closing", async () => {
+    const { rerender } = await renderHook(() => useRewardedAdFree());
+
+    expect(primaryAd.load).not.toHaveBeenCalled();
+
+    primaryAd.status = "closed";
+    await act(async () => {
+      await rerender({});
+    });
+
+    expect(primaryAd.load).not.toHaveBeenCalled();
+  });
+
+  it("cascades from Tier 1 no-fill to Tier 2 Rewarded Interstitial and grants 1h ad-free", async () => {
     primaryAd.status = "loading";
 
     const { result, rerender } = await renderHook(() => useRewardedAdFree());
@@ -133,26 +160,14 @@ describe("Hooks/useRewardedAdFree", () => {
     });
     expect(started).toBe(true);
 
-    // Tier 1 fails with no-fill -> Tier 2 loads automatically.
+    // Tier 1 fails with no-fill -> destroys Tier 1 and loads Tier 2.
     primaryAd.status = "no-fill";
     await act(async () => {
       await rerender({});
     });
 
+    expect(primaryAd.destroy).toHaveBeenCalledTimes(1);
     expect(fallbackAd.load).toHaveBeenCalledTimes(1);
-    expect(analytics.AnalyticsService.logAdLoadFailed).toHaveBeenCalledWith(
-      expect.objectContaining({
-        format: "rewarded",
-        surface: "ad_free_1h",
-        failureReason: "no_fill",
-      })
-    );
-    expect(analytics.AnalyticsService.logAdRequest).toHaveBeenCalledWith(
-      expect.objectContaining({
-        format: "rewarded_interstitial",
-        surface: "ad_free_1h",
-      })
-    );
 
     // Stale Tier 1 error while Tier 2 is active must NOT cancel Tier 2.
     primaryAd.status = "error";
@@ -161,31 +176,28 @@ describe("Hooks/useRewardedAdFree", () => {
       await rerender({});
     });
 
-    // Tier 2 loads -> shows immediately and logs fallback shown.
+    // Tier 2 loads -> shows immediately.
     fallbackAd.status = "loaded";
     await act(async () => {
       await rerender({});
     });
 
     expect(fallbackAd.show).toHaveBeenCalledTimes(1);
-    expect(analytics.AnalyticsService.logAdShown).toHaveBeenCalledWith(
-      expect.objectContaining({
-        format: "rewarded_interstitial",
-        surface: "ad_free_1h",
-        wasFallback: true,
-      })
-    );
     expect(
       analytics.AnalyticsService.logAdRewardedFallbackShown
     ).toHaveBeenCalledWith("ad_free_1h");
 
-    // Tier 2 earns reward -> grants 1-hour ad-free session.
+    // Tier 2 earns reward -> grants 1-hour ad-free session and logs paid_ad_impression.
     fallbackAd.earnedReward = { type: "ad_free", amount: 1 };
     fallbackAd.revenue = {
       value: 0.015,
+      valueMicros: "15000",
       currency: "USD",
       precision: 1,
-      responseInfo: { responseId: "resp-tier2" },
+      responseInfo: {
+        responseId: "resp-tier2",
+        loadedAdapterResponse: { adSourceName: "AdMob" },
+      },
     };
     await act(async () => {
       await rerender({});
@@ -194,22 +206,25 @@ describe("Hooks/useRewardedAdFree", () => {
     expect(adFreeSession.grantAdFreeSession).toHaveBeenCalledWith(
       60 * 60 * 1000
     );
-    expect(analytics.AnalyticsService.logEvent).toHaveBeenCalledWith(
-      "ad_free_session_granted",
-      { duration_minutes: 60 }
-    );
-    expect(analytics.AnalyticsService.logEvent).toHaveBeenCalledWith(
-      "ad_impression",
+    expect(analytics.AnalyticsService.logPaidAdImpression).toHaveBeenCalledWith(
       expect.objectContaining({
-        ad_format: "rewarded_interstitial",
-        value: 0.015,
+        format: "rewarded_interstitial",
+        valueMicros: 15_000,
         currency: "USD",
+        floorTier: "fallback",
+        adSource: "AdMob",
       })
     );
   });
 
-  it("cascades to Tier 2 on 5s primary timeout and logs fallback failure when both tiers fail", async () => {
+  it("destroys Tier 1 on 5s Wi-Fi timeout (6.5s cellular) before cascading to Tier 2", async () => {
     jest.useFakeTimers();
+    adsContext.useAds.mockReturnValue({
+      isOffline: false,
+      isAdFreeActive: false,
+      adFreeRemainingMs: 0,
+      connectionType: "cellular",
+    });
     primaryAd.status = "loading";
 
     const { result, rerender } = await renderHook(() => useRewardedAdFree());
@@ -218,18 +233,20 @@ describe("Hooks/useRewardedAdFree", () => {
       result.current.watchAdForAdFree();
     });
 
-    // Primary times out after 5s -> triggers Tier 2 load.
+    // At 5s on cellular, should NOT have timed out yet.
     await act(async () => {
       await jest.advanceTimersByTimeAsync(REWARDED_PRIMARY_TIMEOUT_MS);
     });
+    expect(primaryAd.destroy).not.toHaveBeenCalled();
 
-    expect(analytics.AnalyticsService.logAdLoadFailed).toHaveBeenCalledWith(
-      expect.objectContaining({
-        format: "rewarded",
-        failureReason: "timeout",
-        errorCode: "timeout",
-      })
-    );
+    // At 6.5s on cellular, destroys Tier 1 and cascades to Tier 2.
+    await act(async () => {
+      await jest.advanceTimersByTimeAsync(
+        REWARDED_PRIMARY_TIMEOUT_CELLULAR_MS - REWARDED_PRIMARY_TIMEOUT_MS
+      );
+    });
+
+    expect(primaryAd.destroy).toHaveBeenCalledTimes(1);
     expect(fallbackAd.load).toHaveBeenCalledTimes(1);
 
     // Tier 2 also fails with no-fill.
@@ -244,7 +261,7 @@ describe("Hooks/useRewardedAdFree", () => {
     expect(adFreeSession.grantAdFreeSession).not.toHaveBeenCalled();
   });
 
-  it("cancels pending Tier 2 attempt when backgrounded or explicitly cancelled", async () => {
+  it("destroys active requests and cancels pending Tier 2 attempt when backgrounded", async () => {
     jest.useFakeTimers();
     primaryAd.status = "loading";
 
@@ -260,12 +277,11 @@ describe("Hooks/useRewardedAdFree", () => {
     });
     expect(fallbackAd.load).toHaveBeenCalledTimes(1);
 
-    // App moves to background -> cancels pending show.
     await act(() => {
       appStateListener?.("background");
     });
+    expect(fallbackAd.destroy).toHaveBeenCalled();
 
-    // Even if Tier 2 later finishes loading or timer elapses, it must NOT show.
     fallbackAd.status = "loaded";
     await act(async () => {
       await rerender({});

@@ -6,6 +6,10 @@ import {
   Text,
   View,
 } from "react-native";
+import {
+  getAnalytics,
+  setAnalyticsCollectionEnabled,
+} from "@react-native-firebase/analytics";
 import { Stack } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -43,18 +47,28 @@ export default function PrivacySettings() {
   );
   const [hasReset, setHasReset] = useState(false);
 
+  const syncNativeAnalytics = useCallback((enabled: boolean) => {
+    AnalyticsService.setEnabled(enabled);
+    try {
+      void setAnalyticsCollectionEnabled(getAnalytics(), enabled).catch(() => {});
+    } catch {
+      /** Native Firebase Analytics module may be unavailable in tests. */
+    }
+  }, []);
+
   const handleAnalyticsChange = useCallback(
     (value: boolean) => {
+      const nextEnabled = value && consent.consentGranted;
       setAnalyticsEnabledState(value);
       setAnalyticsPreference(value);
       setHasReset(false);
-      AnalyticsService.setEnabled(value && consent.consentGranted);
+      syncNativeAnalytics(nextEnabled);
       setConsent({
         ...consent,
-        analyticsAllowed: value && consent.consentGranted,
+        analyticsAllowed: nextEnabled,
       });
     },
-    [consent, setConsent]
+    [consent, setConsent, syncNativeAnalytics]
   );
 
   const handleAdsChange = useCallback(
@@ -74,14 +88,14 @@ export default function PrivacySettings() {
     resetPrivacyPreferences();
     setAnalyticsEnabledState(consent.consentGranted);
     setAdsPersonalizedState(consent.consentGranted);
-    AnalyticsService.setEnabled(consent.consentGranted);
+    syncNativeAnalytics(consent.consentGranted);
     setConsent({
       ...consent,
       analyticsAllowed: consent.consentGranted,
       personalizedAdsAllowed: consent.consentGranted,
     });
     setHasReset(true);
-  }, [consent, setConsent]);
+  }, [consent, setConsent, syncNativeAnalytics]);
 
   return (
     <>

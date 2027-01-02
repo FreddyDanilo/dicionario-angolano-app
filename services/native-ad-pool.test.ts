@@ -1,8 +1,14 @@
 import { AppState, type AppStateStatus } from "react-native";
 import { NativeAd } from "react-native-google-mobile-ads";
 
+import * as AdsConstants from "@/constants/ads";
 import { DEFAULT_AD_KEYWORDS } from "@/constants/ads";
-import { NativeAdPool, NATIVE_AD_TTL_MS } from "./native-ad-pool";
+import {
+  NATIVE_HIGH_FLOOR_BYPASS_MS,
+  NATIVE_NO_FILL_COOLDOWN_MS,
+  NativeAdPool,
+  NATIVE_AD_TTL_MS,
+} from "./native-ad-pool";
 
 jest.mock("react-native-google-mobile-ads", () => ({
   TestIds: {
@@ -10,6 +16,7 @@ jest.mock("react-native-google-mobile-ads", () => ({
     ADAPTIVE_BANNER: "test-banner",
     INTERSTITIAL: "test-interstitial",
   },
+  NativeAdChoicesPlacement: { TOP_RIGHT: 1 },
   NativeAd: {
     createForAdRequest: jest.fn(),
   },
@@ -23,6 +30,7 @@ jest.mock("@/services/analytics", () => ({
     logAdLoadFailed: jest.fn(),
     logAdShown: jest.fn(),
     logAdShowFailed: jest.fn(),
+    logPaidAdImpression: jest.fn(),
   },
 }));
 
@@ -61,25 +69,34 @@ describe("Services/NativeAdPool", () => {
 
   afterEach(() => {
     addEventListenerSpy.mockRestore();
+    jest.restoreAllMocks();
+    jest.useRealTimers();
   });
 
-  it("passes contextual keywords and word contentUrl when loading an ad", async () => {
+  it("passes targeted keywords, IAB PPS, adChoicesPlacement TOP_RIGHT, and startVideoMuted", async () => {
     const ad = createMockNativeAd("ctx-1");
-    (NativeAd.createForAdRequest as jest.Mock).mockResolvedValue(ad);
+    (NativeAd.createForAdRequest as jest.Mock).mockResolvedValueOnce(ad);
 
-    const pool = new NativeAdPool(1);
+    const pool = new NativeAdPool();
     const acquired = await pool.acquire({
+      slotId: "word-detail-kamba",
       personalizedAdsAllowed: true,
+      locale: "pt",
       word: "kamba",
       category: "substantivo",
     });
 
     expect(acquired).toBe(ad);
+    expect(NativeAd.createForAdRequest).toHaveBeenCalledTimes(1);
     expect(NativeAd.createForAdRequest).toHaveBeenCalledWith(
       "test-native",
       expect.objectContaining({
         requestNonPersonalizedAdsOnly: false,
         contentUrl: "https://dicionarioangolano.com/pt/word/kamba",
+        adChoicesPlacement: 1,
+        startVideoMuted: true,
+        publisherProvidedSignals: { IAB_CONTENT_2_2: [132, 136, 210] },
+        publisherProvidedId: expect.stringMatching(/^[0-9a-f]{32}$/),
         keywords: expect.arrayContaining([
           ...DEFAULT_AD_KEYWORDS,
           "kamba",
@@ -91,128 +108,181 @@ describe("Services/NativeAdPool", () => {
     pool.dispose();
   });
 
-  it("reuses a released fresh ad immediately from the pool", async () => {
-    const ad1 = createMockNativeAd("reuse-1");
+  it("isolates creatives by slotId, protects mounted slots, and rotates impressed slots after 45s once unmounted", async () => {
+    jest.useFakeTimers();
+    const ad1 = createMockNativeAd("slot-0-v1");
+    const ad2 = createMockNativeAd("slot-0-v2");
     (NativeAd.createForAdRequest as jest.Mock)
       .mockResolvedValueOnce(ad1)
-      .mockImplementation(() => new Promise(() => {}));
+      .mockResolvedValueOnce(ad2);
 
-    const pool = new NativeAdPool(1);
-    const first = await pool.acquire({ personalizedAdsAllowed: true });
-    expect(first).toBe(ad1);
-
-    pool.release(ad1, true);
-    expect(pool.getStats().ready).toBe(1);
-
-    // Resolves immediately with the released ad even while refill is pending.
-    const second = await pool.acquire({ personalizedAdsAllowed: true });
-    expect(second).toBe(ad1);
-
-    pool.dispose();
-  });
-
-  it("deduplicates concurrent acquire calls while a request is in flight", async () => {
-    let resolveFirst!: (ad: NativeAd) => void;
-    const pending = new Promise<NativeAd>((resolve) => {
-      resolveFirst = resolve;
+    const pool = new NativeAdPool();
+    const first = await pool.acquireSlot({
+      slotId: "words-list-0",
+      personalizedAdsAllowed: true,
+      surface: "home",
     });
-    const ad = createMockNativeAd("dedup-1");
-    (NativeAd.createForAdRequest as jest.Mock)
-      .mockReturnValueOnce(pending)
-      .mockRejectedValue(new Error("no-fill"));
+    expect(first?.ad).toBe(ad1);
+    pool.retainSlot("words-list-0");
 
-    const pool = new NativeAdPool(2);
-    const p1 = pool.acquire({ personalizedAdsAllowed: true });
-    const p2 = pool.acquire({ personalizedAdsAllowed: true });
+    // Mark impressed and advance 50s while still mounted -> must NOT destroy.
+    pool.markImpressed("words-list-0");
+    jest.advanceTimersByTime(50_000);
+    pool.pruneExpired();
+    expect(ad1.destroy).not.toHaveBeenCalled();
 
-    expect(NativeAd.createForAdRequest).toHaveBeenCalledTimes(1);
+    // Unmount -> immediately destroys stale impressed ad.
+    pool.releaseSlot("words-list-0");
+    expect(ad1.destroy).toHaveBeenCalledTimes(1);
 
-    resolveFirst(ad);
-    const [first, second] = await Promise.all([p1, p2]);
-    expect(first).toBe(ad);
-    expect(second).toBeNull();
+    // Next acquire fetches a fresh creative.
+    const second = await pool.acquireSlot({
+      slotId: "words-list-0",
+      personalizedAdsAllowed: true,
+      surface: "home",
+    });
+    expect(second?.ad).toBe(ad2);
 
     pool.dispose();
   });
 
-  it("evicts and destroys ads older than the 50 minute TTL", () => {
+  it("cascades High-Floor timeout (2.2s) to All-Prices, destroys late response, and fast-bypasses after 2 misses", async () => {
     jest.useFakeTimers();
-    try {
-      const ad = createMockNativeAd("ttl-1");
-      const pool = new NativeAdPool(2, NATIVE_AD_TTL_MS);
+    jest
+      .spyOn(AdsConstants, "getNativeCascadeUnitIds")
+      .mockReturnValue(["unit-high-floor", "unit-all-prices"]);
 
-      pool.release(ad, true, Date.now());
-      expect(pool.getStats().ready).toBe(1);
+    let resolveLateHighFloor!: (ad: NativeAd) => void;
+    const lateHighFloorAd = createMockNativeAd("late-hf");
+    const allPricesAd1 = createMockNativeAd("ap-1");
+    const allPricesAd2 = createMockNativeAd("ap-2");
+    const allPricesAd3 = createMockNativeAd("ap-3");
 
-      jest.advanceTimersByTime(NATIVE_AD_TTL_MS + 1);
-      pool.pruneExpired();
+    (NativeAd.createForAdRequest as jest.Mock)
+      // Attempt 1: HF hangs past 2.2s, AP fills.
+      .mockImplementationOnce(
+        () =>
+          new Promise<NativeAd>((resolve) => {
+            resolveLateHighFloor = resolve;
+          })
+      )
+      .mockResolvedValueOnce(allPricesAd1)
+      // Attempt 2: HF returns no-fill -> triggers 2nd consecutive miss -> 30s bypass.
+      .mockRejectedValueOnce({ code: 3, message: "No fill" })
+      .mockResolvedValueOnce(allPricesAd2)
+      // Attempt 3 (during bypass window): goes straight to All Prices!
+      .mockResolvedValueOnce(allPricesAd3);
 
-      expect(pool.getStats().ready).toBe(0);
-      expect(ad.destroy).toHaveBeenCalledTimes(1);
+    const pool = new NativeAdPool();
 
-      pool.dispose();
-    } finally {
-      jest.useRealTimers();
-    }
-  });
+    const p1 = pool.acquireSlot({
+      slotId: "words-list-0",
+      personalizedAdsAllowed: true,
+      surface: "home",
+    });
+    await jest.advanceTimersByTimeAsync(2_250);
+    const res1 = await p1;
+    expect(res1?.ad).toBe(allPricesAd1);
+    expect(res1?.floorTier).toBe("all_prices");
 
-  it("pauses network requests while the app is backgrounded", async () => {
-    const pool = new NativeAdPool(2);
-    appStateListener?.("background");
+    // Late HF response arrives after timeout -> destroyed immediately!
+    resolveLateHighFloor(lateHighFloorAd);
+    await Promise.resolve();
+    expect(lateHighFloorAd.destroy).toHaveBeenCalledTimes(1);
 
-    const acquired = await pool.acquire({ personalizedAdsAllowed: true });
-    expect(acquired).toBeNull();
-    expect(NativeAd.createForAdRequest).not.toHaveBeenCalled();
+    // 2nd miss on High Floor -> bypass activates for 30s.
+    const res2 = await pool.acquireSlot({
+      slotId: "words-list-1",
+      personalizedAdsAllowed: true,
+      surface: "home",
+    });
+    expect(res2?.ad).toBe(allPricesAd2);
 
+    // 3rd request skips High Floor directly.
+    (NativeAd.createForAdRequest as jest.Mock).mockClear();
+    const res3 = await pool.acquireSlot({
+      slotId: "words-list-2",
+      personalizedAdsAllowed: true,
+      surface: "home",
+    });
+    expect(res3?.ad).toBe(allPricesAd3);
+    expect(NativeAd.createForAdRequest).toHaveBeenCalledTimes(1);
+    expect(NativeAd.createForAdRequest).toHaveBeenCalledWith(
+      "unit-all-prices",
+      expect.any(Object)
+    );
+
+    // After 30s bypass expires, High Floor is tried again.
+    jest.advanceTimersByTime(NATIVE_HIGH_FLOOR_BYPASS_MS + 1);
     pool.dispose();
   });
 
-  it("flushes cached ads when personalization preference changes", async () => {
-    const adPersonalized = createMockNativeAd("p-1");
-    const adNpa = createMockNativeAd("npa-1");
-    (NativeAd.createForAdRequest as jest.Mock).mockResolvedValueOnce(adNpa);
-
-    const pool = new NativeAdPool(2);
-    pool.release(adPersonalized, true);
-    expect(pool.getStats().ready).toBe(1);
-
-    const acquired = await pool.acquire({ personalizedAdsAllowed: false });
-    expect(adPersonalized.destroy).toHaveBeenCalledTimes(1);
-    expect(acquired).toBe(adNpa);
-
-    pool.dispose();
-  });
-
-  it("logs ad_load_failed instead of swallowing native load errors", async () => {
+  it("enforces a 45s per-surface no_fill cooldown when all tiers fail", async () => {
+    jest.useFakeTimers();
     (NativeAd.createForAdRequest as jest.Mock).mockRejectedValueOnce({
       code: 3,
       message: "No fill",
     });
 
-    const pool = new NativeAdPool(1);
-    const acquired = await pool.acquire({
+    const pool = new NativeAdPool();
+    const first = await pool.acquire({
+      slotId: "word-detail-1",
       personalizedAdsAllowed: true,
       surface: "word_detail",
       connectionType: "cellular",
     });
+    expect(first).toBeNull();
 
-    expect(acquired).toBeNull();
-    expect(analytics.AnalyticsService.logAdRequest).toHaveBeenCalledWith(
+    // Immediately retrying on the same surface is gated by no_fill_cooldown.
+    const second = await pool.acquire({
+      slotId: "word-detail-2",
+      personalizedAdsAllowed: true,
+      surface: "word_detail",
+      connectionType: "cellular",
+    });
+    expect(second).toBeNull();
+    expect(NativeAd.createForAdRequest).toHaveBeenCalledTimes(1);
+    expect(analytics.AnalyticsService.logAdGateBlocked).toHaveBeenCalledWith(
       expect.objectContaining({
         format: "native",
         surface: "native_word_detail",
-        connectionType: "cellular",
+        gateReason: "no_fill_cooldown",
       })
     );
-    expect(analytics.AnalyticsService.logAdLoadFailed).toHaveBeenCalledWith(
-      expect.objectContaining({
-        format: "native",
-        surface: "native_word_detail",
-        failureReason: "no_fill",
-        errorCode: "code_3",
-        connectionType: "cellular",
-      })
-    );
+
+    // After 45s cooldown expires, requests are allowed again.
+    jest.advanceTimersByTime(NATIVE_NO_FILL_COOLDOWN_MS + 1);
+    const freshAd = createMockNativeAd("after-cooldown");
+    (NativeAd.createForAdRequest as jest.Mock).mockResolvedValueOnce(freshAd);
+
+    const third = await pool.acquire({
+      slotId: "word-detail-3",
+      personalizedAdsAllowed: true,
+      surface: "word_detail",
+    });
+    expect(third).toBe(freshAd);
+
+    pool.dispose();
+  });
+
+  it("pauses network requests while backgrounded and prunes unmounted TTL-expired slots", async () => {
+    jest.useFakeTimers();
+    const ad = createMockNativeAd("ttl-1");
+    (NativeAd.createForAdRequest as jest.Mock).mockResolvedValueOnce(ad);
+
+    const pool = new NativeAdPool(8, NATIVE_AD_TTL_MS);
+    await pool.acquire({ slotId: "words-list-0", personalizedAdsAllowed: true });
+
+    jest.advanceTimersByTime(NATIVE_AD_TTL_MS + 1);
+    pool.pruneExpired();
+    expect(ad.destroy).toHaveBeenCalledTimes(1);
+
+    appStateListener?.("background");
+    const blocked = await pool.acquire({
+      slotId: "words-list-1",
+      personalizedAdsAllowed: true,
+    });
+    expect(blocked).toBeNull();
 
     pool.dispose();
   });

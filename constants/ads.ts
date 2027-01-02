@@ -1,37 +1,98 @@
 import { Platform } from "react-native";
 import { TestIds, type RequestOptions } from "react-native-google-mobile-ads";
 
+import { getRemoteAdsConfig } from "@/services/remote-config-sync";
+import {
+  DEFAULT_AD_CONTENT_URL,
+  DEFAULT_AD_KEYWORDS_EN,
+  DEFAULT_AD_KEYWORDS_PT,
+  buildScreenContentUrl,
+  buildTargetedAdRequestOptions,
+  type AdTargetingLocale,
+  type AdTargetingOptions,
+} from "@/utils/ad-targeting";
+
 const parseUnitIds = (raw: string | undefined): string[] =>
   (raw || "")
     .split(",")
     .map((id) => id.trim())
     .filter(Boolean);
 
-const IOS_INTERSTITIAL_IDS = parseUnitIds(
-  process.env.EXPO_PUBLIC_ADMOB_IOS_INTERSTITIAL_ID,
-);
-const ANDROID_INTERSTITIAL_IDS = parseUnitIds(
-  process.env.EXPO_PUBLIC_ADMOB_ANDROID_INTERSTITIAL_ID,
-);
+// ============================================================================
+// High-Floor AdMob Unit IDs (Index 0 in 2-tier High-Floor -> All-Prices cascade)
+// Plug in the 6 newly created High-Floor IDs below (or via EXPO_PUBLIC_ADMOB_*).
+// Empty strings gracefully fall back to the All-Prices unit until populated.
+// ============================================================================
 
-const IOS_APP_OPEN_ID = (
-  process.env.EXPO_PUBLIC_ADMOB_IOS_APP_OPEN_ID ?? ""
-).trim();
-const ANDROID_APP_OPEN_ID = (
-  process.env.EXPO_PUBLIC_ADMOB_ANDROID_APP_OPEN_ID ?? ""
+/** Android Interstitial High-Floor ad unit ID (index 0). */
+export const ANDROID_INTERSTITIAL_HIGH_FLOOR_ID = (
+  process.env.EXPO_PUBLIC_ADMOB_ANDROID_INTERSTITIAL_HIGH_FLOOR_ID ?? ""
 ).trim();
 
-const IOS_REWARDED_ID = (
-  process.env.EXPO_PUBLIC_ADMOB_IOS_REWARDED_ID ?? ""
+/** iOS Interstitial High-Floor ad unit ID (index 0). */
+export const IOS_INTERSTITIAL_HIGH_FLOOR_ID = (
+  process.env.EXPO_PUBLIC_ADMOB_IOS_INTERSTITIAL_HIGH_FLOOR_ID ?? ""
 ).trim();
-const ANDROID_REWARDED_ID = (
-  process.env.EXPO_PUBLIC_ADMOB_ANDROID_REWARDED_ID ?? ""
+
+/** Android Rewarded High-Floor ad unit ID (index 0). */
+export const ANDROID_REWARDED_HIGH_FLOOR_ID = (
+  process.env.EXPO_PUBLIC_ADMOB_ANDROID_REWARDED_HIGH_FLOOR_ID ?? ""
 ).trim();
+
+/** iOS Rewarded High-Floor ad unit ID (index 0). */
+export const IOS_REWARDED_HIGH_FLOOR_ID = (
+  process.env.EXPO_PUBLIC_ADMOB_IOS_REWARDED_HIGH_FLOOR_ID ?? ""
+).trim();
+
+/** Android Native High-Floor ad unit ID (index 0). */
+export const ANDROID_NATIVE_HIGH_FLOOR_ID = (
+  process.env.EXPO_PUBLIC_ADMOB_ANDROID_NATIVE_HIGH_FLOOR_ID ?? ""
+).trim();
+
+/** iOS Native High-Floor ad unit ID (index 0). */
+export const IOS_NATIVE_HIGH_FLOOR_ID = (
+  process.env.EXPO_PUBLIC_ADMOB_IOS_NATIVE_HIGH_FLOOR_ID ?? ""
+).trim();
+
+// ============================================================================
+// Production All-Prices Defaults (never fall back to Google TestIds in release)
+// ============================================================================
+
+const DEFAULT_ANDROID_INTERSTITIAL_ID =
+  "ca-app-pub-7375529848779450/1395865696";
+const DEFAULT_IOS_INTERSTITIAL_ID =
+  "ca-app-pub-7375529848779450/1012722315";
+
+const DEFAULT_ANDROID_BANNER_ID =
+  "ca-app-pub-7375529848779450/3446646052";
+const DEFAULT_IOS_BANNER_ID =
+  "ca-app-pub-7375529848779450/6072809397";
+
+const DEFAULT_ANDROID_NATIVE_ID =
+  "ca-app-pub-7375529848779450/2133564387";
+const DEFAULT_IOS_NATIVE_ID =
+  "ca-app-pub-7375529848779450/4759727727";
 
 const DEFAULT_IOS_REWARDED_INTERSTITIAL_ID =
   "ca-app-pub-7375529848779450/9758870554";
 const DEFAULT_ANDROID_REWARDED_INTERSTITIAL_ID =
   "ca-app-pub-7375529848779450/8533418790";
+
+const IOS_INTERSTITIAL_ALL_PRICES_IDS = parseUnitIds(
+  process.env.EXPO_PUBLIC_ADMOB_IOS_INTERSTITIAL_ID ||
+    DEFAULT_IOS_INTERSTITIAL_ID,
+);
+const ANDROID_INTERSTITIAL_ALL_PRICES_IDS = parseUnitIds(
+  process.env.EXPO_PUBLIC_ADMOB_ANDROID_INTERSTITIAL_ID ||
+    DEFAULT_ANDROID_INTERSTITIAL_ID,
+);
+
+const IOS_REWARDED_ALL_PRICES_ID = (
+  process.env.EXPO_PUBLIC_ADMOB_IOS_REWARDED_ID ?? ""
+).trim();
+const ANDROID_REWARDED_ALL_PRICES_ID = (
+  process.env.EXPO_PUBLIC_ADMOB_ANDROID_REWARDED_ID ?? ""
+).trim();
 
 const IOS_REWARDED_INTERSTITIAL_ID = (
   process.env.EXPO_PUBLIC_ADMOB_IOS_REWARDED_INTERSTITIAL_ID ??
@@ -42,195 +103,220 @@ const ANDROID_REWARDED_INTERSTITIAL_ID = (
   DEFAULT_ANDROID_REWARDED_INTERSTITIAL_ID
 ).trim();
 
-/** Maximum wait (ms) for a Tier 1 Rewarded ad before cascading to Tier 2. */
+const IOS_NATIVE_ALL_PRICES_ID = (
+  process.env.EXPO_PUBLIC_ADMOB_IOS_NATIVE_ID ?? DEFAULT_IOS_NATIVE_ID
+).trim();
+const ANDROID_NATIVE_ALL_PRICES_ID = (
+  process.env.EXPO_PUBLIC_ADMOB_ANDROID_NATIVE_ID ?? DEFAULT_ANDROID_NATIVE_ID
+).trim();
+
+/** Maximum wait (ms) on Wi-Fi for a Tier 1 Rewarded ad before cascading to Tier 2. */
 export const REWARDED_PRIMARY_TIMEOUT_MS = 5_000;
+
+/** Maximum wait (ms) on cellular for a Tier 1 Rewarded ad before cascading to Tier 2. */
+export const REWARDED_PRIMARY_TIMEOUT_CELLULAR_MS = 6_500;
 
 /** Maximum wait (ms) for a Tier 2 Rewarded Interstitial fallback ad. */
 export const REWARDED_FALLBACK_TIMEOUT_MS = 5_000;
+
+/** Default timeout (ms) for Native High-Floor tier before cascading to All-Prices. */
+export const NATIVE_HIGH_FLOOR_TIMEOUT_MS = 2_200;
 
 /**
  * Default lexical and cultural keywords sent with every ad request to improve
  * contextual relevance and eCPM across Angola and Portuguese-speaking markets.
  */
-export const DEFAULT_AD_KEYWORDS = [
-  "dicionário",
-  "angola",
-  "português",
-  "educação",
-  "idioma",
-  "cultura angolana",
-  "calão",
-  "kimbundu",
-  "estudo",
-  "palavras",
-] as const;
+export const DEFAULT_AD_KEYWORDS = DEFAULT_AD_KEYWORDS_PT;
 
-/** Default canonical website URL used as `contentUrl` for general screens. */
-export const DEFAULT_AD_CONTENT_URL = "https://dicionarioangolano.com/pt";
+export { DEFAULT_AD_CONTENT_URL, DEFAULT_AD_KEYWORDS_EN, DEFAULT_AD_KEYWORDS_PT };
 
 /** Contextual inputs used to build AdMob `RequestOptions`. */
-export interface AdContextOptions {
-  /** Whether personalized ads are allowed by UMP consent and user preference. */
-  personalizedAdsAllowed: boolean;
-  /** Optional dictionary headword currently being viewed. */
-  word?: string;
-  /** Optional grammatical class or thematic category for the current screen. */
-  category?: string;
-  /** Optional extra keywords to append to the default lexical set. */
-  extraKeywords?: string[];
-}
+export type AdContextOptions = AdTargetingOptions;
 
 /**
  * Builds the canonical web `contentUrl` for a dictionary word or falls back to
- * the Portuguese homepage when no word is provided.
+ * the localized homepage when no word is provided.
  *
  * @param word Optional dictionary headword.
+ * @param locale Optional UI locale (`"pt"` or `"en"`).
  * @returns Canonical URL suitable for AdMob `RequestOptions.contentUrl`.
  */
-export const buildWordContentUrl = (word?: string): string => {
-  const trimmed = word?.trim();
-  if (!trimmed) return DEFAULT_AD_CONTENT_URL;
-  return `https://dicionarioangolano.com/pt/word/${encodeURIComponent(trimmed)}`;
-};
+export const buildWordContentUrl = (
+  word?: string,
+  locale: AdTargetingLocale = "pt",
+): string => buildScreenContentUrl({ locale, word });
 
 /**
- * Builds contextual `RequestOptions` shared by Banner, Native, and Interstitial
- * ad requests.
+ * Builds contextual `RequestOptions` shared by Banner, Native, Rewarded, and
+ * Interstitial ad requests (includes locale-aware keywords, IAB Content 2.2
+ * Publisher Provided Signals, and consent-gated PPID).
  *
  * @param options Contextual targeting and consent options.
  * @returns Ready-to-use Google Mobile Ads `RequestOptions`.
  */
-export const buildAdRequestOptions = ({
-  personalizedAdsAllowed,
-  word,
-  category,
-  extraKeywords,
-}: AdContextOptions): RequestOptions => {
-  const dynamicKeywords = [
-    word?.trim(),
-    category?.trim(),
-    ...(extraKeywords ?? []).map((item) => item.trim()),
-  ].filter((item): item is string => Boolean(item));
+export const buildAdRequestOptions = (
+  options: AdContextOptions,
+): RequestOptions => buildTargetedAdRequestOptions(options);
 
-  const keywords = Array.from(new Set([...DEFAULT_AD_KEYWORDS, ...dynamicKeywords]));
+function buildCascadeList(
+  highFloorId: string,
+  allPricesIds: string[],
+  enableHighFloorCascade: boolean,
+): string[] {
+  const ordered: string[] = [];
+  if (enableHighFloorCascade && highFloorId) {
+    ordered.push(highFloorId);
+  }
+  for (const id of allPricesIds) {
+    if (id && !ordered.includes(id)) {
+      ordered.push(id);
+    }
+  }
+  return ordered;
+}
 
-  return {
-    requestNonPersonalizedAdsOnly: !personalizedAdsAllowed,
-    keywords,
-    contentUrl: buildWordContentUrl(word),
-  };
-};
-
-/**
- * Ad unit identifiers available on each platform.
- *
- * Read from `EXPO_PUBLIC_ADMOB_*_INTERSTITIAL_ID` in production builds.
- * Public clones without private AdMob env vars safely fall back to Google's
- * official test ad unit (`TestIds.INTERSTITIAL`) so ads still work locally
- * without generating invalid traffic on any real publisher account.
- */
 const AD_UNIT_IDS = {
-  /** Full-screen interstitial units rotated between retry attempts. */
-  INTERSTITIAL: Platform.select({
-    ios: IOS_INTERSTITIAL_IDS,
-    android: ANDROID_INTERSTITIAL_IDS,
-    default: [],
-  }),
   /** Anchored adaptive banner units (AdMob + Meta Bidding). */
   BANNER: Platform.select({
-    ios: ["ca-app-pub-7375529848779450/6072809397"],
-    android: ["ca-app-pub-7375529848779450/3446646052"],
-    default: [],
-  }),
-  /** Native advanced units (AdMob + Meta Bidding). */
-  NATIVE: Platform.select({
-    ios: ["ca-app-pub-7375529848779450/4759727727"],
-    android: ["ca-app-pub-7375529848779450/2133564387"],
+    ios: [DEFAULT_IOS_BANNER_ID],
+    android: [DEFAULT_ANDROID_BANNER_ID],
     default: [],
   }),
 };
 
 /**
- * Returns the interstitial ad unit id for a rotation index.
+ * Returns the ordered 2-tier Interstitial cascade `[HighFloor, AllPrices]`.
  *
- * Returns Google's test unit in development builds or whenever no production
- * ad unit ids are configured. Never throws.
+ * Gracefully falls back to `[AllPrices]` when High-Floor is unconfigured or
+ * disabled via Remote Config, and returns `[TestIds.INTERSTITIAL]` in `__DEV__`.
  *
- * @param index Rotation index; it wraps around the available units.
- * @returns A platform ad unit id or Google's official test id.
+ * @returns Non-empty ordered list of Interstitial ad unit IDs.
  */
-export const getInterstitialAdUnitId = (index = 0) => {
-  if (__DEV__) return TestIds.INTERSTITIAL;
-  const ids = AD_UNIT_IDS.INTERSTITIAL;
-  if (!ids || ids.length === 0) return TestIds.INTERSTITIAL;
-  return ids[index % ids.length];
+export const getInterstitialCascadeUnitIds = (): string[] => {
+  if (__DEV__) return [TestIds.INTERSTITIAL];
+  const { enableHighFloorCascade } = getRemoteAdsConfig();
+  return Platform.select({
+    ios: buildCascadeList(
+      IOS_INTERSTITIAL_HIGH_FLOOR_ID,
+      IOS_INTERSTITIAL_ALL_PRICES_IDS,
+      enableHighFloorCascade,
+    ),
+    android: buildCascadeList(
+      ANDROID_INTERSTITIAL_HIGH_FLOOR_ID,
+      ANDROID_INTERSTITIAL_ALL_PRICES_IDS,
+      enableHighFloorCascade,
+    ),
+    default: [],
+  });
+};
+
+/**
+ * Returns the ordered 2-tier Rewarded cascade `[HighFloor, AllPrices]`.
+ *
+ * Returns `[TestIds.REWARDED]` in `__DEV__`, or `[]` in release when no
+ * Tier 1 Rewarded units are configured yet (allowing Tier 2 Rewarded
+ * Interstitial to serve seamlessly).
+ *
+ * @returns Ordered list of Tier 1 Rewarded ad unit IDs.
+ */
+export const getRewardedCascadeUnitIds = (): string[] => {
+  if (__DEV__) return [TestIds.REWARDED];
+  const { enableHighFloorCascade } = getRemoteAdsConfig();
+  return Platform.select({
+    ios: buildCascadeList(
+      IOS_REWARDED_HIGH_FLOOR_ID,
+      IOS_REWARDED_ALL_PRICES_ID ? [IOS_REWARDED_ALL_PRICES_ID] : [],
+      enableHighFloorCascade,
+    ),
+    android: buildCascadeList(
+      ANDROID_REWARDED_HIGH_FLOOR_ID,
+      ANDROID_REWARDED_ALL_PRICES_ID ? [ANDROID_REWARDED_ALL_PRICES_ID] : [],
+      enableHighFloorCascade,
+    ),
+    default: [],
+  });
+};
+
+/**
+ * Returns the ordered 2-tier Native cascade `[HighFloor, AllPrices]`.
+ *
+ * Gracefully falls back to `[AllPrices]` when High-Floor is unconfigured or
+ * disabled via Remote Config, and returns `[TestIds.NATIVE]` in `__DEV__`.
+ *
+ * @returns Non-empty ordered list of Native ad unit IDs.
+ */
+export const getNativeCascadeUnitIds = (): string[] => {
+  if (__DEV__) return [TestIds.NATIVE];
+  const { enableHighFloorCascade } = getRemoteAdsConfig();
+  return Platform.select({
+    ios: buildCascadeList(
+      IOS_NATIVE_HIGH_FLOOR_ID,
+      [IOS_NATIVE_ALL_PRICES_ID],
+      enableHighFloorCascade,
+    ),
+    android: buildCascadeList(
+      ANDROID_NATIVE_HIGH_FLOOR_ID,
+      [ANDROID_NATIVE_ALL_PRICES_ID],
+      enableHighFloorCascade,
+    ),
+    default: [],
+  });
+};
+
+/**
+ * Returns the interstitial ad unit id for a cascade index.
+ *
+ * @param index Cascade tier index (`0` = High Floor when configured, `1` = All Prices).
+ * @returns A platform ad unit id or Google's official test id in `__DEV__`.
+ */
+export const getInterstitialAdUnitId = (index = 0): string => {
+  const ids = getInterstitialCascadeUnitIds();
+  if (ids.length === 0) return __DEV__ ? TestIds.INTERSTITIAL : DEFAULT_ANDROID_INTERSTITIAL_ID;
+  return ids[Math.min(Math.max(0, index), ids.length - 1)];
 };
 
 /**
  * Returns the adaptive banner ad unit id for a rotation index.
  *
- * @param index Rotation index; it wraps around the available units.
- * @returns A platform banner ad unit id or Google's official test id.
+ * @param index Rotation index; wraps around available units.
+ * @returns A platform banner ad unit id or Google's official test id in `__DEV__`.
  */
-export const getBannerAdUnitId = (index = 0) => {
+export const getBannerAdUnitId = (index = 0): string => {
   if (__DEV__) return TestIds.ADAPTIVE_BANNER;
   const ids = AD_UNIT_IDS.BANNER;
-  if (!ids || ids.length === 0) return TestIds.ADAPTIVE_BANNER;
+  if (!ids || ids.length === 0) return DEFAULT_ANDROID_BANNER_ID;
   return ids[index % ids.length];
 };
 
 /**
- * Returns the native ad unit id for a rotation index.
+ * Returns the native ad unit id for a cascade index.
  *
- * @param index Rotation index; it wraps around the available units.
- * @returns A platform native ad unit id or Google's official test id.
+ * @param index Cascade tier index (`0` = High Floor when configured, `1` = All Prices).
+ * @returns A platform native ad unit id or Google's official test id in `__DEV__`.
  */
-export const getNativeAdUnitId = (index = 0) => {
-  if (__DEV__) return TestIds.NATIVE;
-  const ids = AD_UNIT_IDS.NATIVE;
-  if (!ids || ids.length === 0) return TestIds.NATIVE;
-  return ids[index % ids.length];
+export const getNativeAdUnitId = (index = 0): string => {
+  const ids = getNativeCascadeUnitIds();
+  if (ids.length === 0) return __DEV__ ? TestIds.NATIVE : DEFAULT_ANDROID_NATIVE_ID;
+  return ids[Math.min(Math.max(0, index), ids.length - 1)];
 };
 
 /**
- * Returns the App Open ad unit id for the current platform, or `null` when
- * unconfigured in production so no ad request is ever made.
+ * Returns the primary Rewarded ad unit id for the current platform, or `null`
+ * when no Tier 1 Rewarded unit is configured in production.
  *
- * @returns Platform App Open ad unit id, Google's test id in dev, or `null`.
- */
-export const getAppOpenAdUnitId = (): string | null => {
-  if (__DEV__) return TestIds.APP_OPEN;
-  const id = Platform.select({
-    ios: IOS_APP_OPEN_ID,
-    android: ANDROID_APP_OPEN_ID,
-    default: "",
-  });
-  return id || null;
-};
-
-/**
- * Returns the Rewarded ad unit id for the current platform, or `null` when
- * unconfigured in production so rewarded UI stays completely hidden.
- *
+ * @param index Optional cascade index (`0` = High Floor, `1` = All Prices).
  * @returns Platform Rewarded ad unit id, Google's test id in dev, or `null`.
  */
-export const getRewardedAdUnitId = (): string | null => {
-  if (__DEV__) return TestIds.REWARDED;
-  const id = Platform.select({
-    ios: IOS_REWARDED_ID,
-    android: ANDROID_REWARDED_ID,
-    default: "",
-  });
-  return id || null;
+export const getRewardedAdUnitId = (index = 0): string | null => {
+  const ids = getRewardedCascadeUnitIds();
+  if (ids.length === 0) return null;
+  return ids[Math.min(Math.max(0, index), ids.length - 1)] ?? null;
 };
 
 /**
  * Returns the Rewarded Interstitial ad unit id for the current platform, used
  * as the policy-safe Tier 2 fallback when Tier 1 Rewarded returns no-fill or
  * times out.
- *
- * Reads `EXPO_PUBLIC_ADMOB_*_REWARDED_INTERSTITIAL_ID` with a safe production
- * default so OTA updates activate immediately without a new native build.
  *
  * @returns Platform Rewarded Interstitial ad unit id, Google's test id in dev, or `null`.
  */

@@ -6,12 +6,12 @@ import { useApp } from "@/context/app-context";
 import { useAds } from "@/context/ads-context";
 import { getAudio } from "@/data-access/get-audio";
 import { AnalyticsService, type WordViewSource } from "@/services/analytics";
+import { getRemoteAdsConfig } from "@/services/remote-config-sync";
 import type { Word } from "@/types/word";
 
 const REVIEW_COUNT_KEY = "@word_view_count";
 const HAS_REVIEWED_KEY = "@has_reviewed_app";
 const INTERSTITIAL_COUNT_KEY = "@word_interstitial_count";
-const INTERSTITIAL_EVERY = 3;
 
 /**
  * Tracks distinct word views, reports the analytics event and triggers the
@@ -69,13 +69,14 @@ export function useWordReview(
           }
         }
 
+        const interstitialEvery = getRemoteAdsConfig().interstitialEveryNWords;
         const currentAdCount = await KVStore.getItem(INTERSTITIAL_COUNT_KEY);
         let newAdCount = parseInt(currentAdCount || "0", 10) + 1;
 
-        if (newAdCount % INTERSTITIAL_EVERY === INTERSTITIAL_EVERY - 1) {
-          prepareInterstitial();
-        } else if (newAdCount % INTERSTITIAL_EVERY === 0) {
-          const showed = playInterstitial();
+        if (newAdCount % interstitialEvery === interstitialEvery - 1) {
+          prepareInterstitial("word_navigation");
+        } else if (newAdCount % interstitialEvery === 0) {
+          const showed = playInterstitial("word_navigation");
           if (!showed) {
             newAdCount -= 1;
           }

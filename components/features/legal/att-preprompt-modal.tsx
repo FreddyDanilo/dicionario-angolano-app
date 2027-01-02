@@ -11,6 +11,18 @@ import { FONT_FAMILY } from "@/fonts";
 import { registerAttPrePromptPresenter } from "@/helpers/att";
 import { AnalyticsService } from "@/services/analytics";
 
+/** Delay (ms) after hiding the React Native Modal so iOS completes dismissal before presenting ATT. */
+export const ATT_MODAL_DISMISS_DELAY_MS = 350;
+
+/** Delay (ms) after splash finishes so the first frame settles before showing the pre-prompt. */
+export const ATT_POST_SPLASH_SETTLE_MS = 800;
+
+/** Props for {@link AttPrePromptGate}. */
+export interface AttPrePromptGateProps {
+  /** Whether the splash animation has finished. Defaults to `true`. */
+  ready?: boolean;
+}
+
 /**
  * Connected gate that presents an Apple-compliant ATT pre-prompt modal on iOS
  * right before the system App Tracking Transparency alert.
@@ -18,11 +30,15 @@ import { AnalyticsService } from "@/services/analytics";
  * Mount once at the root layout alongside {@link LegalConsentGate}. On non-iOS
  * platforms it renders nothing and never registers a presenter.
  *
+ * @param props Component props.
  * @returns The ATT pre-prompt modal when active on iOS, or `null`.
  */
-export function AttPrePromptGate() {
+export function AttPrePromptGate({ ready = true }: AttPrePromptGateProps = {}) {
   const [visible, setVisible] = useState(false);
+  const [pendingShow, setPendingShow] = useState(false);
   const resolverRef = useRef<(() => void) | null>(null);
+  const dismissTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const settleTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const insets = useSafeAreaInsets();
   const { t } = useLanguage();
 
@@ -33,13 +49,20 @@ export function AttPrePromptGate() {
       () =>
         new Promise<void>((resolve) => {
           resolverRef.current = resolve;
-          setVisible(true);
-          AnalyticsService.logEvent("att_preprompt_shown", {});
+          setPendingShow(true);
         })
     );
 
     return () => {
       unregister();
+      if (settleTimerRef.current) {
+        clearTimeout(settleTimerRef.current);
+        settleTimerRef.current = null;
+      }
+      if (dismissTimerRef.current) {
+        clearTimeout(dismissTimerRef.current);
+        dismissTimerRef.current = null;
+      }
       if (resolverRef.current) {
         const resolve = resolverRef.current;
         resolverRef.current = null;
@@ -48,12 +71,38 @@ export function AttPrePromptGate() {
     };
   }, []);
 
+  /** Wait for splash completion + 800ms settle before presenting the modal on iOS. */
+  useEffect(() => {
+    if (Platform.OS !== "ios" || !pendingShow || !ready) return undefined;
+
+    settleTimerRef.current = setTimeout(() => {
+      settleTimerRef.current = null;
+      setPendingShow(false);
+      setVisible(true);
+      AnalyticsService.logEvent("att_preprompt_shown", {});
+    }, ATT_POST_SPLASH_SETTLE_MS);
+
+    return () => {
+      if (settleTimerRef.current) {
+        clearTimeout(settleTimerRef.current);
+        settleTimerRef.current = null;
+      }
+    };
+  }, [pendingShow, ready]);
+
   const handleContinue = useCallback(() => {
     setVisible(false);
     AnalyticsService.logEvent("att_preprompt_continued", {});
-    const resolve = resolverRef.current;
-    resolverRef.current = null;
-    resolve?.();
+
+    if (dismissTimerRef.current) {
+      clearTimeout(dismissTimerRef.current);
+    }
+    dismissTimerRef.current = setTimeout(() => {
+      dismissTimerRef.current = null;
+      const resolve = resolverRef.current;
+      resolverRef.current = null;
+      resolve?.();
+    }, ATT_MODAL_DISMISS_DELAY_MS);
   }, []);
 
   if (Platform.OS !== "ios" || !visible) return null;

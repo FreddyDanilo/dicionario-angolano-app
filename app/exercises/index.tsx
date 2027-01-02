@@ -1,10 +1,13 @@
 import { WORDS } from "@/assets/database/database";
+import { AdaptiveBannerAd } from "@/components/ui/adaptive-banner-ad";
 import { SpringPressable } from "@/components/ui/spring-pressable";
 import { tailwindColors } from "@/constants/tailwind-colors";
+import { useAds } from "@/context/ads-context";
 import { useLanguage } from "@/context/language-context";
 import { FONT_FAMILY } from "@/fonts";
 import { useRewardedAdFree } from "@/hooks/use-rewarded-ad-free";
 import { AnalyticsService } from "@/services/analytics";
+import { getRemoteAdsConfig } from "@/services/remote-config-sync";
 import {
   DEFAULT_QUIZ_ROUND_SIZE,
   generateQuizRound,
@@ -19,7 +22,7 @@ import {
   Trophy,
   XCircle,
 } from "lucide-react-native";
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -39,6 +42,7 @@ const createNewRound = (): QuizQuestion[] =>
 export default function ExercisesScreen() {
   const insets = useSafeAreaInsets();
   const { t } = useLanguage();
+  const { prepareInterstitial, playInterstitial } = useAds();
   const {
     isRewardedAvailable,
     isLoading: isHintLoading,
@@ -54,6 +58,15 @@ export default function ExercisesScreen() {
 
   const currentQuestion = questions[currentIndex] ?? null;
   const isAnswered = selectedIndex !== null;
+
+  /** Pre-warm Interstitial on the penultimate question so round completion shows in 0ms. */
+  useEffect(() => {
+    if (isFinished || questions.length < 2) return;
+    if (currentIndex !== questions.length - 2) return;
+    if (!getRemoteAdsConfig().exercisesInterstitialEnabled) return;
+
+    prepareInterstitial("exercises_completion");
+  }, [currentIndex, questions.length, isFinished, prepareInterstitial]);
 
   const handleSelectOption = useCallback(
     (optionIndex: number) => {
@@ -102,6 +115,9 @@ export default function ExercisesScreen() {
   }, [currentIndex, questions.length, score]);
 
   const handleNewRound = useCallback(() => {
+    if (getRemoteAdsConfig().exercisesInterstitialEnabled) {
+      playInterstitial("exercises_completion");
+    }
     setQuestions(createNewRound());
     setCurrentIndex(0);
     setSelectedIndex(null);
@@ -109,7 +125,7 @@ export default function ExercisesScreen() {
     setScore(0);
     setIsFinished(false);
     AnalyticsService.logEvent("quiz_round_started", {});
-  }, []);
+  }, [playInterstitial]);
 
   const resultMessage =
     score === questions.length
@@ -131,16 +147,17 @@ export default function ExercisesScreen() {
           headerRight: undefined,
         }}
       />
-      <ScrollView
-        style={styles.scrollView}
-        contentContainerStyle={{
-          paddingTop: insets.top + 64,
-          paddingBottom: insets.bottom + 40,
-          paddingHorizontal: 16,
-          gap: 20,
-        }}
-        showsVerticalScrollIndicator={false}
-      >
+      <View style={styles.container}>
+        <ScrollView
+          style={styles.scrollView}
+          contentContainerStyle={{
+            paddingTop: insets.top + 64,
+            paddingBottom: 32,
+            paddingHorizontal: 16,
+            gap: 20,
+          }}
+          showsVerticalScrollIndicator={false}
+        >
         <View style={styles.headerBlock}>
           <Text style={styles.title}>{t.exercisesTitle}</Text>
           <Text style={styles.subtitle}>{t.exercisesSubtitle}</Text>
@@ -308,12 +325,18 @@ export default function ExercisesScreen() {
             ) : null}
           </>
         ) : null}
-      </ScrollView>
+        </ScrollView>
+        <AdaptiveBannerAd screen="exercises" hideOnKeyboard={false} />
+      </View>
     </>
   );
 }
 
 const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: "#FFFFFF",
+  },
   scrollView: {
     flex: 1,
     backgroundColor: "#FFFFFF",

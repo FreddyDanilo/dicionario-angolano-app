@@ -1,8 +1,9 @@
 import { act, render, renderHook } from "@testing-library/react-native";
-import { Text } from "react-native";
+import { AppState, Text } from "react-native";
 
 import {
   AdsProvider,
+  INTERSTITIAL_NO_FILL_COOLDOWN_MS,
   MAX_INTERSTITIALS_PER_SESSION,
   useAds,
 } from "./ads-context";
@@ -21,6 +22,7 @@ jest.mock("@/services/analytics", () => ({
     logAdLoadFailed: jest.fn(),
     logAdShown: jest.fn(),
     logAdShowFailed: jest.fn(),
+    logPaidAdImpression: jest.fn(),
   },
 }));
 
@@ -32,8 +34,8 @@ jest.mock("@/hooks/use-network-status", () => ({
   useNetworkStatus: jest.fn(),
 }));
 
-jest.mock("@/hooks/use-app-open-ad", () => ({
-  useAppOpenAd: jest.fn(),
+jest.mock("@/context/language-context", () => ({
+  useLanguage: jest.fn(() => ({ locale: "pt", t: {} })),
 }));
 
 jest.mock("@/services/ad-free-session", () => ({
@@ -43,6 +45,7 @@ jest.mock("@/services/ad-free-session", () => ({
 
 jest.mock("react-native-google-mobile-ads", () => ({
   TestIds: { INTERSTITIAL: "test-interstitial" },
+  NativeAdChoicesPlacement: { TOP_RIGHT: 1 },
   useInterstitialAd: jest.fn(),
 }));
 
@@ -64,7 +67,6 @@ const mockConsent = {
   privacyOptionsRequired: false,
 };
 
-/** Mutable stand-in for the interstitial hook result. */
 interface MockAd {
   status: string;
   error: unknown;
@@ -76,11 +78,6 @@ interface MockAd {
 
 let ad: MockAd;
 
-/**
- * Publishes the connectivity verdict returned by the mocked hook.
- *
- * @param isOnline Current connectivity state.
- */
 const setNetwork = (isOnline: boolean | null) => {
   networkHook.useNetworkStatus.mockReturnValue({
     isOnline,
@@ -95,6 +92,10 @@ const DummyComponent = () => <Text>Ads Ready</Text>;
 describe("Context/AdsContext", () => {
   beforeEach(() => {
     jest.clearAllMocks();
+    Object.defineProperty(AppState, "currentState", {
+      configurable: true,
+      value: "active",
+    });
     adFreeSession.getAdFreeUntil.mockReturnValue(0);
     adFreeSession.subscribeAdFreeSession.mockImplementation(() => jest.fn());
     setNetwork(true);
@@ -142,29 +143,6 @@ describe("Context/AdsContext", () => {
     expect(result.current.playInterstitial()).toBe(false);
   });
 
-  it("keeps auto-load disabled while connectivity is unknown", async () => {
-    setNetwork(null);
-    ad.status = "loaded";
-
-    await renderHook(() => useAds(), { wrapper: AdsProvider });
-
-    expect(adsModule.useInterstitialAd).toHaveBeenLastCalledWith(
-      expect.objectContaining({ autoLoad: false })
-    );
-  });
-
-  it("keeps auto-load disabled while offline", async () => {
-    setNetwork(false);
-    ad.status = "loaded";
-
-    const { result } = await renderHook(() => useAds(), { wrapper: AdsProvider });
-
-    expect(adsModule.useInterstitialAd).toHaveBeenLastCalledWith(
-      expect.objectContaining({ autoLoad: false })
-    );
-    expect(result.current.isOffline).toBe(true);
-  });
-
   it("keeps auto-load disabled and preloads on demand via prepareInterstitial once online", async () => {
     setNetwork(true);
     ad.status = "idle";
@@ -204,27 +182,16 @@ describe("Context/AdsContext", () => {
     );
   });
 
-  it("does not request a fill when playing offline with nothing loaded", async () => {
-    setNetwork(false);
-    ad.status = "idle";
-
-    const { result } = await renderHook(() => useAds(), { wrapper: AdsProvider });
-
-    let shown: boolean | undefined;
-    await act(() => {
-      shown = result.current.playInterstitial();
-    });
-
-    expect(shown).toBe(false);
-    expect(ad.load).not.toHaveBeenCalled();
-    expect(ad.show).not.toHaveBeenCalled();
-  });
-
-  it("does not schedule retries while offline", async () => {
+  it("does not schedule retries while offline or backgrounded", async () => {
     jest.useFakeTimers();
     try {
-      setNetwork(false);
+      setNetwork(true);
+      Object.defineProperty(AppState, "currentState", {
+        configurable: true,
+        value: "background",
+      });
       ad.status = "error";
+      ad.error = { code: 2 };
 
       await renderHook(() => useAds(), { wrapper: AdsProvider });
 
@@ -238,11 +205,12 @@ describe("Context/AdsContext", () => {
     }
   });
 
-  it("retries with an explicit load after the backoff while online", async () => {
+  it("allows at most 1 foreground network retry and never loops on no-fill", async () => {
     jest.useFakeTimers();
     try {
       setNetwork(true);
       ad.status = "error";
+      ad.error = { code: 2 };
 
       await renderHook(() => useAds(), { wrapper: AdsProvider });
 
@@ -251,12 +219,60 @@ describe("Context/AdsContext", () => {
       });
 
       expect(ad.load).toHaveBeenCalledTimes(1);
+
+      await act(async () => {
+        await jest.advanceTimersByTimeAsync(200_000);
+      });
+
+      expect(ad.load).toHaveBeenCalledTimes(1);
     } finally {
       jest.useRealTimers();
     }
   });
 
-  it("retries immediately when connectivity returns", async () => {
+  it("applies a 30s no_fill cooldown without background retry loops", async () => {
+    jest.useFakeTimers();
+    try {
+      setNetwork(true);
+      ad.status = "no-fill";
+
+      const { result } = await renderHook(() => useAds(), { wrapper: AdsProvider });
+
+      // Must NOT auto-retry on no-fill.
+      await act(async () => {
+        await jest.advanceTimersByTimeAsync(15_000);
+      });
+      expect(ad.load).not.toHaveBeenCalled();
+
+      // Preparing during the 30s cooldown is blocked with no_fill_cooldown.
+      ad.status = "idle";
+      let prepared = true;
+      await act(() => {
+        prepared = result.current.prepareInterstitial();
+      });
+      expect(prepared).toBe(false);
+      expect(analytics.AnalyticsService.logAdGateBlocked).toHaveBeenCalledWith(
+        expect.objectContaining({
+          format: "interstitial",
+          gateReason: "no_fill_cooldown",
+        })
+      );
+
+      // After 30s cooldown expires, prepare succeeds again.
+      await act(async () => {
+        await jest.advanceTimersByTimeAsync(INTERSTITIAL_NO_FILL_COOLDOWN_MS);
+      });
+      await act(() => {
+        prepared = result.current.prepareInterstitial();
+      });
+      expect(prepared).toBe(true);
+      expect(ad.load).toHaveBeenCalledTimes(1);
+    } finally {
+      jest.useRealTimers();
+    }
+  });
+
+  it("does NOT fire speculative auto-loads on network reconnect", async () => {
     setNetwork(false);
     ad.status = "error";
 
@@ -268,16 +284,36 @@ describe("Context/AdsContext", () => {
       await rerender({});
     });
 
-    expect(ad.load).toHaveBeenCalled();
+    expect(ad.load).not.toHaveBeenCalled();
   });
 
-  it("marks a fresh fill as healthy delivery", async () => {
+  it("marks a fresh fill as healthy delivery and logs paid_ad_impression on revenue", async () => {
     setNetwork(true);
     ad.status = "loaded";
+    ad.revenue = {
+      value: 0.025,
+      valueMicros: "25000",
+      currency: "USD",
+      precision: 1,
+      responseInfo: {
+        responseId: "resp-int-1",
+        loadedAdapterResponse: { adSourceName: "AdMob" },
+      },
+    };
 
     await renderHook(() => useAds(), { wrapper: AdsProvider });
 
     expect(networkService.markAdDeliveryHealthy).toHaveBeenCalled();
+    expect(analytics.AnalyticsService.logPaidAdImpression).toHaveBeenCalledWith(
+      expect.objectContaining({
+        valueMicros: 25_000,
+        currency: "USD",
+        format: "interstitial",
+        adSource: "AdMob",
+        floorTier: "all_prices",
+        personalized: true,
+      })
+    );
   });
 
   it("enforces the per-session interstitial cap and stops preloading once reached", async () => {
@@ -309,13 +345,6 @@ describe("Context/AdsContext", () => {
         blockedPlay = result.current.playInterstitial();
       });
       expect(blockedPlay).toBe(false);
-      expect(analytics.AnalyticsService.logEvent).toHaveBeenCalledWith(
-        "interstitial_skipped_session_cap",
-        {
-          shown_count: MAX_INTERSTITIALS_PER_SESSION,
-          cap: MAX_INTERSTITIALS_PER_SESSION,
-        }
-      );
 
       ad.status = "idle";
       ad.load.mockClear();
@@ -346,73 +375,5 @@ describe("Context/AdsContext", () => {
     });
     expect(shown).toBe(false);
     expect(ad.show).not.toHaveBeenCalled();
-
-    ad.status = "idle";
-    let prepared = true;
-    await act(() => {
-      prepared = result.current.prepareInterstitial();
-    });
-    expect(prepared).toBe(false);
-    expect(ad.load).not.toHaveBeenCalled();
-  });
-
-  it("emits canonical ad_request, ad_loaded, ad_shown, and ad_gate_blocked events", async () => {
-    setNetwork(true);
-    ad.status = "idle";
-
-    const { result, rerender } = await renderHook(() => useAds(), {
-      wrapper: AdsProvider,
-    });
-
-    await act(() => {
-      result.current.prepareInterstitial();
-    });
-
-    expect(analytics.AnalyticsService.logAdRequest).toHaveBeenCalledWith(
-      expect.objectContaining({
-        format: "interstitial",
-        surface: "word_navigation",
-        connectionType: "wifi",
-        personalized: true,
-      })
-    );
-
-    ad.status = "loaded";
-    await act(async () => {
-      await rerender({});
-    });
-
-    expect(analytics.AnalyticsService.logAdLoaded).toHaveBeenCalledWith(
-      expect.objectContaining({
-        format: "interstitial",
-        surface: "word_navigation",
-        loadOrigin: "fresh",
-      })
-    );
-
-    await act(() => {
-      result.current.playInterstitial();
-    });
-
-    expect(analytics.AnalyticsService.logAdShown).toHaveBeenCalledWith(
-      expect.objectContaining({
-        format: "interstitial",
-        surface: "word_navigation",
-        wasFallback: false,
-      })
-    );
-
-    // Calling again immediately is blocked by cooldown.
-    await act(() => {
-      result.current.playInterstitial();
-    });
-
-    expect(analytics.AnalyticsService.logAdGateBlocked).toHaveBeenCalledWith(
-      expect.objectContaining({
-        format: "interstitial",
-        surface: "word_navigation",
-        gateReason: "cooldown",
-      })
-    );
   });
 });

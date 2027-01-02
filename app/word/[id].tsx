@@ -1,7 +1,15 @@
 import { getWord } from "@/data-access/get-word";
 import { Stack, router, useLocalSearchParams } from "expo-router";
-import { useCallback, useMemo, useState } from "react";
-import { ScrollView, StyleSheet, Text, View } from "react-native";
+import { useCallback, useMemo, useRef, useState } from "react";
+import {
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+  type LayoutChangeEvent,
+  type NativeScrollEvent,
+  type NativeSyntheticEvent,
+} from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { FavoriteWord } from "@/components/features/word/favorite-toggle";
 import { WordHeader } from "@/components/features/word/header";
@@ -45,6 +53,54 @@ export default function Word() {
   const changeTab = useCallback((newTabId: string) => {
     setActiveTab(newTabId);
   }, []);
+
+  /** Lazy viewport gate for the footer Native card to maximize real Viewability/Show Rate. */
+  const [nearFooterAdWordId, setNearFooterAdWordId] = useState<string | null>(null);
+  const nearFooterAd = Boolean(wordId) && nearFooterAdWordId === wordId;
+  const scrollHeightRef = useRef(0);
+  const contentHeightRef = useRef(0);
+
+  const checkFooterProximity = useCallback(
+    (offsetY: number, layoutH: number, contentH: number) => {
+      if (nearFooterAd || !wordId) return;
+      if (layoutH <= 0 || contentH <= 0) return;
+      if (offsetY + layoutH >= contentH - 280) {
+        setNearFooterAdWordId(wordId);
+      }
+    },
+    [nearFooterAd, wordId]
+  );
+
+  const handleScroll = useCallback(
+    (event: NativeSyntheticEvent<NativeScrollEvent>) => {
+      const { contentOffset, layoutMeasurement, contentSize } = event.nativeEvent;
+      scrollHeightRef.current = layoutMeasurement.height;
+      contentHeightRef.current = contentSize.height;
+      checkFooterProximity(
+        contentOffset.y,
+        layoutMeasurement.height,
+        contentSize.height
+      );
+    },
+    [checkFooterProximity]
+  );
+
+  const handleScrollLayout = useCallback(
+    (event: LayoutChangeEvent) => {
+      const height = event.nativeEvent.layout.height;
+      scrollHeightRef.current = height;
+      checkFooterProximity(0, height, contentHeightRef.current);
+    },
+    [checkFooterProximity]
+  );
+
+  const handleContentSizeChange = useCallback(
+    (_width: number, height: number) => {
+      contentHeightRef.current = height;
+      checkFooterProximity(0, scrollHeightRef.current, height);
+    },
+    [checkFooterProximity]
+  );
 
   const screenOptions = useMemo<AppScreenOptions>(() => {
     if (!word) {
@@ -112,16 +168,21 @@ export default function Word() {
         style={styles.scrollView}
         contentContainerStyle={[styles.scrollContent, { paddingTop: insets.top + 200 }]}
         showsVerticalScrollIndicator={false}
+        onScroll={handleScroll}
+        onLayout={handleScrollLayout}
+        onContentSizeChange={handleContentSizeChange}
+        scrollEventThrottle={64}
       >
         <View style={styles.contentArea}>
           <WordTabContent activeTab={activeTab} word={word} />
-          <View style={styles.footerAd}>
-            <NativeWordAdCard
-              screen="word_detail"
-              word={word.word}
-              category={word.partOfSpeech?.[0]}
-            />
-          </View>
+          <NativeWordAdCard
+            screen="word_detail"
+            slotId={`word-detail-${word.word}`}
+            nearViewport={nearFooterAd}
+            word={word.word}
+            category={word.partOfSpeech?.[0]}
+            containerStyle={styles.footerAd}
+          />
         </View>
         <View style={{ height: 20 + insets.bottom }} />
       </ScrollView>

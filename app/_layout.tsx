@@ -128,7 +128,7 @@ export default function Layout() {
                     </ScreenBlurProvider>
 
                     <LegalConsentGate />
-                    <AttPrePromptGate />
+                    <AttPrePromptGate ready={isSplashAnimationFinished} />
 
                     {!isSplashAnimationFinished && (
                       <CustomSplashScreen onFinish={handleSplashFinish} />

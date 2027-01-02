@@ -62,10 +62,30 @@ module.exports = () => {
     "./config/templates/GoogleService-Info.mock.plist",
   );
 
+  const existingAdsPlugin = (expo.plugins || []).find(
+    (plugin) => Array.isArray(plugin) && plugin[0] === "react-native-google-mobile-ads",
+  );
+  const baseAndroidAdMobId = existingAdsPlugin?.[1]?.androidAppId?.trim();
+  const baseIosAdMobId = existingAdsPlugin?.[1]?.iosAppId?.trim();
+
+  const isDevProfile =
+    process.env.EAS_BUILD_PROFILE === "development" ||
+    process.env.APP_ENV === "development";
+
   const androidAdMobId =
-    process.env.EXPO_PUBLIC_ADMOB_ANDROID_APP_ID?.trim() || GOOGLE_TEST_ADMOB_ANDROID_APP_ID;
+    process.env.EXPO_PUBLIC_ADMOB_ANDROID_APP_ID?.trim() ||
+    baseAndroidAdMobId ||
+    (isDevProfile ? GOOGLE_TEST_ADMOB_ANDROID_APP_ID : "");
   const iosAdMobId =
-    process.env.EXPO_PUBLIC_ADMOB_IOS_APP_ID?.trim() || GOOGLE_TEST_ADMOB_IOS_APP_ID;
+    process.env.EXPO_PUBLIC_ADMOB_IOS_APP_ID?.trim() ||
+    baseIosAdMobId ||
+    (isDevProfile ? GOOGLE_TEST_ADMOB_IOS_APP_ID : "");
+
+  if (!androidAdMobId || !iosAdMobId) {
+    throw new Error(
+      "Missing production AdMob App IDs: configure app.json or EXPO_PUBLIC_ADMOB_*_APP_ID.",
+    );
+  }
 
   expo.plugins = (expo.plugins || []).map((plugin) => {
     if (Array.isArray(plugin) && plugin[0] === "react-native-google-mobile-ads") {

@@ -1,16 +1,19 @@
 import { buildAdRequestOptions, getBannerAdUnitId } from "@/constants/ads";
 import { tailwindColors } from "@/constants/tailwind-colors";
 import { useAds } from "@/context/ads-context";
+import { useLanguage } from "@/context/language-context";
 import { useMonetization } from "@/context/monetization-context";
 import { useKeyboardVisible } from "@/hooks/use-keyboard-visible";
 import { AnalyticsService } from "@/services/analytics";
 import {
   classifyAdError,
+  extractAdSourceName,
   resolveBannerSurface,
+  toValueMicros,
+  type PaidEventLike,
 } from "@/utils/ad-error-classifier";
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
-  Platform,
   StyleSheet,
   View,
   type StyleProp,
@@ -56,6 +59,7 @@ export const AdaptiveBannerAd = memo(function AdaptiveBannerAd({
   style,
 }: AdaptiveBannerAdProps) {
   const { isAdSdkReady, consent } = useMonetization();
+  const { locale } = useLanguage();
   const {
     isOffline,
     isAdFreeActive,
@@ -100,10 +104,12 @@ export const AdaptiveBannerAd = memo(function AdaptiveBannerAd({
     () =>
       buildAdRequestOptions({
         personalizedAdsAllowed: consent.personalizedAdsAllowed,
+        locale,
+        screen,
         word,
         category,
       }),
-    [consent.personalizedAdsAllowed, word, category]
+    [consent.personalizedAdsAllowed, locale, screen, word, category]
   );
 
   const unitId = getBannerAdUnitId(0);
@@ -205,17 +211,19 @@ export const AdaptiveBannerAd = memo(function AdaptiveBannerAd({
   );
 
   const handlePaid = useCallback(
-    (paid: { value: number; currency: string; precision: number }) => {
-      AnalyticsService.logEvent("ad_impression", {
-        value: paid.value,
+    (paid: PaidEventLike & { currency: string }) => {
+      AnalyticsService.logPaidAdImpression({
+        valueMicros: toValueMicros(paid),
         currency: paid.currency,
-        precision: paid.precision,
-        ad_format: "banner",
-        ad_unit_id: unitId,
-        ad_platform: Platform.OS,
+        format: "banner",
+        surface,
+        adSource: extractAdSourceName(paid.responseInfo),
+        floorTier: "all_prices",
+        personalized: consent.personalizedAdsAllowed,
+        adUnitId: unitId,
       });
     },
-    [unitId]
+    [unitId, surface, consent.personalizedAdsAllowed]
   );
 
   if (!shouldRenderBanner) {

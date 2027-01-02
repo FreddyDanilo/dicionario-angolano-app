@@ -3,13 +3,28 @@ import { useAds } from "@/context/ads-context";
 import { useLanguage } from "@/context/language-context";
 import { useMonetization } from "@/context/monetization-context";
 import { AnalyticsService } from "@/services/analytics";
-import { nativeAdPool } from "@/services/native-ad-pool";
+import {
+  markNativeAdImpressed,
+  nativeAdPool,
+  releaseNativeAdSlot,
+  retainNativeAdSlot,
+} from "@/services/native-ad-pool";
 import {
   classifyAdError,
+  extractAdSourceName,
   resolveNativeSurface,
+  toValueMicros,
+  type AdFloorTier,
 } from "@/utils/ad-error-classifier";
 import { memo, useEffect, useRef, useState } from "react";
-import { Platform, StyleSheet, Text, View } from "react-native";
+import {
+  Image,
+  StyleSheet,
+  Text,
+  View,
+  type StyleProp,
+  type ViewStyle,
+} from "react-native";
 import {
   NativeAd,
   NativeAdEventType,
@@ -23,27 +38,37 @@ import {
 export interface NativeWordAdCardProps {
   /** Logical screen identifier used for analytics and testIDs. */
   screen: string;
+  /** Stable slot identifier isolating creatives inside {@link nativeAdPool}. */
+  slotId?: string;
+  /** Lazy viewport gate; acquisition is deferred until `true`. Defaults to `true`. */
+  nearViewport?: boolean;
   /** Optional dictionary headword for contextual `contentUrl` and `keywords`. */
   word?: string;
   /** Optional category or grammatical class for contextual `keywords`. */
   category?: string;
+  /** Optional outer container style applied ONLY when the card is visible. */
+  containerStyle?: StyleProp<ViewStyle>;
 }
 
 /**
  * Policy-compliant Native Ad card blended into the Dicionário Angolano word
  * list and word detail footer.
  *
- * - Draws from {@link nativeAdPool} and releases fresh instances back on
- *   unmount, avoiding wasted requests during `FlashList` recycling or search.
- * - Keeps `screen` out of the acquisition effect dependencies so switching
- *   between `"home"` and `"search"` never destroys a loaded creative.
- * - Reports impression-level revenue (`NativeAdEventType.PAID`) to GA4.
- * - Collapses cleanly to zero height on no-fill or error.
+ * - Draws from the slot-indexed {@link nativeAdPool} with ref-counting
+ *   (`retainNativeAdSlot` / `releaseNativeAdSlot`) and zero speculative refills.
+ * - Defers acquisition until `nearViewport` is `true` for >80% real Show Rate.
+ * - Logs `ad_shown` ONLY on real `NativeAdEventType.IMPRESSION`, `ad_native_clicked`
+ *   on `CLICKED`, and `paid_ad_impression` on `PAID`.
+ * - Renders `ICON` and `ADVERTISER` assets to unlock full Meta Bidding demand.
+ * - Collapses cleanly to `null` (zero height, zero margin) on no-fill or error.
  */
 export const NativeWordAdCard = memo(function NativeWordAdCard({
   screen,
+  slotId,
+  nearViewport = true,
   word,
   category,
+  containerStyle,
 }: NativeWordAdCardProps) {
   const { isAdSdkReady, consent } = useMonetization();
   const {
@@ -52,20 +77,26 @@ export const NativeWordAdCard = memo(function NativeWordAdCard({
     connectionType = "unknown",
   } = useAds();
   const { locale } = useLanguage();
+
+  const resolvedSlotId = slotId ?? screen;
   const [nativeAd, setNativeAd] = useState<NativeAd | null>(null);
+  const [floorTier, setFloorTier] = useState<AdFloorTier>("all_prices");
   const [failed, setFailed] = useState(false);
 
   const screenRef = useRef(screen);
-  useEffect(() => {
-    screenRef.current = screen;
-  }, [screen]);
-
   const wordRef = useRef(word);
   const categoryRef = useRef(category);
+  const localeRef = useRef(locale);
+  const connectionTypeRef = useRef(connectionType);
+  const loadedAtRef = useRef<number>(0);
+
   useEffect(() => {
+    screenRef.current = screen;
     wordRef.current = word;
     categoryRef.current = category;
-  }, [word, category]);
+    localeRef.current = locale;
+    connectionTypeRef.current = connectionType;
+  }, [screen, word, category, locale, connectionType]);
 
   /** Reset failure state when connectivity returns. */
   const wasOfflineRef = useRef(isOffline);
@@ -78,6 +109,7 @@ export const NativeWordAdCard = memo(function NativeWordAdCard({
   }, [isOffline, failed]);
 
   const canLoad =
+    nearViewport &&
     isAdSdkReady &&
     consent.canRequestAds &&
     !isOffline &&
@@ -89,26 +121,23 @@ export const NativeWordAdCard = memo(function NativeWordAdCard({
     if (!canLoad) return;
 
     let cancelled = false;
-    let acquiredAd: NativeAd | null = null;
-    const acquiredAt = Date.now();
+    let retained = false;
+    const requestedAt = Date.now();
 
     void nativeAdPool
-      .acquire({
+      .acquireSlot({
+        slotId: resolvedSlotId,
         personalizedAdsAllowed: personalized,
+        locale: localeRef.current,
         word: wordRef.current,
         category: categoryRef.current,
         surface: screenRef.current,
-        connectionType,
+        connectionType: connectionTypeRef.current,
       })
-      .then((ad) => {
-        if (cancelled) {
-          if (ad) {
-            nativeAdPool.release(ad, personalized, acquiredAt);
-          }
-          return;
-        }
+      .then((result) => {
+        if (cancelled) return;
 
-        if (!ad) {
+        if (!result) {
           setFailed(true);
           AnalyticsService.logEvent("ad_native_failed", {
             screen: screenRef.current,
@@ -116,19 +145,14 @@ export const NativeWordAdCard = memo(function NativeWordAdCard({
           return;
         }
 
-        acquiredAd = ad;
-        setNativeAd(ad);
+        retainNativeAdSlot(resolvedSlotId);
+        retained = true;
+        loadedAtRef.current = result.loadedAt;
+        setFloorTier(result.floorTier);
+        setNativeAd(result.ad);
         AnalyticsService.logEvent("ad_native_loaded", {
           screen: screenRef.current,
         });
-        if (ad.headline?.trim()) {
-          AnalyticsService.logAdShown({
-            format: "native",
-            surface: resolveNativeSurface(screenRef.current),
-            wasFallback: false,
-            adAgeMs: Math.max(0, Date.now() - acquiredAt),
-          });
-        }
       })
       .catch((error: unknown) => {
         if (cancelled) return;
@@ -143,91 +167,154 @@ export const NativeWordAdCard = memo(function NativeWordAdCard({
           surface: resolveNativeSurface(screenRef.current),
           failureReason: classified.reason,
           errorCode: classified.errorCode,
-          latencyMs: Date.now() - acquiredAt,
-          connectionType,
+          latencyMs: Date.now() - requestedAt,
+          connectionType: connectionTypeRef.current,
           personalized,
         });
       });
 
     return () => {
       cancelled = true;
-      if (acquiredAd) {
-        nativeAdPool.release(acquiredAd, personalized, acquiredAt);
+      if (retained) {
+        releaseNativeAdSlot(resolvedSlotId);
       }
     };
-  }, [canLoad, personalized, connectionType]);
+  }, [canLoad, personalized, resolvedSlotId]);
 
-  /** Forward impression-level revenue from the active NativeAd to GA4. */
+  /** Listen to real SDK IMPRESSION, CLICKED, and PAID events on the active NativeAd. */
   useEffect(() => {
     if (!nativeAd || typeof nativeAd.addAdEventListener !== "function") {
       return undefined;
     }
 
-    const subscription = nativeAd.addAdEventListener(
+    const surface = resolveNativeSurface(screenRef.current);
+
+    const impressionSub = nativeAd.addAdEventListener(
+      NativeAdEventType.IMPRESSION,
+      () => {
+        markNativeAdImpressed(resolvedSlotId);
+        AnalyticsService.logAdShown({
+          format: "native",
+          surface,
+          wasFallback: floorTier === "all_prices",
+          adAgeMs: loadedAtRef.current
+            ? Math.max(0, Date.now() - loadedAtRef.current)
+            : 0,
+        });
+      }
+    );
+
+    const clickedSub = nativeAd.addAdEventListener(
+      NativeAdEventType.CLICKED,
+      () => {
+        AnalyticsService.logEvent("ad_native_clicked", {
+          screen: screenRef.current,
+          slot_id: resolvedSlotId,
+        });
+      }
+    );
+
+    const paidSub = nativeAd.addAdEventListener(
       NativeAdEventType.PAID,
       (paid) => {
-        AnalyticsService.logEvent("ad_impression", {
-          value: paid.value,
+        AnalyticsService.logPaidAdImpression({
+          valueMicros: toValueMicros(paid),
           currency: paid.currency,
-          precision: paid.precision,
-          ad_format: "native",
-          ad_unit_id: nativeAd.adUnitId,
-          ad_platform: Platform.OS,
+          format: "native",
+          surface,
+          adSource: extractAdSourceName(
+            paid.responseInfo ?? nativeAd.responseInfo
+          ),
+          floorTier,
+          personalized,
+          adUnitId: nativeAd.adUnitId,
         });
       }
     );
 
     return () => {
-      subscription?.remove();
+      impressionSub?.remove();
+      clickedSub?.remove();
+      paidSub?.remove();
     };
-  }, [nativeAd]);
+  }, [nativeAd, resolvedSlotId, floorTier, personalized]);
 
   if (!canLoad || !nativeAd || !nativeAd.headline?.trim()) {
     return null;
   }
 
+  const iconUrl = nativeAd.icon?.url;
+  const advertiser = nativeAd.advertiser?.trim();
+
   return (
-    <NativeAdView
-      nativeAd={nativeAd}
-      collapsable={false}
-      style={styles.card}
-      testID={`native-word-ad-${screen}`}
-    >
-      <View style={styles.mediaWrap} collapsable={false}>
-        <NativeMediaView style={styles.media} resizeMode="cover" collapsable={false} />
-        <View style={styles.adBadge}>
-          <Text style={styles.adBadgeText}>
-            {locale === "en" ? "Ad" : "Anúncio"}
-          </Text>
+    <View style={containerStyle} collapsable={false}>
+      <NativeAdView
+        nativeAd={nativeAd}
+        collapsable={false}
+        style={styles.card}
+        testID={`native-word-ad-${screen}`}
+      >
+        <View style={styles.mediaWrap} collapsable={false}>
+          <NativeMediaView
+            style={styles.media}
+            resizeMode="cover"
+            collapsable={false}
+          />
+          <View style={styles.adBadge}>
+            <Text style={styles.adBadgeText}>
+              {locale === "en" ? "Ad" : "Anúncio"}
+            </Text>
+          </View>
         </View>
-      </View>
 
-      <View style={styles.body} collapsable={false}>
-        <NativeAsset assetType={NativeAssetType.HEADLINE}>
-          <Text style={styles.headline} numberOfLines={2}>
-            {nativeAd.headline}
-          </Text>
-        </NativeAsset>
+        <View style={styles.body} collapsable={false}>
+          {iconUrl || advertiser ? (
+            <View style={styles.attributionRow} collapsable={false}>
+              {iconUrl ? (
+                <NativeAsset assetType={NativeAssetType.ICON}>
+                  <Image
+                    source={{ uri: iconUrl }}
+                    style={styles.icon}
+                    resizeMode="cover"
+                  />
+                </NativeAsset>
+              ) : null}
+              {advertiser ? (
+                <NativeAsset assetType={NativeAssetType.ADVERTISER}>
+                  <Text style={styles.advertiser} numberOfLines={1}>
+                    {advertiser}
+                  </Text>
+                </NativeAsset>
+              ) : null}
+            </View>
+          ) : null}
 
-        {nativeAd.body ? (
-          <NativeAsset assetType={NativeAssetType.BODY}>
-            <Text style={styles.description} numberOfLines={2}>
-              {nativeAd.body}
+          <NativeAsset assetType={NativeAssetType.HEADLINE}>
+            <Text style={styles.headline} numberOfLines={2}>
+              {nativeAd.headline}
             </Text>
           </NativeAsset>
-        ) : null}
 
-        {nativeAd.callToAction ? (
-          <NativeAsset assetType={NativeAssetType.CALL_TO_ACTION}>
-            <View style={styles.ctaButton} collapsable={false}>
-              <Text style={styles.ctaText} numberOfLines={1}>
-                {nativeAd.callToAction}
+          {nativeAd.body ? (
+            <NativeAsset assetType={NativeAssetType.BODY}>
+              <Text style={styles.description} numberOfLines={2}>
+                {nativeAd.body}
               </Text>
-            </View>
-          </NativeAsset>
-        ) : null}
-      </View>
-    </NativeAdView>
+            </NativeAsset>
+          ) : null}
+
+          {nativeAd.callToAction ? (
+            <NativeAsset assetType={NativeAssetType.CALL_TO_ACTION}>
+              <View style={styles.ctaButton} collapsable={false}>
+                <Text style={styles.ctaText} numberOfLines={1}>
+                  {nativeAd.callToAction}
+                </Text>
+              </View>
+            </NativeAsset>
+          ) : null}
+        </View>
+      </NativeAdView>
+    </View>
   );
 });
 
@@ -268,6 +355,24 @@ const styles = StyleSheet.create({
   body: {
     padding: 14,
     gap: 6,
+  },
+  attributionRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    marginBottom: 2,
+  },
+  icon: {
+    width: 22,
+    height: 22,
+    borderRadius: 6,
+    backgroundColor: tailwindColors.gray["100"],
+  },
+  advertiser: {
+    flex: 1,
+    fontSize: 12,
+    fontFamily: "SpaceGrotesk_500Medium",
+    color: tailwindColors.gray["500"],
   },
   headline: {
     fontSize: 16,
