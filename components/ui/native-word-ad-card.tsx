@@ -186,7 +186,7 @@ export const NativeWordAdCard = memo(function NativeWordAdCard({
     if (
       !nativeAd ||
       typeof nativeAd.addAdEventListener !== "function" ||
-      (nativeAd as { destroyed?: boolean }).destroyed
+      (nativeAd as unknown as { destroyed?: boolean }).destroyed
     ) {
       return undefined;
     }
@@ -257,7 +257,7 @@ export const NativeWordAdCard = memo(function NativeWordAdCard({
   if (
     !canLoad ||
     !nativeAd ||
-    (nativeAd as { destroyed?: boolean }).destroyed ||
+    (nativeAd as unknown as { destroyed?: boolean }).destroyed ||
     !nativeAd.headline?.trim()
   ) {
     return null;
