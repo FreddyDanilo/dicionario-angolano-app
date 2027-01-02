@@ -105,7 +105,6 @@ export default function Word() {
   const screenOptions = useMemo<AppScreenOptions>(() => {
     if (!word) {
       return {
-        headerStyle: { backgroundColor: "#fff" },
         headerTintColor: "#000",
         headerBackTitle: "",
         headerShadowVisible: false,
@@ -113,7 +112,6 @@ export default function Word() {
       };
     }
     return {
-      headerStyle: { backgroundColor: "#fff" },
       headerTintColor: "#000",
       headerRight: () => <FavoriteWord word={word.word} />,
       headerBackTitle: "",
